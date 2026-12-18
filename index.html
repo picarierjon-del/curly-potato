@@ -829,7 +829,35 @@
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
     function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
     function invoiceIdentity(supplier,date,number){ const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' '); return [norm(supplier),String(date||''),norm(number)].join('|'); }
-    function recordsWithImportedInvoices(records,from,to){ const out=(records||[]).map(r=>({...r,detFornitori:[...(r.detFornitori||[])]})); for(const inv of purchaseInvoices){ if(inv.date<from||inv.date>to)continue; const rec=out.find(r=>r.data===inv.date); const target=rec||null; const row={nome:inv.supplier,iva:fix(inv.vatTotal),lordo:fix(inv.grossTotal),cash:false,invoiceId:inv.id,invoiceNumber:inv.number,imponibile:fix(inv.netTotal),source:'imported_invoice',righe:(inv.lines||[]).map(x=>({tipo:'N',ivaPerc:x.vatPerc,valore:fix(x.net)}))}; if(target){ const already = (target.detFornitori||[]).some(f => (f.invoiceId && f.invoiceId === inv.id) || (String(f.invoiceNumber||'').trim().toLocaleLowerCase('it-IT') === String(inv.number||'').trim().toLocaleLowerCase('it-IT') && String(f.nome||'').trim().toLocaleLowerCase('it-IT') === String(inv.supplier||'').trim().toLocaleLowerCase('it-IT'))); if(!already) target.detFornitori.push(row); } else out.push({data:inv.date,lordoZ:0,ivaV:0,totEle:0,payDet:[],detFornitori:[row]}); } return out.sort((a,b)=>a.data.localeCompare(b.data)); }
+    // Restituisce esclusivamente i movimenti del periodo richiesto. Questa è la fonte
+    // comune per report HTML, PDF, CSV e aggregazioni: non deve mai includere l'intero archivio.
+    function recordsWithImportedInvoices(records, from, to) {
+      if (!from || !to || from > to) return [];
+      const out = (records || [])
+        .filter(r => r && typeof r.data === 'string' && r.data >= from && r.data <= to)
+        .map(r => ({ ...r, detFornitori: [...(Array.isArray(r.detFornitori) ? r.detFornitori : [])] }));
+
+      for (const inv of (purchaseInvoices || [])) {
+        if (!inv || typeof inv.date !== 'string' || inv.date < from || inv.date > to) continue;
+        const row = {
+          nome: inv.supplier || 'Senza Nome', iva: fix(inv.vatTotal), lordo: fix(inv.grossTotal), cash: false,
+          invoiceId: inv.id, invoiceNumber: inv.number, imponibile: fix(inv.netTotal), source: 'imported_invoice',
+          righe: (inv.lines || []).map(x => ({ tipo: 'N', ivaPerc: x.vatPerc, valore: fix(x.net) }))
+        };
+        const target = out.find(r => r.data === inv.date);
+        if (target) {
+          const already = (target.detFornitori || []).some(f =>
+            (f.invoiceId && inv.id && f.invoiceId === inv.id) ||
+            (String(f.invoiceNumber || '').trim().toLocaleLowerCase('it-IT') === String(inv.number || '').trim().toLocaleLowerCase('it-IT') &&
+             String(f.nome || '').trim().toLocaleLowerCase('it-IT') === String(inv.supplier || '').trim().toLocaleLowerCase('it-IT'))
+          );
+          if (!already) target.detFornitori.push(row);
+        } else {
+          out.push({ data: inv.date, lordoZ: 0, ivaV: 0, totEle: 0, payDet: [], detFornitori: [row] });
+        }
+      }
+      return out.sort((a, b) => a.data.localeCompare(b.data));
+    }
 
 
     function safeReadJson(key, fallback) {
@@ -3223,7 +3251,7 @@
 
       const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
       let titolo = `REGISTRO CORRISPETTIVI E ACQUISTI DAL ${f} AL ${t}`;
-      if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01")) {
+      if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01") && t === toISODate(endOfMonth(new Date(f + 'T00:00:00')))) {
         titolo = `REGISTRO CORRISPETTIVI E ACQUISTI - ${mesi[new Date(f).getMonth()]} ${new Date(f).getFullYear()}`;
       }
 
@@ -3481,7 +3509,7 @@
 
       const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
       let titolo = `REGISTRO CORRISPETTIVI E ACQUISTI DAL ${f} AL ${t}`;
-      if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01")) {
+      if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01") && t === toISODate(endOfMonth(new Date(f + 'T00:00:00')))) {
         titolo = `REGISTRO CORRISPETTIVI E ACQUISTI - ${mesi[new Date(f).getMonth()]} ${new Date(f).getFullYear()}`;
       }
 
