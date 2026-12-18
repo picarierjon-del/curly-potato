@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.8.1 - Business Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.8.3 - Data Integrity Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.1 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.3 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.1</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.3</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -749,6 +749,10 @@
             </div>
             <p id="coach-supplier-note" class="text-[9px] text-slate-400 leading-4 mt-2">La proiezione annua è uno scenario, non un risparmio garantito. Si basa sul ritmo di acquisto osservato nel mese e presuppone volumi e condizioni invariati.</p>
           </div>
+                    <div class="border-t border-white/10 pt-3 mt-3">
+            <p class="text-[10px] font-black uppercase text-emerald-300 mb-2">Consigli concreti del Coach (dati reali)</p>
+            <div id="coach-profit-advice" class="space-y-2 text-[11px] leading-5 text-slate-100">Registra chiusure e fatture per ricevere consigli operativi.</div>
+          </div>
           <div class="border-t border-white/10 pt-3 mt-3">
             <p class="text-[10px] font-black uppercase text-indigo-200 mb-2">Lezione del Coach: cosa significa?</p>
             <div id="coach-learning" class="text-[10px] text-slate-200 leading-5">Registra vendite, fatture e costi completi per ricevere spiegazioni attendibili.</div>
@@ -825,7 +829,7 @@
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
     function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
     function invoiceIdentity(supplier,date,number){ const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' '); return [norm(supplier),String(date||''),norm(number)].join('|'); }
-    function recordsWithImportedInvoices(records,from,to){ const out=(records||[]).map(r=>({...r,detFornitori:[...(r.detFornitori||[])]})); for(const inv of purchaseInvoices){ if(inv.date<from||inv.date>to)continue; const rec=out.find(r=>r.data===inv.date); const target=rec||null; const row={nome:inv.supplier,iva:fix(inv.vatTotal),lordo:fix(inv.grossTotal),cash:false,invoiceId:inv.id,invoiceNumber:inv.number,imponibile:fix(inv.netTotal),source:'imported_invoice',righe:(inv.lines||[]).map(x=>({tipo:'N',ivaPerc:x.vatPerc,valore:fix(x.net)}))}; if(target){ const already = (target.detFornitori||[]).some(f => (f.invoiceId && f.invoiceId === inv.id) || (String(f.nome||'').trim().toLocaleLowerCase('it-IT') === String(inv.supplier||'').trim().toLocaleLowerCase('it-IT') && Math.abs(fix(f.lordo||0) - fix(inv.grossTotal||0)) <= 0.05)); if(!already) target.detFornitori.push(row); } else out.push({data:inv.date,lordoZ:0,ivaV:0,totEle:0,payDet:[],detFornitori:[row]}); } return out.sort((a,b)=>a.data.localeCompare(b.data)); }
+    function recordsWithImportedInvoices(records,from,to){ const out=(records||[]).map(r=>({...r,detFornitori:[...(r.detFornitori||[])]})); for(const inv of purchaseInvoices){ if(inv.date<from||inv.date>to)continue; const rec=out.find(r=>r.data===inv.date); const target=rec||null; const row={nome:inv.supplier,iva:fix(inv.vatTotal),lordo:fix(inv.grossTotal),cash:false,invoiceId:inv.id,invoiceNumber:inv.number,imponibile:fix(inv.netTotal),source:'imported_invoice',righe:(inv.lines||[]).map(x=>({tipo:'N',ivaPerc:x.vatPerc,valore:fix(x.net)}))}; if(target){ const already = (target.detFornitori||[]).some(f => (f.invoiceId && f.invoiceId === inv.id) || (String(f.invoiceNumber||'').trim().toLocaleLowerCase('it-IT') === String(inv.number||'').trim().toLocaleLowerCase('it-IT') && String(f.nome||'').trim().toLocaleLowerCase('it-IT') === String(inv.supplier||'').trim().toLocaleLowerCase('it-IT'))); if(!already) target.detFornitori.push(row); } else out.push({data:inv.date,lordoZ:0,ivaV:0,totEle:0,payDet:[],detFornitori:[row]}); } return out.sort((a,b)=>a.data.localeCompare(b.data)); }
 
 
     function safeReadJson(key, fallback) {
@@ -1076,25 +1080,26 @@
         _idbAvailable = false;
       }
       try {
+        // localStorage è lo snapshot primario quando contiene dati; IndexedDB è usato
+        // come recupero solo se lo snapshot è assente/vuoto, mai in base al solo conteggio.
+        const lsCatRaw = localStorage.getItem(LS_PURCHASE_CATALOG);
         const idbCat = await idbKvGet(LS_PURCHASE_CATALOG);
-        if (Array.isArray(idbCat) && idbCat.length > (purchaseCatalog || []).length) {
+        if ((!Array.isArray(purchaseCatalog) || !purchaseCatalog.length) && !lsCatRaw && Array.isArray(idbCat) && idbCat.length) {
           purchaseCatalog = idbCat;
           try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); } catch(_) {}
-        }
+        } else if (Array.isArray(purchaseCatalog)) { await idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog).catch(()=>false); }
+        const lsInvRaw = localStorage.getItem(LS_PURCHASE_INVOICES);
         const idbInv = await idbKvGet(LS_PURCHASE_INVOICES);
-        if (Array.isArray(idbInv) && idbInv.length > (purchaseInvoices || []).length) {
+        if ((!Array.isArray(purchaseInvoices) || !purchaseInvoices.length) && !lsInvRaw && Array.isArray(idbInv) && idbInv.length) {
           purchaseInvoices = idbInv;
           try { localStorage.setItem(LS_PURCHASE_INVOICES, JSON.stringify(purchaseInvoices)); } catch(_) {}
-        }
+        } else if (Array.isArray(purchaseInvoices)) { await idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).catch(()=>false); }
+        const lsWhRaw = localStorage.getItem(LS_WAREHOUSE);
         const idbWh = await idbKvGet(LS_WAREHOUSE);
-        if (idbWh && typeof idbWh === 'object' && !Array.isArray(idbWh)) {
-          const curKeys = Object.keys((warehouseState && warehouseState.items) || {}).length;
-          const idbKeys = Object.keys((idbWh.items) || {}).length;
-          if (idbKeys > curKeys || ((idbWh.movements || []).length > ((warehouseState && warehouseState.movements) || []).length)) {
-            warehouseState = idbWh;
-            try { localStorage.setItem(LS_WAREHOUSE, JSON.stringify(warehouseState)); } catch(_) {}
-          }
-        }
+        if ((!warehouseState || !Object.keys(warehouseState.items || {}).length && !(warehouseState.movements || []).length) && !lsWhRaw && idbWh && typeof idbWh === 'object' && !Array.isArray(idbWh)) {
+          warehouseState = idbWh;
+          try { localStorage.setItem(LS_WAREHOUSE, JSON.stringify(warehouseState)); } catch(_) {}
+        } else if (warehouseState && typeof warehouseState === 'object') { await idbKvPut(LS_WAREHOUSE, warehouseState).catch(()=>false); }
       } catch(_) {}
       if (typeof renderPurchaseCatalogStatus === 'function') renderPurchaseCatalogStatus();
       if (typeof renderWarehouse === 'function') renderWarehouse();
@@ -1718,7 +1723,17 @@
     async function handleInvoiceCsv(file) {
       if (!file) return;
       const status = document.getElementById('invoice-import-status');
+      // Snapshot transazionale: in caso di errore durante la registrazione si ripristinano
+      // gli archivi coinvolti, evitando una fattura salvata solo in una parte del gestionale.
+      let importSnapshot = null;
       try {
+        importSnapshot = {
+          db: JSON.parse(JSON.stringify(db || [])),
+          catalog: JSON.parse(JSON.stringify(purchaseCatalog || [])),
+          invoices: JSON.parse(JSON.stringify(purchaseInvoices || [])),
+          warehouse: JSON.parse(JSON.stringify(warehouseState || {items:{},movements:[]})),
+          suppliers: JSON.parse(JSON.stringify(getSupplierNames() || []))
+        };
         const raw = (await file.text()).replace(/^\ufeff/, '');
         const rows = parseCsvRows(raw);
         if (rows.length < 2) throw new Error('Il CSV non contiene righe articolo.');
@@ -1799,8 +1814,7 @@
         const existingSuppliers = getSupplierNames();
         const rawSup = parsed[0].supplier.trim();
         const normSup = s => String(s || '').trim().toLocaleLowerCase('it-IT').replace(/[^a-z0-9]/g, '');
-        const matchedSup = existingSuppliers.find(s => normSup(s) === normSup(rawSup))
-          || existingSuppliers.find(s => normSup(s).length >= 3 && (normSup(rawSup).includes(normSup(s)) || normSup(s).includes(normSup(rawSup))));
+        const matchedSup = existingSuppliers.find(s => normSup(s) === normSup(rawSup));
         const finalSupplier = matchedSup || rawSup;
         parsed.forEach(x => { x.supplier = finalSupplier; });
 
@@ -1860,9 +1874,8 @@
             }
           });
           warehouseState.movements = (warehouseState.movements || []).filter(m =>
-            !(m.type === 'carico_fattura' && m.date === oldInv.date && String(m.invoice || '').trim().toLocaleLowerCase('it-IT') === String(oldInv.number || '').trim().toLocaleLowerCase('it-IT'))
+            !(m.invoiceId === oldInv.id || (!m.invoiceId && ['carico_fattura','sovrascrittura_fattura'].includes(m.type) && m.date === oldInv.date && String(m.invoice || '').trim().toLocaleLowerCase('it-IT') === String(oldInv.number || '').trim().toLocaleLowerCase('it-IT')))
           );
-          purchaseInvoices.splice(existingInvIdx, 1);
         }
 
         // 3. AGGIORNA CATALOGO, STORICO PREZZI PLURIENNALE E RILEVA VARIAZIONI/ANOMALIE
@@ -1913,7 +1926,8 @@
           registeredAt: new Date().toISOString(),
           sourceFile: file.name
         };
-        purchaseInvoices.push(inv);
+        if (isOverwrite) purchaseInvoices[existingInvIdx] = inv;
+        else purchaseInvoices.push(inv);
         savePurchaseInvoices();
 
         // 5. COLLEGA / AGGIORNA FORNITORE IN FISCO (LS_SUPPLIERS) E DATALIST
@@ -1936,7 +1950,7 @@
             wItem.qty = after;
             wItem.updatedAt = new Date().toISOString();
             warehouseState.movements.push({
-              key, date: item.date, type: isOverwrite ? 'sovrascrittura_fattura' : 'carico_fattura',
+              key, date: item.date, type: 'carico_fattura', invoiceId: inv.id,
               delta: item.qty, before, after, invoice: item.invoice
             });
           }
@@ -1975,8 +1989,19 @@
           alert(`📊 Variazioni prezzo rilevate nella fattura ${inv.number}:\n• Aumenti: ${rises}\n• Ribassi: ${drops}\nControlla il dettaglio sotto Import CSV e nello Storico Prezzi del Magazzino.`);
         }
       } catch (e) {
-        if (status) status.textContent = 'Import non riuscito: ' + e.message;
-        alert('Import CSV non riuscito: ' + e.message);
+        if (importSnapshot) {
+          try {
+            db = importSnapshot.db;
+            purchaseCatalog = importSnapshot.catalog;
+            purchaseInvoices = importSnapshot.invoices;
+            warehouseState = importSnapshot.warehouse;
+            setSupplierNames(importSnapshot.suppliers);
+            persistDB(); savePurchaseCatalog(); savePurchaseInvoices(); saveWarehouseState();
+            if (_idbAvailable) { try { await idbClearAndBulkPut(db); } catch(_) {} }
+          } catch (rollbackError) { console.error('Rollback import fattura non completato:', rollbackError); }
+        }
+        if (status) status.textContent = 'Import non riuscito: ' + e.message + (importSnapshot ? ' Archivi ripristinati allo stato precedente.' : '');
+        alert('Import CSV non riuscito: ' + e.message + (importSnapshot ? '\nGli archivi sono stati riportati allo stato precedente.' : ''));
       } finally {
         const inp = document.getElementById('invoice-csv-file');
         if (inp) inp.value = '';
@@ -2790,6 +2815,99 @@
       const note=document.getElementById('coach-supplier-note');
       if(note) note.textContent = spend>0 ? `Scenario basato su ${euro(spend)} acquistati dal 1° del mese a oggi. La proiezione annua annualizza il ritmo giornaliero osservato su 365,25 giorni: può sovra/sottostimare acquisti concentrati in pochi ordini. Risparmio effettivo solo se il fornitore concede lo sconto senza peggiorare qualità, quantità, trasporto o pagamenti.` : 'Nessun acquisto registrato per questo fornitore nel mese corrente. Seleziona un fornitore con movimenti o registra le fatture.';
     }
+    function renderCoachProfitAdvice(now, am) {
+      const box = document.getElementById('coach-profit-advice');
+      if (!box) return;
+      const items = [];
+      const elapsed = Math.max(1, now.getDate());
+
+      // 1. Trattativa mirata sul fornitore principale (-1% e -3%)
+      const supEntries = Object.entries(am.supAgg || {})
+        .map(([name, obj]) => [name, fix(obj?.lordo || 0)])
+        .filter(([, lordo]) => lordo > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (supEntries.length && am.spese > 0) {
+        const [topName, topSpend] = supEntries[0];
+        const share = (topSpend / am.spese) * 100;
+        const save1M = fix(topSpend * 0.01);
+        const save1Y = fix((topSpend / elapsed) * 365.25 * 0.01);
+        const save3M = fix(topSpend * 0.03);
+        const save3Y = fix((topSpend / elapsed) * 365.25 * 0.03);
+        let msg = `• <strong>Trattativa fornitore principale (${escapeHtml(topName)}, ${share.toFixed(0)}% acquisti):</strong> chiedi uno sconto dell'1% → ~${euro(save1M)}/mese (${euro(save1Y)}/anno stimati a volumi invariati); con il 3% → ~${euro(save3M)}/mese (${euro(save3Y)}/anno).`;
+        if (supEntries.length >= 2) {
+          const [secName, secSpend] = supEntries[1];
+          const sec3Y = fix((secSpend / elapsed) * 365.25 * 0.03);
+          msg += ` Confronto: -3% su <strong>${escapeHtml(secName)}</strong> vale ~${euro(sec3Y)}/anno.`;
+        }
+        items.push(`<div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-2.5">${msg}</div>`);
+      }
+
+      // 2. Impatto reale per articolo da purchaseCatalog (delta prezzo * quantità acquistata)
+      const impactList = [];
+      (purchaseCatalog || []).forEach(p => {
+        const hist = (p.history || [])
+          .filter(h => Number(h.unitPriceNet) > 0)
+          .slice()
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        if (hist.length >= 2) {
+          const latest = hist[0], prev = hist[1];
+          const pct = ((latest.unitPriceNet - prev.unitPriceNet) / prev.unitPriceNet) * 100;
+          const impact = fix((latest.unitPriceNet - prev.unitPriceNet) * (Number(latest.qty) || 0));
+          if (Math.abs(pct) >= 2 && Math.abs(impact) >= 1) {
+            impactList.push({ desc: p.description, sup: p.supplier, pct, impact, unit: p.unit || 'pz' });
+          }
+        }
+      });
+      impactList.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+      if (impactList.length) {
+        const topImp = impactList[0];
+        const verb = topImp.impact > 0 ? 'ha alzato la spesa di' : 'ha ridotto la spesa di';
+        items.push(`<div class="rounded-xl bg-white/5 border border-white/10 p-2.5">• <strong>Listino articoli (CSV):</strong> <strong>${escapeHtml(topImp.desc)}</strong> (${topImp.pct >= 0 ? '+' : ''}${topImp.pct.toFixed(1)}%) ${verb} ${euro(Math.abs(topImp.impact))} sull'ultimo ordine. Verifica alternative o blocca il prezzo.</div>`);
+      }
+
+      // 3. Canali elettronici predominanti
+      const payEntries = Object.entries(am.payAgg || {})
+        .map(([k, v]) => [k, fix(v || 0)])
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1]);
+      if (payEntries.length && am.ele > 0) {
+        const [chName, chVal] = payEntries[0];
+        const chShare = (chVal / am.ele) * 100;
+        items.push(`<div class="rounded-xl bg-white/5 border border-white/10 p-2.5">• <strong>Canali elettronici:</strong> <strong>${escapeHtml(chName)}</strong> pesa il ${chShare.toFixed(0)}% dell'elettronico (${euro(chVal)}). Monitora le commissioni sul canale principale.</div>`);
+      }
+
+      // 4. Stagionalità feriali vs weekend + cassa/scorte
+      let wg = 0, wgc = 0, we = 0, wec = 0, negCash = 0;
+      (am.recs || []).forEach(r => {
+        const d = parseISODateLocal(r.data);
+        const l = fix(r.lordoZ || 0);
+        if (d) {
+          const day = d.getDay();
+          if (day === 0 || day === 5 || day === 6) { we += l; wec++; }
+          else { wg += l; wgc++; }
+        }
+        if (fix(r.uscCash || 0) > fix((r.lordoZ || 0) - (r.totEle || 0)) + 0.01) negCash++;
+      });
+      const lowStock = (purchaseCatalog || []).filter(p => {
+        const w = typeof warehouseItemFor === 'function' ? warehouseItemFor(p) : { qty: 0, min: 0 };
+        return w.min > 0 && w.qty <= w.min;
+      });
+      const extra = [];
+      if (wgc && wec) {
+        extra.push(`Weekend media ${euro(fix(we / wec))} vs feriali ${euro(fix(wg / wgc))}`);
+      }
+      if (negCash > 0) extra.push(`${negCash} giorn${negCash === 1 ? 'o' : 'i'} con uscite contanti > entrate contanti`);
+      if (lowStock.length > 0) extra.push(`${lowStock.length} articol${lowStock.length === 1 ? 'o' : 'i'} sotto scorta minima`);
+      if (extra.length) {
+        items.push(`<div class="rounded-xl bg-amber-500/10 border border-amber-400/20 p-2.5">• <strong>Controllo operativo:</strong> ${escapeHtml(extra.join(' · '))}.</div>`);
+      }
+
+      box.innerHTML = items.length
+        ? items.join('')
+        : 'Registra chiusure e fatture per ricevere consigli operativi.';
+    }
+
     function renderCoachDirector(now, am) {
       const cfg=getCoachAdvisorCfg();
       const labor=document.getElementById('coach-monthly-labor'), fixed=document.getElementById('coach-monthly-fixed'), disc=document.getElementById('coach-discount-rate');
@@ -2813,6 +2931,7 @@
         if(document.activeElement!==select && chosen!==cfg.supplier) { const next={...cfg,supplier:chosen}; try{localStorage.setItem(LS_COACH_ADVISOR,JSON.stringify(next));}catch(_){} }
       }
       updateCoachSupplierScenario();
+      renderCoachProfitAdvice(now, am);
       const learn=document.getElementById('coach-learning');
       if(learn) {
         const lines=[];
@@ -4014,7 +4133,7 @@
 
       const sortedDates = incomingDB.map(r => r && r.data).filter(Boolean).sort();
       const rangeInfo = sortedDates.length ? `dal ${sortedDates[0]} al ${sortedDates[sortedDates.length - 1]}` : 'nessuna giornata';
-      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
+      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Fatture importate: ${incomingInvoices.length}\n• Articoli magazzino: ${Object.keys((payload.data.warehouseState && payload.data.warehouseState.items) || {}).length}\n• Movimenti magazzino: ${((payload.data.warehouseState && payload.data.warehouseState.movements) || []).length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
       if (!okPreview) return;
 
       db = incomingDB;
@@ -4028,10 +4147,11 @@
       purchaseInvoices = incomingInvoices; savePurchaseInvoices();
       warehouseState = payload.data.warehouseState && typeof payload.data.warehouseState === 'object' ? payload.data.warehouseState : {items:{},movements:[]};
       try { localStorage.setItem(LS_WAREHOUSE, JSON.stringify(warehouseState)); } catch(_) {}
+      try { await idbKvPut(LS_WAREHOUSE, warehouseState); } catch(_) {}
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.8.1 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.8.3 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
