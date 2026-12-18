@@ -1,786 +1,4 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.4.1 - Business Coach & Fiscal Engine</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
-  <style>
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
-    button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-    button { touch-action: manipulation; }
-    :focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-    .page { display: none; padding-bottom: 120px; }
-    .active-page { display: block; animation: fadeIn 0.15s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; }
-    input, select, textarea { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; width: 100%; font-size: 16px; transition: border-color 0.2s; }
-    input:focus, select:focus, textarea:focus { border-color: #2563eb; outline: none; background-color: #f8fafc; }
-    .nav-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 15px 0; z-index: 1000; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-    .nav-item.active { color: #2563eb; }
-    #lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
 
-    /* Stampa / PDF: mostra ESCLUSIVAMENTE il report generato in #print-only-root */
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      body > *:not(#print-only-root) {
-        display: none !important;
-      }
-      #print-only-root {
-        display: block !important;
-        width: 100% !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-      thead {
-        display: table-header-group !important;
-      }
-      tr {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      th, td {
-        border: 1px solid #000 !important;
-        padding: 6px 8px !important;
-        text-align: right;
-        overflow-wrap: anywhere;
-      }
-      td:first-child, th:first-child {
-        text-align: left;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Contenitore dedicato esclusivamente alla stampa / PDF -->
-  <div id="print-only-root" class="hidden"></div>
-
-  <!-- LOCK -->
-  <div id="lock-screen">
-    <div class="text-center mb-8">
-      <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.4.1 ULTIMATE EDITION</small></h1>
-      <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
-    </div>
-    <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
-      <input type="password" id="pin-input" class="text-center text-3xl tracking-[0.5em] text-slate-900 mb-4 font-bold" maxlength="4" inputmode="numeric" placeholder="****">
-      <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button><p class="text-[10px] text-amber-300 text-center mt-3">PIN iniziale: 1234 · Modificalo subito nelle impostazioni.</p>
-    </div>
-  </div>
-
-  <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
-    <div class="flex items-center gap-2">
-      <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.4.1</span></h1>
-    </div>
-    <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
-      <i class="fa-solid fa-lock"></i>
-    </button>
-  </header>
-
-  <main class="max-w-2xl mx-auto p-4">
-
-    <!-- PAGINA OGGI -->
-    <section id="page-oggi" class="page active-page">
-
-      <div class="card bg-gradient-to-r from-blue-600 to-blue-800 border-none">
-        <label class="text-[10px] font-black text-blue-100 uppercase mb-1 block">Data Operativa</label>
-        <input type="date" id="data-lavoro" class="bg-white/10 border-none text-white font-bold text-lg cursor-pointer" onchange="onChangeData()">
-        <p id="badge-loaded" class="mt-2 text-[10px] font-black uppercase tracking-widest text-blue-100 hidden">Giornata caricata</p>
-      </div>
-
-      <div class="card">
-        <div class="flex items-center gap-2 mb-4 border-b pb-2">
-          <i class="fa-solid fa-receipt text-blue-600"></i>
-          <h3 class="font-black text-slate-700 uppercase text-xs">Incassi e Corrispettivi</h3>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Totale Chiusura Z (Lordo)</label>
-            <input type="number" id="inp-tot" placeholder="0.00" class="text-3xl font-black text-slate-800" oninput="calcola()" inputmode="decimal" step="0.01">
-          </div>
-
-          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
-            <div class="flex justify-between items-center gap-2 mb-2">
-              <div><label class="text-[10px] font-black text-blue-800 uppercase block">IVA vendite</label><p class="text-[10px] text-slate-500 mt-1">Se tutta la chiusura ha una sola aliquota, inserisci il totale Z e seleziona l'aliquota. Per aliquote diverse usa la composizione.</p></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mb-3">
-              <select id="sales-vat-mode" class="!p-2 text-xs font-bold bg-white" onchange="setSalesVatMode(this.value)" aria-label="Modalità IVA vendite">
-                <option value="single">Unica aliquota</option>
-                <option value="multiple">Più aliquote</option>
-              </select>
-              <select id="sales-single-rate" class="!p-2 text-xs font-bold bg-white" onchange="calcola()" aria-label="Aliquota IVA unica">
-                <option value="22">IVA 22%</option><option value="10" selected>IVA 10%</option><option value="5">IVA 5%</option><option value="4">IVA 4%</option><option value="0">IVA 0%</option>
-              </select>
-            </div>
-            <div id="sales-vat-multiple-tools" class="hidden">
-              <div class="flex justify-end mb-2"><button type="button" onclick="addSalesVatRow()" class="shrink-0 bg-blue-700 text-white px-3 py-2 rounded-xl text-[10px] font-black">+ RIGA</button></div>
-              <div id="sales-vat-list" class="space-y-2"></div>
-            </div>
-            <div class="flex justify-between border-t border-blue-200 mt-3 pt-2 text-[10px] font-black uppercase"><span>Totale righe IVA</span><span id="sales-vat-total">€ 0,00</span></div>
-            <p id="sales-vat-alert" class="hidden text-[11px] font-bold text-red-700 mt-2"></p>
-          </div>
-
-          <!-- Pagamenti elettronici dinamici -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-            <div class="flex justify-between items-center mb-3">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-credit-card text-slate-700"></i>
-                <h4 class="font-black text-slate-700 uppercase text-[11px]">Pagamenti Elettronici</h4>
-              </div>
-              <button type="button" onclick="addPayRow()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-sm">+ AGGIUNGI</button>
-            </div>
-
-            <div id="pay-list" class="space-y-2"></div>
-
-            <div class="mt-3 text-[10px] font-bold uppercase text-slate-500 flex justify-between border-t border-slate-200 pt-3">
-              <span>Totale elettronico</span>
-              <span id="pay-total">€ 0,00</span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <div class="card border-l-4 border-red-500">
-        <div class="flex justify-between items-center mb-4">
-          <div class="flex items-center gap-2 text-red-600">
-            <i class="fa-solid fa-truck-ramp-box"></i>
-            <h3 class="font-black uppercase text-xs text-slate-700">Fornitori e Fatture</h3>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="duplicaFornitoriDaIeri()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-xl text-[10px] font-black shadow-sm" title="Copia i fornitori del giorno precedente">DA IERI</button>
-            <button type="button" onclick="addFornitore()" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-sm">+ AGGIUNGI SPESA</button>
-          </div>
-        </div>
-        <div id="fornitori-list" class="space-y-4"></div>
-      </div>
-
-      <!-- IMPORT FATTURE E CATALOGO ARTICOLI -->
-      <div class="card border-l-4 border-indigo-500">
-        <div class="flex items-center gap-2 mb-2 text-indigo-700">
-          <i class="fa-solid fa-file-csv"></i>
-          <h3 class="font-black uppercase text-xs">Import fatture e controllo prezzi</h3>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-4 mb-3">Importa un CSV esportato dal gestionale del fornitore o preparato dall’assistente partendo dalla foto della fattura. Gli articoli entrano nel catalogo acquisti e nello storico prezzi; non duplicano automaticamente la spesa giornaliera già registrata.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="document.getElementById('invoice-csv-file').click()" class="bg-indigo-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV FATTURA</button>
-          <button type="button" onclick="downloadInvoiceCsvTemplate()" class="bg-slate-100 text-slate-700 px-3 py-3 rounded-xl text-[10px] font-black border border-slate-200">SCARICA MODELLO CSV</button>
-        </div>
-        <input type="file" id="invoice-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleInvoiceCsv(this.files && this.files[0])">
-        <div id="invoice-import-status" class="text-[10px] text-slate-500 mt-3" aria-live="polite">Nessun file importato.</div>
-        <div class="mt-3 border-t border-slate-200 pt-3" id="imported-invoice-register">
-          <div class="flex items-center justify-between mb-2"><strong class="text-[10px] uppercase text-slate-600">Registro fatture importate</strong><span id="imported-invoice-count" class="text-[10px] font-black text-indigo-700">0</span></div>
-          <div id="imported-invoice-list" class="space-y-2"><p class="text-[10px] text-slate-500">Nessuna fattura importata.</p></div>
-        </div>
-        <div id="invoice-price-alerts" class="mt-3 space-y-2"></div>
-        <div class="mt-3 border-t border-slate-200 pt-3 flex justify-between items-center text-[10px]">
-          <span class="font-bold text-slate-500 uppercase">Articoli nello storico acquisti</span>
-          <strong id="invoice-product-count" class="text-indigo-700">0</strong>
-        </div>
-      </div>
-
-
-      <!-- MAGAZZINO OPERATIVO -->
-      <div class="card border-l-4 border-emerald-500 mt-4" id="warehouse-area">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2 text-emerald-700">
-            <i class="fa-solid fa-boxes-stacked"></i>
-            <h3 class="font-black uppercase text-xs">Magazzino prodotti</h3>
-          </div>
-          <span id="warehouse-count" class="text-[10px] font-black text-emerald-700">0 articoli</span>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-4 mb-3">Giacenze, scorte minime e andamento dei prezzi nel tempo. Gli acquisti importati non diventano automaticamente giacenza disponibile: conferma le quantità ricevute oppure registra una rettifica inventariale.</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          <div class="bg-slate-50 rounded-xl p-2"><div class="text-[9px] uppercase text-slate-500 font-bold">Articoli</div><strong id="warehouse-kpi-items" class="text-lg">0</strong></div>
-          <div class="bg-slate-50 rounded-xl p-2"><div class="text-[9px] uppercase text-slate-500 font-bold">Sotto scorta</div><strong id="warehouse-kpi-low" class="text-lg text-amber-600">0</strong></div>
-          <div class="bg-slate-50 rounded-xl p-2"><div class="text-[9px] uppercase text-slate-500 font-bold">Valore indicativo</div><strong id="warehouse-kpi-value" class="text-sm">€ 0,00</strong></div>
-          <div class="bg-slate-50 rounded-xl p-2"><div class="text-[9px] uppercase text-slate-500 font-bold">Rincari storici</div><strong id="warehouse-kpi-rises" class="text-lg text-red-600">0</strong></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-          <input id="warehouse-search" type="search" placeholder="Cerca articolo, codice o fornitore..." class="text-xs" oninput="renderWarehouse()">
-          <select id="warehouse-filter" class="text-xs" onchange="renderWarehouse()"><option value="all">Tutti gli articoli</option><option value="low">Solo sotto scorta</option><option value="stock">Con giacenza</option></select>
-        </div>
-        <div class="flex flex-wrap gap-2 mb-3">
-          <button type="button" onclick="openWarehouseAdjustment()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-[10px] font-black">RETTIFICA / INVENTARIO</button>
-          <button type="button" onclick="exportWarehouseCsv()" class="bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-[10px] font-black border">ESPORTA MAGAZZINO CSV</button>
-        </div>
-        <div id="warehouse-adjust-form" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 mb-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="warehouse-product" class="text-xs"></select>
-            <input id="warehouse-qty" type="number" step="0.001" placeholder="Quantità attuale / variazione" class="text-xs">
-            <input id="warehouse-min" type="number" step="0.001" min="0" placeholder="Scorta minima" class="text-xs">
-            <select id="warehouse-mode" class="text-xs"><option value="set">Imposta giacenza inventariata</option><option value="add">Carico / scarico (+/-)</option></select>
-          </div>
-          <div class="flex gap-2 mt-2">
-            <button type="button" onclick="saveWarehouseAdjustment()" class="bg-emerald-700 text-white px-3 py-2 rounded-lg text-[10px] font-black">SALVA</button>
-            <button type="button" onclick="document.getElementById('warehouse-adjust-form').classList.add('hidden')" class="bg-white px-3 py-2 rounded-lg text-[10px] font-bold">ANNULLA</button>
-          </div>
-          <p class="text-[9px] text-emerald-800 mt-2">Usa “imposta giacenza” dopo un conteggio fisico. Usa carico/scarico per movimenti successivi. La giacenza iniziale non viene inventata dai dati delle fatture.</p>
-        </div>
-        <div id="warehouse-list" class="space-y-2"></div>
-        <div class="mt-3 border-t pt-3">
-          <h4 class="text-[10px] font-black uppercase text-slate-600 mb-2">Storico prezzi pluriennale</h4>
-          <p class="text-[10px] text-slate-500 mb-2">Confronto per articolo, fornitore e unità di misura. I prezzi sono confrontati al netto IVA; cambi di formato o unità richiedono una verifica.</p>
-          <div id="warehouse-history" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="card bg-slate-900 text-white shadow-2xl">
-        <div class="grid grid-cols-2 gap-6 text-xs mb-6">
-          <div class="border-r border-slate-700">
-            <p class="text-slate-500 font-bold uppercase mb-1">Tot. Elettronico</p>
-            <p id="res-ele" class="text-xl font-bold">€ 0,00</p>
-          </div>
-          <div>
-            <p class="text-orange-400 font-bold uppercase mb-1">IVA su Vendite</p>
-            <p id="res-ivav" class="text-xl font-bold text-orange-400">€ 0,00</p>
-          </div>
-        </div>
-
-        <div class="bg-white/5 p-4 rounded-2xl flex justify-between items-center border border-white/10">
-          <span class="font-black text-green-400 uppercase tracking-wider">Netto Contanti</span>
-          <span id="res-netto" class="text-3xl font-black text-green-400 tracking-tighter">€ 0,00</span>
-        </div>
-
-        <p id="cash-check-alert" class="mt-3 text-xs font-bold text-amber-300 hidden"></p>
-
-        <button type="button" onclick="salvaData(this)" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 py-5 rounded-2xl font-black uppercase text-sm tracking-widest shadow-lg shadow-blue-900/20 active:scale-95 transition-all">
-          Archivia e Salva
-        </button>
-      </div>
-
-    </section>
-
-    <!-- PAGINA RIEPILOGO -->
-    <section id="page-riepilogo" class="page">
-      <h2 class="font-black text-2xl text-slate-800 mb-6 flex items-center gap-2">
-        <i class="fa-solid fa-chart-pie text-blue-600"></i> Analisi Business
-      </h2>
-
-      <div class="grid grid-cols-2 gap-4 mb-6">
-        <div class="card border-t-4 border-blue-500">
-          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Ultimi 7gg</p>
-          <p id="st-w" class="text-xl font-black text-slate-800">€ 0.00</p>
-          <p class="text-[10px] font-bold text-slate-400 mt-1">
-            Prec. 7gg: <span id="st-w-prev">€ 0.00</span> • Δ <span id="st-w-delta">0%</span>
-          </p>
-        </div>
-
-        <div class="card border-t-4 border-blue-500">
-          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Mese Corrente</p>
-          <p id="st-m" class="text-xl font-black text-slate-800">€ 0.00</p>
-          <p class="text-[10px] font-bold text-slate-400 mt-1">
-            Media/giorno: <span id="st-avg-day">€ 0.00</span>
-          </p>
-        </div>
-
-        <div class="card col-span-2 bg-slate-800 text-white border-none flex justify-between items-center">
-          <div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Saldo IVA Mese</p>
-            <p id="st-iva-saldo" class="text-2xl font-black text-orange-400">€ 0.00</p>
-            <p class="text-[10px] font-bold text-slate-300 mt-1">
-              Spese/Incasso: <span id="st-spese-inc">0%</span>
-            </p>
-          </div>
-          <i class="fa-solid fa-piggy-bank text-4xl opacity-20"></i>
-        </div>
-
-        <div class="card col-span-2 border-t-4 border-blue-500">
-          <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Filtri rapidi</p>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setQuickRange('thisWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questa settimana</button>
-            <button type="button" onclick="setQuickRange('lastWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Settimana scorsa</button>
-            <button type="button" onclick="setQuickRange('month')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questo mese</button>
-            <button type="button" onclick="setQuickRange('lastMonth')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Mese scorso</button>
-            <button type="button" onclick="setQuickRange('last30')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 30</button>
-            <button type="button" onclick="setQuickRange('last90')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 90</button>
-          </div>
-
-          <p class="text-[11px] text-slate-500 mt-3 leading-4">
-            Imposta automaticamente DAL/AL e lancia l’analisi del periodo.
-          </p>
-        </div>
-
-        <div class="card col-span-2 border-t-4 border-blue-500">
-          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Top fornitori (mese)</p>
-          <div id="st-top-sup" class="text-[11px] text-slate-700 font-bold leading-5">
-            Nessun dato
-          </div>
-        </div>
-      </div>
-
-      <!-- COACH RAGIONIERE & INTELLIGENCE GESTIONALE V14.1 -->
-      <div id="coach-box" class="card border-t-4 border-indigo-600 bg-slate-900 text-white shadow-xl mb-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-user-tie text-indigo-400"></i>
-            <h3 class="font-black text-xs uppercase tracking-wider text-indigo-300">Coach Intelligence &amp; Controllo Gestionale</h3>
-          </div>
-          <span id="coach-health-pill" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Stato: Calcolo...</span>
-        </div>
-
-        <p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl p-3 mb-3">Le simulazioni sono indicatori gestionali, non calcoli fiscali ufficiali. Non sostituiscono contabilità, liquidazione IVA o dichiarazioni del commercialista.</p>
-        <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="tax-engine-panel">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-            <div><p class="text-[10px] uppercase tracking-wider font-black text-emerald-300">Motore fiscale 2026</p><h4 class="text-sm font-black text-white">Ditta individuale · Gestione Artigiani</h4></div>
-            <span id="tax-engine-status" class="text-[9px] uppercase font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200">Dati da completare</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-4 mb-3">Impostazioni iniziali: INPS Artigiani; nessun altro reddito personale dichiarato; acconti e crediti non verificati. Il motore non deduce automaticamente costi mancanti né trasforma incassi meno fornitori in reddito fiscale.</p>
-          <div class="grid grid-cols-2 gap-2 text-slate-900">
-            <label class="text-[9px] font-bold text-slate-300">Reddito d'impresa annuo stimato prima delle deduzioni INPS (€)
-              <input id="tax-business-income" type="number" min="0" step="100" placeholder="Da inserire" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Mesi di iscrizione INPS nel 2026 (12 provvisorio)
-              <input id="tax-months" type="number" min="1" max="12" step="1" value="12" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Contributi INPS pagati e deducibili (€)
-              <input id="tax-inps-paid" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Altri oneri deducibili (€)
-              <input id="tax-other-deductions" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Addizionale regionale %
-              <input id="tax-regional-rate" type="number" min="0" max="5" step="0.01" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Addizionale comunale %
-              <input id="tax-municipal-rate" type="number" min="0" max="2" step="0.01" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Detrazioni / crediti IRPEF (€)
-              <input id="tax-credits" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Acconti / crediti F24 da sottrarre (€)
-              <input id="tax-advances" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
-            </label>
-          </div>
-          <div class="grid grid-cols-2 gap-2 mt-3">
-            <label class="text-[9px] font-bold text-slate-300">Anzianità contributiva al 31/12/1995
-              <select id="tax-seniority" class="!p-2 mt-1 text-sm" onchange="saveTaxEngineCfg()"><option value="unknown">Da verificare (massimale provvisorio €122.295)</option><option value="yes">Sì, presente (massimale €93.707)</option><option value="no">No (massimale €122.295)</option></select>
-            </label>
-            <label class="flex items-center gap-2 text-[9px] font-bold text-slate-300"><input id="tax-months-confirmed" type="checkbox" class="!w-4 !h-4" onchange="saveTaxEngineCfg()"> Confermo i mesi di iscrizione inseriti</label>
-          </div>
-          <div class="grid grid-cols-2 gap-2 mt-3">
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">INPS Artigiani stimata</p><p id="tax-inps-result" class="text-base font-black text-emerald-300">N/D</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">IRPEF lorda stimata</p><p id="tax-irpef-result" class="text-base font-black text-amber-300">N/D</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Addizionali stimate</p><p id="tax-local-result" class="text-base font-black text-sky-300">N/D</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Totale lordo indicativo</p><p id="tax-total-result" class="text-base font-black text-white">N/D</p></div>
-          </div>
-          <div id="tax-scenarios" class="mt-3 text-[10px] text-slate-200 leading-5">Inserisci il reddito d'impresa annuo per calcolare gli scenari.</div>
-          <div id="tax-engine-notes" class="mt-3 rounded-xl bg-amber-500/10 border border-amber-400/20 p-3 text-[10px] text-amber-100 leading-4">Acconti, crediti, contributi pagati e addizionali sono da verificare. Il saldo netto non viene determinato finché i dati non sono confermati.</div>
-        </section>
-        <!-- Briefing 3 righe -->
-        <div id="coach-briefing" class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs leading-5 space-y-1.5 mb-4"></div>
-
-        <!-- Parametri fiscali configurabili -->
-        <details class="bg-white/5 border border-white/10 rounded-2xl p-4 mb-4">
-          <summary class="cursor-pointer text-[11px] font-black uppercase text-slate-200">
-            Soglie e parametri gestionali (clicca per regolare)
-          </summary>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-slate-900">
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Soglia spese / incassi %</label>
-              <input type="number" id="cfg-exp-cap" value="40" min="10" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Detraibilità IVA %</label>
-              <input type="number" id="cfg-iva-ded" value="100" min="0" max="100" step="5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Acconti Versati €</label>
-              <input type="number" id="cfg-acconti" value="0" min="0" step="50" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Fondo Cassa €</label>
-              <input type="number" id="cfg-fondo-cassa" value="0" min="0" step="50" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Target Spese registrate / Incassi %</label>
-              <input type="number" id="cfg-food-target" value="28" min="5" max="70" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-          </div>
-        </details>
-
-        <!-- KPI Stima Tasse & Proiezioni -->
-        <div class="grid grid-cols-2 gap-3 text-xs mb-4">
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Media / Giorno Attivo</p>
-            <p id="coach-avg-active" class="text-base font-black text-blue-300 mt-0.5">€ 0,00</p>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Run-Rate Fine Mese</p>
-            <p id="coach-runrate" class="text-base font-black text-cyan-300 mt-0.5">€ 0,00</p>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Stima fiscale (motore 2026)</p>
-            <p id="coach-tax-est" class="text-base font-black text-amber-300 mt-0.5">€ 0,00</p>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Riserva IVA indicativa / gg</p>
-            <p id="coach-setaside-day" class="text-base font-black text-emerald-300 mt-0.5">€ 0,00</p>
-          </div>
-        </div>
-
-        <!-- Controller KPIs: Spese registrate / Incassi, Quadratura Cumulativa, Audit -->
-        <div class="grid grid-cols-3 gap-2.5 text-xs mb-4">
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Spese registrate / Incassi</p>
-            <p id="coach-food-pct" class="text-sm font-black text-pink-300 mt-0.5">0,0%</p>
-            <p id="coach-food-status" class="text-[9px] text-slate-400 mt-0.5">Target 28%</p>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Cassa Cumulata</p>
-            <p id="coach-cash-cum" class="text-sm font-black text-emerald-300 mt-0.5">€ 0,00</p>
-            <p id="coach-cash-note" class="text-[9px] text-slate-400 mt-0.5">Incl. fondo</p>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Attività Mese</p>
-            <p id="coach-audit-missing" class="text-sm font-black text-amber-300 mt-0.5">0 gg manc.</p>
-            <p id="coach-conc-note" class="text-[9px] text-slate-400 mt-0.5">Conc. 0%</p>
-          </div>
-        </div>
-
-        <!-- COACH INTELLIGENCE: confronto, margine gestionale, qualità dati e piano d'azione -->
-        <section class="bg-indigo-950/70 border border-indigo-400/20 rounded-2xl p-4 mb-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">Coach Intelligence</p>
-              <h4 class="text-sm font-black text-white">Decisioni basate sui dati registrati</h4>
-            </div>
-            <span id="coach-confidence" class="text-[9px] font-black uppercase rounded-full px-2.5 py-1 bg-white/10 text-indigo-200">Qualità dati: in verifica</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Residuo dopo spese registrate</p><p id="coach-contribution" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Non è utile netto</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Incasso vs periodo prec.</p><p id="coach-period-delta" class="text-sm font-black text-white mt-1">—</p><p id="coach-period-base" class="text-[9px] text-slate-400">Confronto omogeneo</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Differenza cassa registrata</p><p id="coach-cash-gap" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Contanti attesi meno uscite</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Spesa media / giorno attivo</p><p id="coach-spend-day" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Fornitori registrati</p></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-xl bg-white/5 p-3">
-              <p class="text-[9px] font-black uppercase text-indigo-200 mb-2">Priorità del Coach</p>
-              <div id="coach-actions" class="space-y-2 text-[11px] leading-5 text-slate-200">In attesa di dati.</div>
-            </div>
-            <div class="rounded-xl bg-white/5 p-3">
-              <p class="text-[9px] font-black uppercase text-indigo-200 mb-2">Qualità e copertura dati</p>
-              <div id="coach-data-quality" class="space-y-1.5 text-[11px] leading-5 text-slate-200">In attesa di dati.</div>
-            </div>
-          </div>
-          <p class="text-[9px] text-slate-400 mt-3">Il Coach interpreta esclusivamente i dati inseriti nel gestionale. Il residuo non considera personale, affitti, utenze, ammortamenti, rimanenze, costi non registrati o imposte: non equivale a utile, margine operativo certificato o liquidità bancaria.</p>
-        </section>
-
-        <!-- COACH DIREZIONE: risparmio, fornitori, sostenibilità gestionale -->
-        <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="coach-director-panel">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-            <div><p class="text-[10px] uppercase tracking-wider font-black text-emerald-300">Coach Direzione &amp; Risparmio</p><h4 class="text-sm font-black text-white">Impara a migliorare la redditività</h4></div>
-            <span class="text-[9px] uppercase font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200">Dati locali</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-4 mb-3">Il Coach usa vendite e acquisti registrati. I costi di personale e struttura sono facoltativi: inseriscili se vuoi una lettura più completa. Le stime non sono utile fiscale né bilancio.</p>
-          <div class="grid grid-cols-2 gap-2 mb-3">
-            <label class="text-[9px] font-bold text-slate-300">Costo mensile personale (€)
-              <input id="coach-monthly-labor" type="number" min="0" step="50" placeholder="Inserisci se disponibile" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
-            </label>
-            <label class="text-[9px] font-bold text-slate-300">Costi fissi mensili (€)
-              <input id="coach-monthly-fixed" type="number" min="0" step="50" placeholder="Affitto, utenze, servizi…" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
-            </label>
-          </div>
-          <div class="grid grid-cols-2 gap-2 mb-3">
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Costi mensili inseriti</p><p id="coach-manual-costs" class="text-sm font-black text-white mt-1">€ 0,00</p></div>
-            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Soglia vendite indicativa</p><p id="coach-break-even" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
-          </div>
-          <p id="coach-break-even-note" class="text-[9px] text-slate-400 leading-4 mb-3">La soglia è parziale: considera soltanto acquisti registrati e costi mensili inseriti. Non include tutte le componenti economiche e fiscali.</p>
-          <div class="border-t border-white/10 pt-3">
-            <p class="text-[10px] font-black uppercase text-emerald-200 mb-2">Simulatore trattativa fornitori</p>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="text-[9px] font-bold text-slate-300 col-span-2">Fornitore
-                <select id="coach-supplier-select" class="!p-2 mt-1 text-sm" onchange="saveCoachAdvisorCfg()"><option value="">Nessun fornitore disponibile</option></select>
-              </label>
-              <label class="text-[9px] font-bold text-slate-300">Sconto da chiedere %
-                <input id="coach-discount-rate" type="number" min="0" max="30" step="0.5" value="3" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
-              </label>
-              <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Spesa registrata nel mese</p><p id="coach-supplier-month" class="text-sm font-black text-white mt-1">N/D</p></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3"><p class="text-[9px] uppercase text-emerald-200 font-bold">Risparmio sul mese osservato</p><p id="coach-supplier-saving-month" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
-              <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3"><p class="text-[9px] uppercase text-emerald-200 font-bold">Proiezione annua</p><p id="coach-supplier-saving-year" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
-            </div>
-            <p id="coach-supplier-note" class="text-[9px] text-slate-400 leading-4 mt-2">La proiezione annua è uno scenario, non un risparmio garantito. Si basa sul ritmo di acquisto osservato nel mese e presuppone volumi e condizioni invariati.</p>
-          </div>
-          <div class="border-t border-white/10 pt-3 mt-3">
-            <p class="text-[10px] font-black uppercase text-indigo-200 mb-2">Lezione del Coach: cosa significa?</p>
-            <div id="coach-learning" class="text-[10px] text-slate-200 leading-5">Registra vendite, fatture e costi completi per ricevere spiegazioni attendibili.</div>
-          </div>
-        </section>
-
-        <!-- Grafici SVG Nativi (Zero dipendenze) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <div class="flex justify-between items-center mb-1.5">
-              <p class="text-[9px] font-black uppercase text-indigo-300">Trend Incassi (Mese)</p>
-              <span id="coach-dow-split" class="text-[9px] text-slate-400">Lun-Gio vs Ven-Dom</span>
-            </div>
-            <div id="coach-svg-trend" class="w-full h-24 flex items-center justify-center text-[10px] text-slate-400">Nessun dato</div>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-indigo-300 mb-1.5">Mix Canali Elettronici</p>
-            <div id="coach-svg-channels" class="w-full h-24 flex items-center justify-center text-[10px] text-slate-400">Nessun dato</div>
-          </div>
-        </div>
-
-        <!-- Inflazione Fornitori & Azioni -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-indigo-300 mb-1.5">Rincari Fornitori vs Mese Prec.</p>
-            <div id="coach-inflation" class="text-[11px] text-slate-200 leading-5">Nessun confronto disponibile</div>
-          </div>
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col justify-between gap-2">
-            <div>
-              <p class="text-[9px] font-black uppercase text-indigo-300 mb-1">Azioni Rapide Ragioniere</p>
-              <p id="coach-iva-note" class="text-[11px] text-slate-300 leading-4">Allinea il periodo analizzato alla scheda Fisco per PDF/CSV.</p>
-            </div>
-            <button type="button" onclick="syncPeriodToFisco()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-black uppercase text-[10px]">
-              Porta Periodo in Fisco
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 class="font-black text-xs uppercase mb-4 text-slate-500 border-b pb-2">Ricerca Storica Periodo</h3>
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">DAL</label>
-            <input type="date" id="s-from">
-          </div>
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">AL</label>
-            <input type="date" id="s-to">
-          </div>
-        </div>
-        <button type="button" onclick="cercaPeriodo()" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-4 rounded-xl font-black uppercase text-xs transition-all">
-          Elabora Analisi
-        </button>
-        <div id="s-res" class="mt-6 hidden"></div>
-      </div>
-    </section>
-
-    <!-- PAGINA STAMPA / SETUP -->
-    <section id="page-stampa" class="page">
-      <div class="card no-print border-l-4 border-slate-800">
-        <div class="flex items-center gap-2 mb-4 border-b pb-2">
-          <i class="fa-solid fa-shield-keyhole text-slate-800"></i>
-          <h3 class="font-black text-slate-700 uppercase text-xs">Setup - Sicurezza PIN</h3>
-        </div>
-
-        <div class="space-y-3">
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">PIN ATTUALE</label>
-            <input type="password" id="pin-current" maxlength="4" inputmode="numeric" placeholder="****">
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1">
-              <label class="text-[9px] font-bold px-1">NUOVO PIN</label>
-              <input type="password" id="pin-new" maxlength="4" inputmode="numeric" placeholder="****">
-            </div>
-            <div class="space-y-1">
-              <label class="text-[9px] font-bold px-1">CONFERMA PIN</label>
-              <input type="password" id="pin-new2" maxlength="4" inputmode="numeric" placeholder="****">
-            </div>
-          </div>
-
-          <button type="button" onclick="changePin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-            Cambia PIN
-          </button>
-
-          <button type="button" onclick="resetPinToDefault()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-            Reset PIN (1234)
-          </button>
-
-          <p class="text-[11px] text-slate-500 leading-4">
-            Blocco automatico dopo 5 minuti di inattività. Blocco per 5 minuti dopo 5 tentativi errati.
-          </p>
-        </div>
-      </div>
-
-      <div class="card no-print">
-        <div class="flex items-center justify-between gap-2 mb-4 border-b pb-2">
-          <h3 class="font-black text-xs uppercase text-slate-500">Impostazioni Documenti e Export</h3>
-          <span id="storage-health-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Storage: verifica...</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <button type="button" onclick="setFiscalRange('prevMonth')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Precedente</button>
-          <button type="button" onclick="setFiscalRange('month')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Corrente</button>
-          <button type="button" onclick="setFiscalRange('prevQuarter')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Trim. Prec.</button>
-        </div>
-
-        <div class="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div class="mb-3">
-            <h4 class="text-[11px] font-black uppercase tracking-wide text-slate-700">Intestazione personalizzata per PDF e stampa</h4>
-            <p class="mt-1 text-[10px] leading-4 text-slate-500">Questi dati compariranno nei documenti consegnati allo studio contabile. Non verranno stampati il nome Commander, il marchio PRO o la versione del software.</p>
-          </div>
-          <div class="space-y-2">
-            <label class="block text-[9px] font-bold uppercase text-slate-500">Riga principale / Ragione sociale o attività
-              <input type="text" id="report-head-line1" maxlength="100" placeholder="Es. L’Amalfitana – Pizzeria" class="mt-1 font-bold bg-white" oninput="saveReportHeaderSettings()">
-            </label>
-            <label class="block text-[9px] font-bold uppercase text-slate-500">Seconda riga / Indirizzo
-              <input type="text" id="report-head-line2" maxlength="140" placeholder="Es. Via ..., Poncarale (BS)" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
-            </label>
-            <label class="block text-[9px] font-bold uppercase text-slate-500">Terza riga / P. IVA, Codice Fiscale o contatti
-              <input type="text" id="report-head-line3" maxlength="140" placeholder="Facoltativa" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
-            </label>
-            <label class="block text-[9px] font-bold uppercase text-slate-500">Titolo del documento
-              <input type="text" id="report-doc-title" maxlength="100" placeholder="REGISTRO CORRISPETTIVI E ACQUISTI" class="mt-1 font-bold bg-white" oninput="saveReportHeaderSettings()">
-            </label>
-            <label class="block text-[9px] font-bold uppercase text-slate-500">Dicitura in fondo pagina
-              <input type="text" id="report-footer" maxlength="180" placeholder="Es. Documentazione riepilogativa per uso contabile" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
-            </label>
-            <label class="flex items-center gap-2 text-[10px] font-bold text-slate-600"><input type="checkbox" id="report-show-date" class="!w-4 !h-4" checked onchange="saveReportHeaderSettings()"> Mostra data di generazione</label>
-          </div>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <button type="button" onclick="saveReportHeaderSettings(); alert('Intestazione documento salvata.')" class="rounded-xl bg-slate-900 px-4 py-2 text-[10px] font-black uppercase text-white">Salva intestazione</button>
-            <button type="button" onclick="resetReportHeaderSettings()" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-[10px] font-black uppercase text-slate-700">Ripristina campi</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mb-6">
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">DATA INIZIO</label>
-            <input type="date" id="p-from">
-          </div>
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">DATA FINE</label>
-            <input type="date" id="p-to">
-          </div>
-        </div>
-        <div class="space-y-2">
-          <button type="button" onclick="generaReportProfessionale()" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-lg shadow-blue-200 transition-all">
-            Genera Registro Corrispettivi / Acquisti
-          </button>
-          <button type="button" onclick="exportFiscalCSV()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-black uppercase text-xs transition-all">
-            Esporta CSV Periodo per Excel / Ragioniere (;)
-          </button>
-          <button type="button" onclick="runStorageSelfCheck(true)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">
-            Diagnostica &amp; Riallinea IndexedDB + localStorage
-          </button>
-        </div>
-      </div>
-
-      <div class="card no-print border-l-4 border-slate-800">
-        <div class="flex items-center gap-2 mb-4 border-b pb-2">
-          <i class="fa-solid fa-gear text-slate-800"></i>
-          <h3 class="font-black text-slate-700 uppercase text-xs">Setup - Liste Base</h3>
-        </div>
-
-        <div class="space-y-5">
-          <div>
-            <label class="text-[10px] font-black text-slate-500 uppercase block mb-2">Pagamenti elettronici (uno per riga)</label>
-            <textarea id="setup-payments" rows="5" class="font-bold bg-slate-50" placeholder="Es: POS&#10;Satispay&#10;JustEat&#10;Glovo&#10;App/Web"></textarea>
-            <button type="button" onclick="savePaymentsSettings()" class="mt-3 w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-              Salva pagamenti
-            </button>
-          </div>
-
-          <div>
-            <label class="text-[10px] font-black text-slate-500 uppercase block mb-2">Fornitori fissi (uno per riga)</label>
-            <textarea id="setup-suppliers" rows="6" class="font-bold bg-slate-50" placeholder="Es: Metro&#10;Carrefour&#10;Acqua e Bevande SRL&#10;Servizi Tecnici"></textarea>
-            <button type="button" onclick="saveSuppliersSettings()" class="mt-3 w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-              Salva fornitori
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card no-print border-l-4 border-slate-800">
-        <div class="flex items-center gap-2 mb-4 border-b pb-2">
-          <i class="fa-solid fa-trash text-slate-800"></i>
-          <h3 class="font-black text-slate-700 uppercase text-xs">Setup - Pulizia Archivio</h3>
-        </div>
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">CANCELLA DAL</label>
-            <input type="date" id="d-from">
-          </div>
-          <div class="space-y-1">
-            <label class="text-[9px] font-bold px-1">CANCELLA AL</label>
-            <input type="date" id="d-to">
-          </div>
-        </div>
-        <button type="button" onclick="cancellaPeriodo()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-xl font-black uppercase text-xs transition-all">
-          Cancella Dati dal/al
-        </button>
-        <p class="mt-3 text-[11px] text-slate-500 leading-4">
-          Elimina dal dispositivo i record compresi tra le due date (inclusi) per ridurre lo spazio occupato.
-        </p>
-      </div>
-
-      <div class="card no-print border-l-4 border-blue-700">
-        <div class="flex items-center justify-between gap-2 mb-4 border-b pb-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-database text-blue-700"></i>
-            <h3 class="font-black text-slate-700 uppercase text-xs">Backup &amp; Import Dati</h3>
-          </div>
-          <span id="backup-last-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Ultimo: mai</span>
-        </div>
-
-        <div class="space-y-3">
-          <button type="button" onclick="exportBackupFile()" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-xl font-black uppercase text-xs transition-all">
-            Esporta Backup (JSON)
-          </button>
-
-          <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="handleImportFile(this.files && this.files[0])">
-
-          <button type="button" onclick="document.getElementById('import-file').click()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-xl font-black uppercase text-xs transition-all">
-            Importa Backup (JSON)
-          </button>
-
-          <button type="button" onclick="restoreFromLocalBackup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 py-4 rounded-xl font-black uppercase text-xs transition-all border border-slate-200">
-            Ripristina da Backup Automatico (dispositivo)
-          </button>
-
-          <p class="text-[11px] text-slate-500 leading-4">
-            Suggerimento: esporta spesso un backup JSON e salvalo su Drive/PC. L’import sovrascrive l’archivio sul dispositivo.
-          </p>
-        </div>
-      </div>
-
-      <div id="area-stampa" class="no-print"></div>
-    </section>
-
-  </main>
-
-  <nav class="nav-bottom no-print">
-    <button type="button" onclick="showPage('oggi')" class="nav-item active" id="btn-oggi"><i class="fa-solid fa-cash-register text-2xl mb-1"></i>Cassa</button>
-    <button type="button" onclick="showPage('riepilogo')" class="nav-item" id="btn-riepilogo"><i class="fa-solid fa-chart-line text-2xl mb-1"></i>Analisi</button>
-    <button type="button" onclick="showPage('stampa')" class="nav-item" id="btn-stampa"><i class="fa-solid fa-file-invoice-dollar text-2xl mb-1"></i>Fisco</button>
-    <button type="button" onclick="showPage('magazzino')" class="nav-item" id="btn-magazzino"><i class="fa-solid fa-boxes-stacked text-2xl mb-1"></i>Magazzino</button>
-  </nav>
-
-  <datalist id="dl-fornitori"></datalist>
-
-  <script>
     const fix = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
     const euro = (n) => `€ ${fix(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const normalizeLines = (txt) => (txt || "")
@@ -1506,14 +724,14 @@
     }
 
     function showPage(p) {
-      const target = p === 'magazzino' ? 'oggi' : p;
       document.querySelectorAll('.page').forEach(el => el.classList.remove('active-page'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const page=document.getElementById('page-' + target); if(page)page.classList.add('active-page');
+      const page=document.getElementById('page-' + p); if(page)page.classList.add('active-page');
       const btn=document.getElementById('btn-' + p); if(btn)btn.classList.add('active');
       if (p === 'riepilogo') aggiornaStatsDash();
       if (p === 'stampa') loadSetupUI();
-      if (p === 'magazzino') { renderWarehouse(); setTimeout(()=>document.getElementById('warehouse-area')?.scrollIntoView({behavior:'smooth',block:'start'}),80); }
+      if (p === 'magazzino') { renderWarehouse(); renderImportedInvoices(); }
+      if (p === 'coach') { try { aggiornaStatsDash(); } catch(_) {} }
     }
 
     function addSalesVatRow(rate = 10, value = "") {
@@ -1701,7 +919,7 @@
         purchaseInvoices.push(inv); if(!savePurchaseInvoices()){purchaseInvoices.pop();purchaseCatalog=JSON.parse(catalogBefore);savePurchaseCatalog();return;}
         // Collega automaticamente il fornitore alla rubrica già usata in Fisco/Cassa.
         setSupplierNames([...getSupplierNames(), inv.supplier]); refreshDatalistSuppliers();
-        status.textContent=`Fattura ${inv.number} registrata (${inv.id}). ${added} righe articolo collegate. Imponibile ${euro(invoiceNet)} · IVA ${euro(invoiceVat)} · Lordo ${euro(invoiceGross)}. Fornitore collegato. Le quantità sono in attesa di carico fisico in magazzino.`;
+        status.textContent=`Fattura ${inv.number} registrata (${inv.id}). ${added} righe articolo collegate al catalogo e allo storico prezzi. Imponibile ${euro(invoiceNet)} · IVA ${euro(invoiceVat)} · Lordo ${euro(invoiceGross)}. Fornitore collegato. Le quantità sono in attesa di carico fisico in magazzino.`;
         renderImportedInvoices(); renderWarehouse();
         if(errs.length)console.warn('Righe CSV scartate:',errs); renderPurchasePriceAlerts(alerts); if(errs.length)alert(`Import completato con ${errs.length} righe scartate. Dettagli nella console del browser.`);
       } catch(e){status.textContent='Import non riuscito: '+e.message;alert('Import CSV non riuscito: '+e.message);} finally {const inp=document.getElementById('invoice-csv-file');if(inp)inp.value='';}
@@ -1722,23 +940,57 @@
         </div>`;
       }).join('');
     }
+    function ensureCatalogProductForInvoice(inv,line){
+      const key=normProductKey(inv.supplier,line.code,line.description,line.unit);
+      let p=purchaseCatalog.find(x=>x.key===key);
+      if(!p){
+        p={key,supplier:inv.supplier,code:line.code||'',description:line.description,unit:line.unit||'pz',qtyPurchased:0,history:[],lastUnitPriceNet:0,lastPurchaseDate:inv.date};
+        purchaseCatalog.push(p);
+      }
+      // Riallinea sempre il prezzo e lo storico dal documento originale, senza duplicare la riga.
+      if(!Array.isArray(p.history))p.history=[];
+      const exists=p.history.some(h=>String(h.invoice||'')===String(inv.number||'')&&String(h.date||'')===String(inv.date||'')&&String(h.code||'')===String(line.code||'')&&Math.abs(Number(h.qty||0)-Number(line.qty||0))<0.000001);
+      if(!exists){
+        const qty=Number(line.qty)||0, net=Number(line.net)||0;
+        p.history.push({supplier:inv.supplier,date:inv.date,invoice:inv.number,code:line.code||'',description:line.description,qty,unit:line.unit||'pz',unitPriceNet:Number(line.unitPriceNet)|| (qty?net/qty:0),net,vat:Number(line.vatPerc)||0,importedAt:new Date().toISOString()});
+        p.qtyPurchased=Number((Number(p.qtyPurchased||0)+qty).toFixed(3));
+      }
+      p.lastUnitPriceNet=Number(line.unitPriceNet)||0;p.lastPurchaseDate=inv.date;p.supplier=inv.supplier;p.description=line.description;p.unit=line.unit||p.unit||'pz';
+      line.catalogKey=key;
+      return p;
+    }
     function receiveInvoiceStock(id){
       const inv=purchaseInvoices.find(x=>x.id===id); if(!inv)return alert('Fattura non trovata.');
-      const pending=(inv.lines||[]).filter(l=>Number(l.qty||0)-Number(l.receivedQty||0)>0.000001);
+      if(!Array.isArray(inv.lines)||!inv.lines.length)return alert('La fattura non contiene righe articolo.');
+      const pending=inv.lines.filter(l=>Number(l.qty||0)-Number(l.receivedQty||0)>0.000001);
       if(!pending.length)return alert('Tutte le quantità di questa fattura risultano già caricate.');
-      const summary=pending.map(l=>`${l.description}: ${(Number(l.qty)-Number(l.receivedQty||0)).toLocaleString('it-IT')} ${l.unit}`).join('\n');
-      if(!confirm(`Confermi la ricezione fisica delle quantità seguenti?\n\n${summary}\n\nLe giacenze verranno incrementate una sola volta.`))return;
-      for(const line of pending){
-        const key=normProductKey(inv.supplier,line.code,line.description,line.unit);
-        const product=purchaseCatalog.find(p=>p.key===key); if(!product){alert('Articolo non trovato nel catalogo: '+line.description);return;}
-        const item=warehouseItemFor(product), before=Number(item.qty)||0, delta=Number(line.qty||0)-Number(line.receivedQty||0), after=Number((before+delta).toFixed(3));
-        item.qty=after; item.updatedAt=new Date().toISOString();
-        warehouseState.movements.push({key,date:inv.date,type:'carico_fattura',delta:Number(delta.toFixed(3)),before,after,invoiceId:inv.id,invoiceNumber:inv.number,supplier:inv.supplier});
-        line.receivedQty=Number(line.qty||0);
+      const summary=pending.map(l=>`${l.description}: ${(Number(l.qty)-Number(l.receivedQty||0)).toLocaleString('it-IT')} ${l.unit||'pz'}`).join('\n');
+      if(!confirm(`Confermi la ricezione fisica delle quantità seguenti?\n\n${summary}\n\nSaranno creati/aggiornati gli articoli, salvati prezzi e movimenti, senza doppio carico.`))return;
+      const catalogBackup=JSON.stringify(purchaseCatalog), warehouseBackup=JSON.stringify(warehouseState), invoiceBackup=JSON.stringify(inv);
+      try{
+        for(const line of pending){
+          const product=ensureCatalogProductForInvoice(inv,line);
+          const item=warehouseItemFor(product), before=Number(item.qty)||0;
+          const delta=Number(line.qty||0)-Number(line.receivedQty||0);
+          if(!(delta>0))continue;
+          const after=Number((before+delta).toFixed(3));
+          item.qty=after;item.updatedAt=new Date().toISOString();item.lastUnitPriceNet=Number(line.unitPriceNet)||product.lastUnitPriceNet||0;
+          warehouseState.movements.push({key:product.key,date:inv.date,type:'carico_fattura',delta:Number(delta.toFixed(3)),before,after,invoiceId:inv.id,invoiceNumber:inv.number,supplier:inv.supplier,unit:line.unit||product.unit});
+          line.receivedQty=Number(line.qty||0);line.catalogKey=product.key;
+        }
+        inv.stockReceivedAt=new Date().toISOString();
+        // Scrive prima tutte le strutture correlate; se una scrittura fallisce, ripristina lo stato in memoria.
+        if(!savePurchaseCatalog())throw new Error('Salvataggio catalogo acquisti non riuscito.');
+        if(!saveWarehouseState())throw new Error('Salvataggio magazzino non riuscito.');
+        if(!savePurchaseInvoices())throw new Error('Salvataggio registro fatture non riuscito.');
+        setSupplierNames([...getSupplierNames(),inv.supplier]);refreshDatalistSuppliers();
+        renderWarehouse();renderImportedInvoices();renderPurchaseCatalogStatus();
+        alert('Carico registrato: articoli, quantità, prezzi e storico aggiornati. Nessun doppio carico consentito.');
+      }catch(e){
+        purchaseCatalog=JSON.parse(catalogBackup);warehouseState=JSON.parse(warehouseBackup);Object.assign(inv,JSON.parse(invoiceBackup));
+        try{localStorage.setItem(LS_PURCHASE_CATALOG,catalogBackup);localStorage.setItem(LS_WAREHOUSE,warehouseBackup);savePurchaseInvoices();}catch(_){}
+        alert('Carico non completato: '+e.message+' . Nessuna conferma di successo.');
       }
-      inv.stockReceivedAt=new Date().toISOString();
-      if(!saveWarehouseState())return; if(!savePurchaseInvoices())return;
-      renderWarehouse(); renderImportedInvoices(); alert('Carico magazzino registrato. Le quantità della fattura non verranno caricate una seconda volta.');
     }
 
     function renderPurchasePriceAlerts(newAlerts=null) {
@@ -3050,8 +2302,8 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.4.1 Definitive: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.4.1: integrazione fatture, fornitori e magazzino fatture contabile unificato; intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.4.2 Definitive: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.4.2: integrazione fatture, fornitori e magazzino fatture contabile unificato; intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
@@ -3744,7 +2996,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.4.1 ripristina anche catalogo acquisti e impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.4.2 ripristina anche catalogo acquisti e impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -3806,7 +3058,41 @@
       }
     }
 
+    function mountDedicatedPages(){
+      const main=document.querySelector('main');
+      if(!main)return;
+      let wh=document.getElementById('page-magazzino');
+      if(!wh){wh=document.createElement('section');wh.id='page-magazzino';wh.className='page';main.appendChild(wh);}
+      let coach=document.getElementById('page-coach');
+      if(!coach){coach=document.createElement('section');coach.id='page-coach';coach.className='page';main.appendChild(coach);}
+      const warehouse=document.getElementById('warehouse-area');
+      if(warehouse){wh.innerHTML='<h2 class="font-black text-2xl text-slate-800 mb-4">Magazzino prodotti</h2>';wh.appendChild(warehouse);}
+      const coachBox=document.getElementById('coach-box');
+      if(coachBox){coach.innerHTML='<h2 class="font-black text-2xl text-slate-800 mb-4">Coach</h2>';coach.appendChild(coachBox);}
+    }
+    function ensureInvoiceCatalogConsistency(){
+      // Ripara il catalogo dalle fatture archiviate, senza creare movimenti di giacenza.
+      let changed=false;
+      for(const inv of purchaseInvoices){
+        for(const line of (inv.lines||[])){
+          const key=normProductKey(inv.supplier,line.code,line.description,line.unit);
+          let product=purchaseCatalog.find(x=>x.key===key);
+          if(!product){product={key,supplier:inv.supplier,code:line.code||'',description:line.description,unit:line.unit||'pz',qtyPurchased:0,history:[],lastUnitPriceNet:0,lastPurchaseDate:inv.date};purchaseCatalog.push(product);changed=true;}
+          if(!Array.isArray(product.history))product.history=[];
+          const has=product.history.some(h=>String(h.invoice||'')===String(inv.number||'')&&String(h.date||'')===String(inv.date||'')&&String(h.code||'')===String(line.code||''));
+          if(!has){product.history.push({supplier:inv.supplier,date:inv.date,invoice:inv.number,code:line.code||'',description:line.description,qty:Number(line.qty)||0,unit:line.unit||'pz',unitPriceNet:Number(line.unitPriceNet)||0,net:Number(line.net)||0,vat:Number(line.vatPerc)||0,importedAt:inv.registeredAt||new Date().toISOString()});product.qtyPurchased=Number((Number(product.qtyPurchased||0)+(Number(line.qty)||0)).toFixed(3));changed=true;}
+          if(!product.lastUnitPriceNet||String(product.lastPurchaseDate||'')<=String(inv.date||'')){product.lastUnitPriceNet=Number(line.unitPriceNet)||0;product.lastPurchaseDate=inv.date;changed=true;}
+          line.catalogKey=key;
+          // Articolo visibile anche nel magazzino con quantità zero fino alla ricezione.
+          if(!warehouseState.items[key]){warehouseState.items[key]={key,qty:0,min:0,updatedAt:null};changed=true;}
+        }
+      }
+      if(changed){savePurchaseCatalog();saveWarehouseState();savePurchaseInvoices();}
+    }
+
     (function init() {
+      mountDedicatedPages();
+      ensureInvoiceCatalogConsistency();
       document.getElementById('data-lavoro').valueAsDate = new Date();
       updateLockMessage();
       if (isLockedOut()) startLockCountdown();
@@ -3835,10 +3121,4 @@
       hookActivityListeners();
       onChangeData();
     })();
-  </script>
-
-<!-- V14.3.0 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.3.0: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
-</html>
-
-<!-- V14.4.1: rubrica fornitori sincronizzata, registro fatture visibile, carico magazzino confermato e tab Magazzino dedicata. -->
+  
