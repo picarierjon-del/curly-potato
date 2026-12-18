@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.9.0 – Final Integrity & Offline Edition</title>
+  <title>Commander Elite Pro V14.9.2 – Definitiva Document Classification</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -78,7 +78,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.9.0 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.9.2 FINAL EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -90,7 +90,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.9.0</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.9.2</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -184,17 +184,17 @@
         </div>
         <p class="text-[11px] text-slate-500 leading-4 mb-3">Importa un CSV esportato dal gestionale del fornitore o preparato dall’assistente partendo dalla foto della fattura. Gli articoli entrano nel catalogo acquisti e nello storico prezzi; non duplicano automaticamente la spesa giornaliera già registrata.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="document.getElementById('invoice-csv-file').click()" class="bg-indigo-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV FATTURA</button>
+          <button type="button" onclick="document.getElementById('purchase-document-csv-file').click()" class="bg-indigo-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV DOCUMENTO</button>
           <button type="button" onclick="downloadInvoiceCsvTemplate()" class="bg-slate-100 text-slate-700 px-3 py-3 rounded-xl text-[10px] font-black border border-slate-200">MODELLO FATTURA</button>
         </div>
-        <input type="file" id="invoice-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleInvoiceCsv(this.files && this.files[0])">
+        <input type="file" id="purchase-document-csv-file" accept=".csv,text/csv" class="hidden" onchange="handlePurchaseDocumentCsv(this.files && this.files[0])">
+        <p class="text-[10px] text-slate-500 mt-2">Dopo aver scelto il file, indica se archiviarlo come DDT provvisorio o fattura. La tipologia selezionata determina il trattamento contabile: un DDT non viene trasformato in fattura.</p>
         <div class="mt-3 border-t border-slate-200 pt-3">
           <div class="text-[10px] font-black uppercase text-amber-700 mb-2">Documento di trasporto – archivio non fiscale</div>
-          <p class="text-[10px] text-slate-500 mb-2">Registra anche articoli senza prezzo: li segnala come 'PREZZO DA INSERIRE'. Potrai completare il prezzo manualmente. Nessuna fattura o spesa fiscale viene creata.</p>
-          <button type="button" onclick="document.getElementById('ddt-csv-file').click()" class="w-full bg-amber-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV DDT (NON FISCALE)</button>
-          <input type="file" id="ddt-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleDdtCsv(this.files && this.files[0])">
+          <p class="text-[10px] text-slate-500 mb-2">I DDT possono contenere articoli senza prezzo: verranno segnalati come 'PREZZO DA INSERIRE'. Non generano IVA a credito, fatture o spese fiscali finché non viene registrata la relativa fattura.</p>
           <div id="ddt-import-status" class="text-[10px] text-slate-500 mt-2" aria-live="polite">Nessun DDT importato.</div>
-          <div id="ddt-archive-count" class="text-[10px] font-bold text-amber-800 mt-2">DDT provvisori archiviati: 0</div>\n          <div id="ddt-archive-list" class="mt-2 space-y-2"></div>
+          <div id="ddt-archive-count" class="text-[10px] font-bold text-amber-800 mt-2">DDT provvisori archiviati: 0</div>
+          <div id="ddt-archive-list" class="mt-2 space-y-2"></div>
         </div>
         <div id="invoice-import-status" class="text-[10px] text-slate-500 mt-3" aria-live="polite">Nessun file importato.</div>
         <div id="invoice-price-alerts" class="mt-3 space-y-2"></div>
@@ -1803,7 +1803,48 @@
     }
     function numCsv(v) { if(typeof v==='number')return v; let s=String(v??'').trim().replace(/\s/g,'').replace(/€/g,''); if(s.includes(',')&&s.includes('.')) s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,''); else s=s.replace(',','.'); const n=Number(s); return Number.isFinite(n)?n:NaN; }
     function normProductKey(supplier,code,description,unit) { return [supplier,code||description,unit||''].map(x=>String(x||'').trim().toLocaleLowerCase('it-IT')).join('|'); }
-    async function handleInvoiceCsv(file) {
+    async function handlePurchaseDocumentCsv(file) {
+      if (!file) return;
+      const choice = prompt('Come vuoi registrare questo documento?\n\n1 = DDT provvisorio (non fiscale)\n2 = Fattura (solo se il documento è una vera fattura)\n\nInserisci 1 oppure 2:');
+      if (choice === null) { const input=document.getElementById('purchase-document-csv-file'); if(input)input.value=''; return; }
+      const normalized=String(choice).trim();
+      if (normalized !== '1' && normalized !== '2') {
+        alert('Scelta non valida. Seleziona 1 per DDT provvisorio oppure 2 per fattura.');
+        const input=document.getElementById('purchase-document-csv-file'); if(input)input.value='';
+        return;
+      }
+      try {
+        const raw=(await file.text()).replace(/^\ufeff/,'');
+        const rows=parseCsvRows(raw);
+        if(rows.length<2) throw new Error('Il CSV non contiene righe articolo.');
+        const headers=rows[0].map(x=>String(x).trim().toLowerCase().replace(/[àá]/g,'a').replace(/[èé]/g,'e').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
+        const hasInvoiceHeader=headers.some(h=>['numero_fattura','data_fattura','invoice_date','invoice_number'].includes(h));
+        const hasDdtHeader=headers.some(h=>['numero_ddt','data_ddt','numero_documento','data_documento'].includes(h));
+        if(normalized==='1' && hasInvoiceHeader && !hasDdtHeader) throw new Error('Il CSV sembra una fattura. Per registrarla scegli Fattura; non archiviarla come DDT per errore.');
+        if(normalized==='1') {
+          await handleDdtCsv(file);
+        } else if(hasDdtHeader && !hasInvoiceHeader) {
+          const force = confirm(
+            'ATTENZIONE: il documento selezionato risulta essere un DDT, non una fattura.\\n\\n' +
+            'Se confermi, il gestionale lo registrerà nel registro acquisti come FATTURA CLASSIFICATA MANUALMENTE, calcolando imponibile e IVA a credito secondo le aliquote del CSV.\\n\\n' +
+            'La classificazione manuale non trasforma il DDT in una fattura fiscale e non certifica il diritto alla detrazione IVA. Il documento resterà marcato per verifica contabile.\\n\\n' +
+            'Vuoi procedere comunque?'
+          );
+          if(!force) return;
+          await handleInvoiceCsv(file, { forcedDdtAsInvoice: true });
+        } else {
+          await handleInvoiceCsv(file);
+        }
+      } catch(e) {
+        const status=document.getElementById('invoice-import-status');
+        if(status) status.textContent='Import documento non avviato: '+e.message;
+        alert('Import documento non avviato: '+e.message);
+      } finally {
+        const input=document.getElementById('purchase-document-csv-file'); if(input)input.value='';
+      }
+    }
+
+    async function handleInvoiceCsv(file, options = {}) {
       if (!file) return;
       const status = document.getElementById('invoice-import-status');
       // Snapshot transazionale: in caso di errore durante la registrazione si ripristinano
@@ -1823,8 +1864,8 @@
         const headers = rows[0].map(x => String(x).trim().toLowerCase().replace(/[àá]/g,'a').replace(/[èé]/g,'e').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
         const aliases = {
           fornitore: ['fornitore','supplier'],
-          data: ['data','data_fattura','invoice_date'],
-          numero: ['numero_fattura','numero','fattura','invoice'],
+          data: ['data','data_fattura','invoice_date','data_ddt','data_documento'],
+          numero: ['numero_fattura','numero','fattura','invoice','numero_ddt','numero_documento'],
           codice: ['codice_articolo','codice','sku','item_code'],
           descrizione: ['descrizione','articolo','prodotto','description','item'],
           quantita: ['quantita','qta','qty'],
@@ -1928,7 +1969,11 @@
           throw new Error('Quadratura non valida: imponibile + IVA non coincide con il lordo. Controlla le righe CSV.');
         }
 
+        const manualDdtNotice = options.forcedDdtAsInvoice
+          ? '\\n⚠️ CLASSIFICAZIONE MANUALE: il file originale è un DDT. Verrà registrato nel gestionale come fattura ai fini del calcolo gestionale di imponibile e IVA, ma resterà segnalato come DDT classificato manualmente e da verificare con il commercialista. Questa scelta non attribuisce al DDT validità fiscale né diritto automatico alla detrazione IVA.\\n'
+          : '';
         const previewMsg = `${isOverwrite ? 'AGGIORNAMENTO (SOVRASCRITTURA)' : 'Anteprima importazione'}\n` +
+          `${manualDdtNotice}` +
           `• Fornitore collegato: ${finalSupplier}${matchedSup ? ' (già in Fisco)' : ' (verrà aggiunto in Fisco)'}\n` +
           `• Fattura: ${parsed[0].invoice} del ${parsed[0].date}\n` +
           `• Righe articolo valide: ${parsed.length}\n` +
@@ -2007,7 +2052,10 @@
             unitPriceNet: x.unitPriceNet, vatPerc: x.vat, net: x.net, vatAmount: x.vatAmount, gross: x.gross
           })),
           registeredAt: new Date().toISOString(),
-          sourceFile: file.name
+          sourceFile: file.name,
+          sourceDocumentType: options.forcedDdtAsInvoice ? 'DDT' : 'FATTURA',
+          manualClassificationFromDDT: !!options.forcedDdtAsInvoice,
+          manualTaxClassificationWarning: options.forcedDdtAsInvoice ? 'DDT classificato manualmente come fattura per calcolo gestionale; validità fiscale e detraibilità IVA da verificare.' : ''
         };
         if (isOverwrite) purchaseInvoices[existingInvIdx] = inv;
         else purchaseInvoices.push(inv);
@@ -2063,7 +2111,10 @@
 
         const totalGross = fix(parsed.reduce((a,x) => a + x.gross, 0));
         if (status) {
-          status.textContent = `${isOverwrite ? 'Fattura SOVRASCRITTA' : 'Fattura registrata'}: ${inv.number} · ${finalSupplier} (${added} articoli in Magazzino). Imponibile ${euro(invoiceNet)} · IVA ${euro(invoiceVat)} · Lordo ${euro(totalGross)}.${errs.length ? ` Scartate ${errs.length} righe.` : ''}`;
+          status.textContent = `${isOverwrite ? 'Fattura SOVRASCRITTA' : 'Fattura registrata'}${options.forcedDdtAsInvoice ? ' (DDT CLASSIFICATO MANUALMENTE: VERIFICA FISCALE NECESSARIA)' : ''}: ${inv.number} · ${finalSupplier} (${added} articoli in Magazzino). Imponibile ${euro(invoiceNet)} · IVA ${euro(invoiceVat)} · Lordo ${euro(totalGross)}.${errs.length ? ` Scartate ${errs.length} righe.` : ''}`;
+        }
+        if(options.forcedDdtAsInvoice) {
+          alert('Documento registrato nel gestionale come fattura classificata manualmente. Imponibile e IVA sono stati calcolati e inseriti nel registro acquisti. ATTENZIONE: il file originale resta un DDT; la detraibilità IVA e il trattamento fiscale devono essere verificati dal commercialista.');
         }
         renderPurchasePriceAlerts(alerts);
         if (alerts.length) {
@@ -4446,7 +4497,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.9.0 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.9.2 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
