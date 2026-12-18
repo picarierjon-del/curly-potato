@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.8.4 - Data Integrity Edition</title>
+  <title>Commander Elite Pro V14.8.5 - Definitiva</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.4 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.5 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.4</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.5</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -846,12 +846,15 @@
         };
         const target = out.find(r => r.data === inv.date);
         if (target) {
-          const already = (target.detFornitori || []).some(f =>
-            (f.invoiceId && inv.id)
-              ? (f.invoiceId === inv.id)
-              : (String(f.invoiceNumber || '').trim().toLocaleLowerCase('it-IT') === String(inv.number || '').trim().toLocaleLowerCase('it-IT') &&
-                 String(f.nome || '').trim().toLocaleLowerCase('it-IT') === String(inv.supplier || '').trim().toLocaleLowerCase('it-IT'))
-          );
+          const already = (target.detFornitori || []).some(f => {
+            // Chiave primaria: se la fattura importata ha un ID, si confrontano solo gli ID.
+            // Il fallback numero+fornitore vale esclusivamente per vecchie righe senza ID.
+            if (inv.id) return Boolean(f.invoiceId && String(f.invoiceId) === String(inv.id));
+            if (f.invoiceId) return false;
+            const sameNumber = String(f.invoiceNumber || '').trim().toLocaleLowerCase('it-IT') === String(inv.number || '').trim().toLocaleLowerCase('it-IT');
+            const sameSupplier = String(f.nome || '').trim().toLocaleLowerCase('it-IT') === String(inv.supplier || '').trim().toLocaleLowerCase('it-IT');
+            return Boolean(sameNumber && sameSupplier);
+          });
           if (!already) target.detFornitori.push(row);
         } else {
           out.push({ data: inv.date, lordoZ: 0, ivaV: 0, totEle: 0, payDet: [], detFornitori: [row] });
@@ -2027,10 +2030,16 @@
             setSupplierNames(importSnapshot.suppliers);
             persistDB(); savePurchaseCatalog(); savePurchaseInvoices(); saveWarehouseState();
             if (_idbAvailable) { try { await idbClearAndBulkPut(db); } catch(_) {} }
-            try { refreshDatalistSuppliers(); } catch(_) {}
-            try { renderWarehouse(); } catch(_) {}
-            try { onChangeData(); } catch(_) {}
+            // Riallinea subito la UI alla fotografia ripristinata: la giornata aperta,
+            // il magazzino, i fornitori e i riepiloghi non devono restare nello stato parziale.
+            try { const setupSupEl = document.getElementById('setup-suppliers'); if (setupSupEl) setupSupEl.value = getSupplierNames().join('\n'); } catch(_) {}
+            try { if (typeof refreshDatalistSuppliers === 'function') refreshDatalistSuppliers(); } catch(_) {}
+            try { if (typeof onChangeData === 'function') onChangeData(); } catch(uiErr) { console.warn('Refresh giornata dopo rollback:', uiErr); }
+            try { if (typeof calcola === 'function') calcola(); } catch(_) {}
+            try { if (typeof renderWarehouse === 'function') renderWarehouse(); } catch(_) {}
+            try { if (typeof renderPurchaseCatalogStatus === 'function') renderPurchaseCatalogStatus(); } catch(_) {}
             try { if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash(); } catch(_) {}
+            try { if (typeof updateBackupBadge === 'function') updateBackupBadge(); } catch(_) {}
           } catch (rollbackError) { console.error('Rollback import fattura non completato:', rollbackError); }
         }
         if (status) status.textContent = 'Import non riuscito: ' + e.message + (importSnapshot ? ' Archivi ripristinati allo stato precedente.' : '');
@@ -4184,7 +4193,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.8.4 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.8.5 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
