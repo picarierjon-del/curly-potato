@@ -2,14 +2,19 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Commander Elite Pro V14.2.1 - Ultimate Coach & Fiscal Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Commander Elite Pro V14.2.4 - Ultimate Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
-    body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+    button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     .page { display: none; padding-bottom: 120px; }
     .active-page { display: block; animation: fadeIn 0.15s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -75,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.1 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.4 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -87,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.1</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.4</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -497,7 +502,7 @@
 
       <div class="card no-print">
         <div class="flex items-center justify-between gap-2 mb-4 border-b pb-2">
-          <h3 class="font-black text-xs uppercase text-slate-500">Configurazione Export Fiscale</h3>
+          <h3 class="font-black text-xs uppercase text-slate-500">Impostazioni Documenti e Export</h3>
           <span id="storage-health-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Storage: verifica...</span>
         </div>
 
@@ -505,6 +510,35 @@
           <button type="button" onclick="setFiscalRange('prevMonth')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Precedente</button>
           <button type="button" onclick="setFiscalRange('month')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Corrente</button>
           <button type="button" onclick="setFiscalRange('prevQuarter')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Trim. Prec.</button>
+        </div>
+
+        <div class="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div class="mb-3">
+            <h4 class="text-[11px] font-black uppercase tracking-wide text-slate-700">Intestazione personalizzata per PDF e stampa</h4>
+            <p class="mt-1 text-[10px] leading-4 text-slate-500">Questi dati compariranno nei documenti consegnati allo studio contabile. Non verranno stampati il nome Commander, il marchio PRO o la versione del software.</p>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-[9px] font-bold uppercase text-slate-500">Riga principale / Ragione sociale o attività
+              <input type="text" id="report-head-line1" maxlength="100" placeholder="Es. L’Amalfitana – Pizzeria" class="mt-1 font-bold bg-white" oninput="saveReportHeaderSettings()">
+            </label>
+            <label class="block text-[9px] font-bold uppercase text-slate-500">Seconda riga / Indirizzo
+              <input type="text" id="report-head-line2" maxlength="140" placeholder="Es. Via ..., Poncarale (BS)" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
+            </label>
+            <label class="block text-[9px] font-bold uppercase text-slate-500">Terza riga / P. IVA, Codice Fiscale o contatti
+              <input type="text" id="report-head-line3" maxlength="140" placeholder="Facoltativa" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
+            </label>
+            <label class="block text-[9px] font-bold uppercase text-slate-500">Titolo del documento
+              <input type="text" id="report-doc-title" maxlength="100" placeholder="REGISTRO CORRISPETTIVI E ACQUISTI" class="mt-1 font-bold bg-white" oninput="saveReportHeaderSettings()">
+            </label>
+            <label class="block text-[9px] font-bold uppercase text-slate-500">Dicitura in fondo pagina
+              <input type="text" id="report-footer" maxlength="180" placeholder="Es. Documentazione riepilogativa per uso contabile" class="mt-1 bg-white" oninput="saveReportHeaderSettings()">
+            </label>
+            <label class="flex items-center gap-2 text-[10px] font-bold text-slate-600"><input type="checkbox" id="report-show-date" class="!w-4 !h-4" checked onchange="saveReportHeaderSettings()"> Mostra data di generazione</label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="saveReportHeaderSettings(); alert('Intestazione documento salvata.')" class="rounded-xl bg-slate-900 px-4 py-2 text-[10px] font-black uppercase text-white">Salva intestazione</button>
+            <button type="button" onclick="resetReportHeaderSettings()" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-[10px] font-black uppercase text-slate-700">Ripristina campi</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 mb-6">
@@ -519,7 +553,7 @@
         </div>
         <div class="space-y-2">
           <button type="button" onclick="generaReportProfessionale()" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-lg shadow-blue-200 transition-all">
-            Genera Documentazione Ragioniere
+            Genera Registro Corrispettivi / Acquisti
           </button>
           <button type="button" onclick="exportFiscalCSV()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-black uppercase text-xs transition-all">
             Esporta CSV Periodo per Excel / Ragioniere (;)
@@ -632,6 +666,8 @@
     const LS_DB = 'ce_v3_top';
     const LS_PAYMENTS = 'ce_payments_list';
     const LS_SUPPLIERS = 'ce_suppliers_list';
+    const LS_BUSINESS_NAME = 'ce_business_name_v1';
+    const LS_REPORT_HEADER = 'ce_report_header_v1';
     const LS_PIN = 'ce_pin_v1';
     const LS_FAILS = 'ce_pin_fails_v1';
     const LS_LOCK_UNTIL = 'ce_pin_lock_until_v1';
@@ -744,17 +780,22 @@
 
     function idbClearAndBulkPut(all) {
       return idbOpen().then(() => new Promise((resolve, reject) => {
+        let settled = false;
+        const fail = (err) => { if (!settled) { settled = true; reject(err || new Error("Errore bulk IDB")); } };
         try {
           const tx = _idb.transaction(IDB_STORE, 'readwrite');
           const store = tx.objectStore(IDB_STORE);
+          tx.oncomplete = () => { if (!settled) { settled = true; resolve(true); } };
+          tx.onerror = () => fail(tx.error || new Error("Errore bulk IDB"));
+          tx.onabort = () => fail(tx.error || new Error("Transazione IDB annullata"));
           const clr = store.clear();
-          clr.onerror = () => reject(clr.error || new Error("Errore clear IDB"));
+          clr.onerror = () => fail(clr.error || new Error("Errore clear IDB"));
           clr.onsuccess = () => {
-            (all || []).forEach(rec => { try { store.put(rec); } catch(_) {} });
+            try {
+              (all || []).forEach(rec => { store.put(rec); });
+            } catch (e) { try { tx.abort(); } catch (_) {} fail(e); }
           };
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error || new Error("Errore bulk IDB"));
-        } catch (e) { reject(e); }
+        } catch (e) { fail(e); }
       }));
     }
 
@@ -771,7 +812,9 @@
           suppliers: getSupplierNames(),
           settings: {
             coach: safeReadJson(LS_COACH_CFG, {}),
-            taxEngine: safeReadJson(LS_TAX_ENGINE, {})
+            taxEngine: safeReadJson(LS_TAX_ENGINE, {}),
+            businessName: localStorage.getItem(LS_BUSINESS_NAME) || '',
+            reportHeader: getReportHeaderConfig()
           }
         }
       };
@@ -813,10 +856,11 @@
     }
 
     function persistDB() {
-      // Non bloccare il salvataggio IndexedDB se localStorage è pieno o non disponibile.
-      persistLocalSnapshot();
-      scheduleIdbSyncFull();
+      // Snapshot locale best-effort; IndexedDB viene aggiornato per singolo record
+      // (salvataggio/cancellazione) o in bulk solo per import/migrazione.
+      const snapshotSaved = persistLocalSnapshot();
       saveLocalLatestBackup();
+      return snapshotSaved;
     }
 
     async function hydrateFromPrimaryStorage() {
@@ -856,53 +900,57 @@
         el.innerText = statusOverride;
         return;
       }
-      const lsCount = (JSON.parse(localStorage.getItem(LS_DB) || '[]') || []).length;
-      const mode = _idbAvailable ? 'IDB + LS OK' : 'LS Fallback';
+      const lsData = safeReadJson(LS_DB, []);
+      const lsCount = Array.isArray(lsData) ? lsData.length : 0;
+      const mode = _idbAvailable ? 'IDB attivo' : 'LS fallback';
       el.innerText = `${mode} (${db.length}g / LS:${lsCount})`;
     }
 
     async function runStorageSelfCheck(showAlert = false) {
-      let idbCount = 0;
-      let idbOk = false;
+      let idbOk = false, idbRows = [], lsOk = false, lsRows = [];
+      let idbCount = 0, lsCount = 0, repairOk = true;
+      const signature = (rows) => (Array.isArray(rows) ? rows : [])
+        .slice().sort((a,b) => String(a?.data || '').localeCompare(String(b?.data || '')))
+        .map(r => `${r?.data || ''}|${r?.updatedAt || ''}|${JSON.stringify(r)}`).join('\\n');
       try {
-        const rows = await idbGetAllRecords();
-        idbCount = Array.isArray(rows) ? rows.length : 0;
+        idbRows = await idbGetAllRecords();
         idbOk = true;
+        idbCount = idbRows.length;
       } catch (e) {
         _idbAvailable = false;
       }
-
-      let lsRaw = null;
-      let lsCount = 0;
-      let lsOk = false;
       try {
-        lsRaw = localStorage.getItem(LS_DB);
-        const parsed = JSON.parse(lsRaw || '[]');
-        lsCount = Array.isArray(parsed) ? parsed.length : 0;
+        lsRows = JSON.parse(localStorage.getItem(LS_DB) || '[]');
+        if (!Array.isArray(lsRows)) throw new Error('Snapshot non è un array');
         lsOk = true;
+        lsCount = lsRows.length;
       } catch (e) {
         lsOk = false;
       }
 
-      if (!lsOk && Array.isArray(db)) {
-        persistLocalSnapshot();
-        lsCount = db.length;
-        lsOk = true;
+      // Confronta contenuto e non soltanto il numero di record.
+      const memorySig = signature(db);
+      if (!lsOk || signature(lsRows) !== memorySig) {
+        lsOk = persistLocalSnapshot();
+        lsCount = lsOk ? db.length : lsCount;
       }
-
-      if (idbOk && idbCount !== db.length) {
+      if (idbOk && signature(idbRows) !== memorySig) {
         try {
           await idbClearAndBulkPut(db);
-          idbCount = db.length;
+          idbRows = await idbGetAllRecords();
+          idbCount = idbRows.length;
+          if (signature(idbRows) !== memorySig) repairOk = false;
         } catch (e) {
+          repairOk = false;
           console.warn("Riallineamento IDB fallito:", e);
         }
       }
-
-      updateStorageHealthBadge(idbOk ? `IDB+LS OK (${db.length})` : `LS OK (${lsCount})`);
+      const allOk = lsOk && (!idbOk || (repairOk && signature(idbRows) === memorySig));
+      updateStorageHealthBadge(allOk ? `Storage verificato (${db.length})` : 'Storage: verifica necessaria');
       if (showAlert) {
-        alert(`Diagnostica Storage:\n• IndexedDB: ${idbOk ? 'OK (' + idbCount + ' record)' : 'Non disponibile (fallback LS)'}\n• localStorage: ${lsOk ? 'OK (' + lsCount + ' record)' : 'Errore lettura'}\n• Archivio attivo in memoria: ${db.length} record.`);
+        alert(`Diagnostica Storage:\\n• IndexedDB: ${idbOk ? `OK (${idbCount} record)` : 'non disponibile'}\\n• localStorage: ${lsOk ? `OK (${lsCount} record)` : 'non disponibile'}\\n• Archivio in memoria: ${db.length} record\\n• Esito: ${allOk ? 'contenuti coerenti' : 'attenzione: controllare backup e dispositivo'}`);
       }
+      return { ok: allOk, idbOk, idbCount, lsOk, lsCount, memoryCount: db.length };
     }
 
     function setFiscalRange(preset) {
@@ -1028,6 +1076,61 @@
       const raw = safeReadJson(LS_SUPPLIERS, []);
       return Array.isArray(raw) ? raw.map(x => String(x).trim()).filter(Boolean) : [];
     }
+    function getBusinessName() {
+      return String(localStorage.getItem(LS_BUSINESS_NAME) || '').trim();
+    }
+    function setBusinessName(name) {
+      const clean = String(name || '').trim();
+      localStorage.setItem(LS_BUSINESS_NAME, clean);
+    }
+    function saveBusinessNameSetting() {
+      const inp = document.getElementById('setup-business-name');
+      setBusinessName(inp ? inp.value : '');
+    }
+    function getReportHeaderConfig() {
+      const defaults = { line1: getBusinessName(), line2: '', line3: '', documentTitle: '', footer: '', showDate: true };
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_REPORT_HEADER) || '{}');
+        return {
+          line1: String(raw.line1 ?? defaults.line1).slice(0, 100),
+          line2: String(raw.line2 ?? '').slice(0, 140),
+          line3: String(raw.line3 ?? '').slice(0, 140),
+          documentTitle: String(raw.documentTitle ?? '').slice(0, 100),
+          footer: String(raw.footer ?? '').slice(0, 180),
+          showDate: raw.showDate !== false
+        };
+      } catch (_) { return defaults; }
+    }
+    function saveReportHeaderSettings() {
+      const read = id => String(document.getElementById(id)?.value || '').trim();
+      const cfg = {
+        line1: read('report-head-line1'), line2: read('report-head-line2'), line3: read('report-head-line3'),
+        documentTitle: read('report-doc-title'), footer: read('report-footer'),
+        showDate: !!document.getElementById('report-show-date')?.checked
+      };
+      try {
+        localStorage.setItem(LS_REPORT_HEADER, JSON.stringify(cfg));
+        setBusinessName(cfg.line1);
+        return true;
+      } catch (e) {
+        console.warn('Intestazione report non salvata:', e);
+        alert('Impossibile salvare le impostazioni dell’intestazione. Esporta un backup e controlla lo spazio disponibile.');
+        return false;
+      }
+    }
+    function loadReportHeaderSettings() {
+      const c = getReportHeaderConfig();
+      const map = { 'report-head-line1': c.line1, 'report-head-line2': c.line2, 'report-head-line3': c.line3, 'report-doc-title': c.documentTitle, 'report-footer': c.footer };
+      Object.entries(map).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+      const dateEl = document.getElementById('report-show-date'); if (dateEl) dateEl.checked = c.showDate;
+    }
+    function resetReportHeaderSettings() {
+      const defaults = { line1: '', line2: '', line3: '', documentTitle: '', footer: '', showDate: true };
+      try { localStorage.setItem(LS_REPORT_HEADER, JSON.stringify(defaults)); localStorage.removeItem(LS_BUSINESS_NAME); }
+      catch (e) { console.warn(e); }
+      loadReportHeaderSettings();
+    }
+
     function setSupplierNames(arr) {
       const clean = Array.from(new Set((arr || []).map(s => String(s).trim()).filter(Boolean)));
       localStorage.setItem(LS_SUPPLIERS, JSON.stringify(clean));
@@ -1040,6 +1143,7 @@
     }
 
     function loadSetupUI() {
+      loadReportHeaderSettings();
       document.getElementById('setup-payments').value = getPaymentNames().join('\n');
       document.getElementById('setup-suppliers').value = getSupplierNames().join('\n');
       refreshDatalistSuppliers();
@@ -1069,6 +1173,54 @@
       alert("Fornitori salvati.");
     }
 
+        const LS_PIN_HASH = 'ce_pin_sha256_v1';
+    const LS_PIN_SALT = 'ce_pin_salt_v1';
+
+    async function sha256Hex(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(String(text));
+        const buf = await window.crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      const s = String(text);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getOrCreatePinSalt() {
+      let salt = localStorage.getItem(LS_PIN_SALT);
+      if (!salt) {
+        salt = Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
+        localStorage.setItem(LS_PIN_SALT, salt);
+      }
+      return salt;
+    }
+
+    async function setHashedPin(pin4) {
+      const salt = getOrCreatePinSalt();
+      const digest = await sha256Hex(`${salt}:${pin4}`);
+      localStorage.setItem(LS_PIN_HASH, digest);
+      localStorage.removeItem(LS_PIN);
+    }
+
+    async function verifyPinInput(inserted) {
+      const clean = String(inserted || '').trim();
+      if (!/^\d{4}$/.test(clean)) return false;
+      const storedHash = localStorage.getItem(LS_PIN_HASH);
+      if (storedHash) {
+        const salt = getOrCreatePinSalt();
+        const digest = await sha256Hex(`${salt}:${clean}`);
+        return digest === storedHash;
+      }
+      const legacyOk = clean === getPin();
+      if (legacyOk) await setHashedPin(clean);
+      return legacyOk;
+    }
+
     function getPin() {
       const p = String(localStorage.getItem(LS_PIN) || DEFAULT_PIN).trim();
       return (/^\d{4}$/.test(p)) ? p : DEFAULT_PIN;
@@ -1077,7 +1229,7 @@
     function getFails() { return parseInt(localStorage.getItem(LS_FAILS) || "0", 10) || 0; }
     function setFails(n) { localStorage.setItem(LS_FAILS, String(Math.max(0, n|0))); }
     function getLockUntil() { return parseInt(localStorage.getItem(LS_LOCK_UNTIL) || "0", 10) || 0; }
-    function setLockUntil(ts) { localStorage.setItem(LS_LOCK_UNTIL, String(ts|0)); }
+    function setLockUntil(ts) { localStorage.setItem(LS_LOCK_UNTIL, String(Math.max(0, Number(ts) || 0))); }
     function isLockedOut() { return Date.now() < getLockUntil(); }
     function remainingLockSeconds() { return Math.ceil(Math.max(0, getLockUntil() - Date.now()) / 1000); }
 
@@ -1109,6 +1261,12 @@
       if (ls) ls.style.display = 'flex';
       const pinInp = document.getElementById('pin-input');
       if (pinInp) pinInp.value = "";
+      const areaStampa = document.getElementById('area-stampa');
+      if (areaStampa) { areaStampa.innerHTML = ''; areaStampa.classList.add('no-print'); }
+      const printRoot = document.getElementById('print-only-root');
+      if (printRoot) { printRoot.innerHTML = ''; printRoot.classList.add('hidden'); printRoot.style.display = 'none'; }
+      const sRes = document.getElementById('s-res');
+      if (sRes) { sRes.classList.add('hidden'); sRes.innerHTML = ''; }
       stopIdleTimer();
       startLockCountdown();
     }
@@ -1123,14 +1281,14 @@
       resetIdleTimer();
     }
 
-    function checkPin() {
+    async function checkPin() {
       if (isLockedOut()) {
         startLockCountdown();
         return alert(`⚠️ Troppi tentativi. Riprova tra ${remainingLockSeconds()} secondi.`);
       }
 
       const inserted = String(document.getElementById('pin-input').value || "").trim();
-      if (inserted === getPin()) {
+      if (await verifyPinInput(inserted)) {
         unlockSystem();
         return;
       }
@@ -1149,7 +1307,7 @@
       alert(`❌ PIN errato. Tentativi rimasti: ${MAX_FAILS - f}`);
     }
 
-    function changePin() {
+    async function changePin() {
       if (isLockedOut()) {
         return alert(`⚠️ Sistema bloccato. Riprova tra ${remainingLockSeconds()} secondi.`);
       }
@@ -1158,11 +1316,11 @@
       const n1  = String(document.getElementById('pin-new')?.value || "").trim();
       const n2  = String(document.getElementById('pin-new2')?.value || "").trim();
 
-      if (cur !== getPin()) return alert("⚠️ PIN attuale errato.");
+      if (!(await verifyPinInput(cur))) return alert("⚠️ PIN attuale errato.");
       if (!/^\d{4}$/.test(n1)) return alert("⚠️ Il nuovo PIN deve essere di 4 cifre.");
       if (n1 !== n2) return alert("⚠️ Conferma PIN non coincide.");
 
-      setPin(n1);
+      await setHashedPin(n1);
       setFails(0);
       setLockUntil(0);
 
@@ -1173,11 +1331,11 @@
       alert("✅ PIN aggiornato.");
     }
 
-    function resetPinToDefault() {
+    async function resetPinToDefault() {
       const ok = confirm("Confermi RESET PIN? Verrà ripristinato a 1234.");
       if (!ok) return;
 
-      setPin(DEFAULT_PIN);
+      await setHashedPin(DEFAULT_PIN);
       setFails(0);
       setLockUntil(0);
 
@@ -1279,7 +1437,7 @@
             `}
           </div>
           <div class="col-span-4">
-            <input type="number" class="pay-val font-bold text-sm !p-2" placeholder="0.00" oninput="calcola()" inputmode="decimal" step="0.01">
+            <input type="number" class="pay-val font-bold text-sm !p-2" min="0" placeholder="0.00" oninput="calcola()" inputmode="decimal" step="0.01">
           </div>
           <div class="col-span-1 flex justify-end">
             <button type="button" class="w-9 h-9 bg-red-50 text-red-500 rounded-full font-black" onclick="this.closest('.pay-row').remove(); calcola()">✕</button>
@@ -1328,7 +1486,7 @@
 
         <div class="space-y-2 r-cont">
           <div class="grid grid-cols-3 gap-2 r-item">
-            <input type="number" placeholder="Valore" class="r-val !p-2 text-sm font-bold" oninput="calcola()" inputmode="decimal" step="0.01">
+            <input type="number" placeholder="Valore" class="r-val !p-2 text-sm font-bold" min="0" oninput="calcola()" inputmode="decimal" step="0.01">
             <select class="r-iva !p-2 text-[10px] font-bold" onchange="calcola()">
               <option value="22">IVA 22%</option>
               <option value="10" selected>IVA 10%</option>
@@ -1393,7 +1551,7 @@
       const row = document.createElement('div');
       row.className = "grid grid-cols-3 gap-2 r-item mt-2";
       row.innerHTML = `
-        <input type="number" placeholder="Valore" class="r-val !p-2 text-sm font-bold" oninput="calcola()" inputmode="decimal" step="0.01">
+        <input type="number" placeholder="Valore" class="r-val !p-2 text-sm font-bold" min="0" oninput="calcola()" inputmode="decimal" step="0.01">
         <select class="r-iva !p-2 text-[10px] font-bold" onchange="calcola()">
           <option value="22">22%</option>
           <option value="10">10%</option>
@@ -1419,6 +1577,11 @@
 
     function calcola() {
       const lordoZ = fix(parseFloat(document.getElementById('inp-tot').value) || 0);
+      const amountInputs = [
+        document.getElementById('inp-tot'),
+        ...document.querySelectorAll('.sv-gross, .pay-val, .r-val')
+      ].filter(Boolean);
+      const invalidAmounts = amountInputs.some(el => String(el.value || '').trim() !== '' && Number(el.value) < 0);
       const salesRows = readSalesVatRows();
       const legacyRate = 10;
       const salesVat = calcSalesVat(salesRows, lordoZ, legacyRate);
@@ -1511,7 +1674,7 @@
       }
 
       return {
-        lordoZ, ivaV, impV, salesRows: salesVat.rows, salesMismatch,
+        lordoZ, ivaV, impV, salesRows: salesVat.rows, salesMismatch, invalidAmounts,
         totEle, uscCash, totIvaA,
         payDet, detFornitori
       };
@@ -1601,9 +1764,14 @@
       const z = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
       return z.toISOString().slice(0, 10);
     }
+    function parseISODateLocal(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
     function daysInclusive(fromISO, toISO) {
-      const a = new Date(fromISO);
-      const b = new Date(toISO);
+      const a = parseISODateLocal(fromISO) || new Date(fromISO);
+      const b = parseISODateLocal(toISO) || new Date(toISO);
       a.setHours(0,0,0,0);
       b.setHours(0,0,0,0);
       const diff = Math.round((b - a) / 86400000);
@@ -1880,8 +2048,14 @@
         seniority: document.getElementById('tax-seniority')?.value || 'unknown',
         monthsConfirmed: !!document.getElementById('tax-months-confirmed')?.checked
       };
-      localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(cfg));
-      renderTaxEngine();
+      try {
+        localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(cfg));
+        renderTaxEngine();
+      } catch (e) {
+        console.warn('Configurazione fiscale non salvata:', e);
+        const note = document.getElementById('tax-engine-notes');
+        if (note) note.textContent = 'Impossibile salvare le impostazioni fiscali sul dispositivo. Esporta un backup e controlla lo spazio disponibile.';
+      }
     }
     function loadTaxEngineCfgUI() {
       const c=getTaxEngineCfg();
@@ -2203,7 +2377,7 @@
       }
 
       const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
-      let titolo = `REPORT FISCALE DAL ${f} AL ${t}`;
+      let titolo = `REGISTRO CORRISPETTIVI E ACQUISTI DAL ${f} AL ${t}`;
       if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01")) {
         titolo = `REGISTRO CORRISPETTIVI E ACQUISTI - ${mesi[new Date(f).getMonth()]} ${new Date(f).getFullYear()}`;
       }
@@ -2237,15 +2411,16 @@
         .map(([nome, v]) => `<tr><td class="border p-2 font-bold">${escapeHtml(nome)}</td><td class="border p-2 text-right">€${fix(v).toFixed(2)}</td></tr>`)
         .join('') || `<tr><td class="border p-2" colspan="2">Nessun pagamento elettronico nel periodo</td></tr>`;
 
+      const headerCfg = getReportHeaderConfig();
+      const headerLinesHtml = [headerCfg.line1, headerCfg.line2, headerCfg.line3].filter(Boolean).map((line, i) => `<p class="${i === 0 ? 'text-xl font-black uppercase tracking-tight' : 'text-[10px] font-medium text-slate-600'}">${escapeHtml(line)}</p>`).join('');
+      const reportTitle = headerCfg.documentTitle || titolo;
       let h = `<div class="bg-white p-8 text-slate-900 printable-content">
-        <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-8">
-          <div>
-            <h1 class="font-black text-3xl italic tracking-tighter uppercase">Commander <span class="text-blue-600">Elite</span></h1>
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Sistema Gestionale V14 • Report interno non fiscale</p>
-          </div>
-          <div class="text-right">
-            <p class="font-black text-sm uppercase">${escapeHtml(titolo)}</p>
-            <p class="text-[10px] text-slate-400 uppercase">Documento generato il: ${new Date().toLocaleDateString('it-IT')}</p>
+        <div class="flex justify-between items-start gap-5 border-b-2 border-slate-900 pb-4 mb-8">
+          <div class="min-w-0">${headerLinesHtml}</div>
+          <div class="max-w-[48%] text-right">
+            <p class="font-black text-sm uppercase">${escapeHtml(reportTitle)}</p>
+            <p class="text-[10px] text-slate-500 uppercase">Periodo: ${escapeHtml(f)} – ${escapeHtml(t)}</p>
+            ${headerCfg.showDate ? `<p class="text-[10px] text-slate-400 uppercase">Generato il: ${new Date().toLocaleDateString('it-IT')}</p>` : ''}
           </div>
         </div>`;
 
@@ -2332,7 +2507,7 @@
       });
 
       h += `<tr class="bg-slate-50 font-black italic">
-        <td colspan="2" class="border p-2 uppercase">TOTALE IVA DETRAIBILE</td>
+        <td colspan="2" class="border p-2 uppercase">IVA ACQUISTI REGISTRATA (DA VERIFICARE)</td>
         <td class="border p-2 text-green-600 text-right">€${sIA.toFixed(2)}</td>
         <td class="border p-2 text-right">€${sAL.toFixed(2)}</td>
         <td class="border p-2"></td>
@@ -2373,18 +2548,20 @@
 
       h += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center border-t-2 border-slate-900 pt-8 mt-12">
         <div>
-          <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Dichiarazione Liquidazione IVA</p>
-          <p class="text-xs italic text-slate-600">Si dichiara che i dati sopra esposti corrispondono alle chiusure dei registratori di cassa e ai documenti di spesa archiviati.</p>
+          <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Riepilogo IVA</p>
+          <p class="text-xs italic text-slate-600">Prospetto riepilogativo dei dati registrati. I valori devono essere verificati con la documentazione contabile e fiscale.</p>
         </div>
         <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1"><span>IVA a Debito (Vendite):</span> <span class="font-bold">+ €${sIV.toFixed(2)}</span></div>
-          <div class="flex justify-between text-xs mb-4"><span>IVA a Credito (Acquisti):</span> <span class="font-bold">- €${sIA.toFixed(2)}</span></div>
+          <div class="flex justify-between text-xs mb-4"><span>IVA registrata sugli acquisti (da verificare):</span> <span class="font-bold">- €${sIA.toFixed(2)}</span></div>
           <div class="flex justify-between font-black text-xl border-t border-slate-300 pt-3">
-            <span class="text-slate-800 tracking-tighter uppercase text-sm">SALDO IVA:</span>
+            <span class="text-slate-800 tracking-tighter uppercase text-sm">DIFFERENZA IVA INDICATIVA:</span>
             <span class="text-blue-700 font-black">€${fix(sIV - sIA).toFixed(2)}</span>
           </div>
         </div>
       </div>
+
+      ${headerCfg.footer ? `<div class="mt-8 border-t border-slate-200 pt-3 text-center text-[9px] text-slate-500">${escapeHtml(headerCfg.footer)}</div>` : ''}
 
       <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 mt-12">
         <button type="button" onclick="shareOrDownloadReportPDF(this, true)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
@@ -2418,7 +2595,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Report Fiscale Commander Elite Pro (${escapeHtml(f)} - ${escapeHtml(t)})</title>
+  <title>Registro corrispettivi e acquisti (${escapeHtml(f)} - ${escapeHtml(t)})</title>
   <style>
     body { font-family: Arial, sans-serif; color: #111827; background: #ffffff; margin: 18px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
@@ -2436,13 +2613,13 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
-</body>
+<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      triggerDownload(url, `report_fiscale_commander_${f}_${t}.html`);
+      triggerDownload(url, `registro_corrispettivi_acquisti_${f}_${t}.html`);
     }
 
     function buildFiscalPdfBlob(f, t) {
@@ -2461,7 +2638,7 @@
         .sort((a, b) => a.data.localeCompare(b.data));
 
       const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
-      let titolo = `REPORT FISCALE DAL ${f} AL ${t}`;
+      let titolo = `REGISTRO CORRISPETTIVI E ACQUISTI DAL ${f} AL ${t}`;
       if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01")) {
         titolo = `REGISTRO CORRISPETTIVI E ACQUISTI - ${mesi[new Date(f).getMonth()]} ${new Date(f).getFullYear()}`;
       }
@@ -2487,31 +2664,37 @@
       const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
       const fmtE = (n) => `EUR ${fix(n).toFixed(2)}`;
 
-      // Intestazione
+      // Intestazione documento personalizzata: nessun marchio o versione del software nel PDF.
+      const headerCfg = getReportHeaderConfig();
+      const reportTitle = headerCfg.documentTitle || titolo;
+      const leftLines = [headerCfg.line1, headerCfg.line2, headerCfg.line3].filter(Boolean);
+      let leftY = 18;
+      leftLines.forEach((line, index) => {
+        doc.setFont('helvetica', index === 0 ? 'bold' : 'normal');
+        doc.setFontSize(index === 0 ? 14 : 8);
+        doc.setTextColor(index === 0 ? 15 : 71, index === 0 ? 23 : 85, index === 0 ? 42 : 105);
+        const wrapped = doc.splitTextToSize(line, 100);
+        doc.text(wrapped, 14, leftY);
+        leftY += wrapped.length * (index === 0 ? 6 : 4.2);
+      });
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.setTextColor(15, 23, 42);
-      doc.text('COMMANDER ELITE PRO', 14, 18);
-
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(100, 116, 139);
-      doc.text('Sistema Gestionale V14 • Report interno non fiscale', 14, 23);
-
-      doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(15, 23, 42);
-      doc.text(titolo, 196, 18, { align: 'right' });
+      const titleLines = doc.splitTextToSize(reportTitle.toUpperCase(), 78);
+      doc.text(titleLines, 196, 18, { align: 'right' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      doc.text(`Generato il: ${new Date().toLocaleDateString('it-IT')}`, 196, 23, { align: 'right' });
+      doc.text(`Periodo: ${f} – ${t}`, 196, 18 + titleLines.length * 4.2 + 2, { align: 'right' });
+      if (headerCfg.showDate) doc.text(`Generato il: ${new Date().toLocaleDateString('it-IT')}`, 196, 18 + titleLines.length * 4.2 + 6, { align: 'right' });
 
+      const headerBottom = Math.max(leftY + 1, 18 + titleLines.length * 4.2 + (headerCfg.showDate ? 10 : 6), 27);
       doc.setDrawColor(15, 23, 42);
       doc.setLineWidth(0.6);
-      doc.line(14, 26, 196, 26);
+      doc.line(14, headerBottom, 196, headerBottom);
+      doc.setProperties({ title: reportTitle, subject: `Registro corrispettivi e acquisti ${f} - ${t}`, author: headerCfg.line1 || '', creator: '' });
 
-      let y = 33;
+      let y = headerBottom + 7;
 
       // 1. Registro Corrispettivi
       doc.setFont('helvetica', 'bold');
@@ -2620,7 +2803,7 @@
           }
         });
       });
-      acqBody.push(['TOTALE IVA DETRAIBILE', '', fmtE(sIA), fmtE(sAL), '']);
+      acqBody.push(['IVA ACQUISTI REGISTRATA (DA VERIFICARE)', '', fmtE(sIA), fmtE(sAL), '']);
 
       doc.autoTable({
         startY: y,
@@ -2680,7 +2863,7 @@
       doc.text('IVA a Debito (Vendite):', 118, y + 7);
       doc.text(`+ ${fmtE(sIV)}`, 192, y + 7, { align: 'right' });
 
-      doc.text('IVA a Credito (Acquisti):', 118, y + 13);
+      doc.text('IVA registrata sugli acquisti (da verificare):', 118, y + 13);
       doc.text(`- ${fmtE(sIA)}`, 192, y + 13, { align: 'right' });
 
       doc.setDrawColor(148, 163, 184);
@@ -2689,17 +2872,28 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(29, 78, 216);
-      doc.text('SALDO IVA:', 118, y + 23.5);
+      doc.text('DIFFERENZA IVA INDICATIVA:', 118, y + 23.5);
       doc.text(fmtE(sIV - sIA), 192, y + 23.5, { align: 'right' });
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      doc.text('DICHIARAZIONE LIQUIDAZIONE IVA', 14, y + 6);
+      doc.text('RIEPILOGO IVA', 14, y + 6);
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(8);
-      doc.text(['Si dichiara che i dati sopra esposti corrispondono alle chiusure', 'dei registratori di cassa e ai documenti di spesa archiviati.'], 14, y + 12);
+      doc.text(['Prospetto riepilogativo dei dati registrati nel periodo.', 'Verificare i valori con la documentazione contabile e fiscale.'], 14, y + 12);
 
+      const pageCount = doc.getNumberOfPages();
+      for (let page = 1; page <= pageCount; page++) {
+        doc.setPage(page);
+        if (headerCfg.footer) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139);
+          const footerLines = doc.splitTextToSize(headerCfg.footer, 150);
+          doc.text(footerLines, 14, 286);
+        }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+        doc.text(`Pagina ${page} di ${pageCount}`, 196, 290, { align: 'right' });
+      }
       return doc.output('blob');
     }
 
@@ -2714,15 +2908,15 @@
         return;
       }
 
-      const filename = `report_fiscale_commander_${f}_${t}.pdf`;
+      const filename = `registro_corrispettivi_acquisti_${f}_${t}.pdf`;
       const oldLabel = btnEl ? btnEl.innerText : '';
       if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Generazione PDF...'; }
 
       try {
         const pdfBlob = buildFiscalPdfBlob(f, t);
         if (!pdfBlob) {
-          alert('Libreria PDF non caricata (controlla la connessione) — apro la stampa diretta.');
-          printAccountantReport();
+          downloadReportHTML();
+          alert('Libreria PDF non disponibile offline: ho scaricato il report HTML pronto per la stampa/PDF.');
           return;
         }
 
@@ -2730,8 +2924,8 @@
         if (tryShare && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({
             files: [pdfFile],
-            title: 'Report Fiscale Commander Elite Pro',
-            text: `Report fiscale dal ${f} al ${t}`
+            title: getReportHeaderConfig().documentTitle || 'Registro corrispettivi e acquisti',
+            text: `Registro corrispettivi e acquisti dal ${f} al ${t}`
           });
         } else {
           const url = URL.createObjectURL(pdfBlob);
@@ -2765,7 +2959,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Report Fiscale — Commander Elite Pro</title>
+  <title>Registro corrispettivi e acquisti</title>
   <style>
     body { font-family: Arial, sans-serif; color: #111827; background: #ffffff; margin: 16px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
@@ -2783,8 +2977,8 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
-<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
-</body>
+<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`);
         win.document.close();
         return true;
@@ -2883,7 +3077,7 @@
 
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      triggerDownload(url, `commander_elite_fiscale_${f}_${t}.csv`);
+      triggerDownload(url, `corrispettivi_acquisti_${f}_${t}.csv`);
     }
 
     async function cancellaPeriodo() {
@@ -2930,6 +3124,9 @@
       if (!data) return alert("⚠️ Seleziona la data prima di salvare!");
       const dati = calcola();
 
+      if (dati.invalidAmounts) {
+        return alert("⚠️ Sono presenti importi negativi. Correggi i valori: il gestionale accetta solo importi pari o superiori a zero.");
+      }
       if (dati.salesMismatch) {
         return alert("⚠️ Le righe di composizione IVA non coincidono con il Totale Z. Correggi gli importi prima di salvare.");
       }
@@ -2969,13 +3166,21 @@
       };
 
       rec.updatedAt = new Date().toISOString();
-            db = db.filter(r => r.data !== data);
+      db = db.filter(r => r.data !== data);
       db.push(rec);
-      persistDB();
-
+      const localSaved = persistDB();
+      let idbSaved = false;
       if (_idbAvailable) {
-        try { await idbPutRecord(rec); } catch(e) { console.warn("Put IDB fallita:", e); }
+        try { await idbPutRecord(rec); idbSaved = true; }
+        catch(e) { console.warn("Put IDB fallita:", e); }
       }
+      if (!localSaved && !idbSaved) {
+        alert("⚠️ Dati aggiornati solo temporaneamente in memoria: né IndexedDB né localStorage hanno confermato il salvataggio. Esporta subito un backup e verifica lo spazio del dispositivo.");
+        updateStorageHealthBadge('Salvataggio non confermato');
+        return;
+      }
+      if (!idbSaved) updateStorageHealthBadge('Salvato su localStorage (fallback)');
+      else updateStorageHealthBadge('Salvato su IndexedDB + snapshot locale');
 
       document.getElementById('badge-loaded').classList.add('hidden');
 
@@ -3061,6 +3266,7 @@
       if (payload.data.settings !== undefined && (!payload.data.settings || typeof payload.data.settings !== 'object' || Array.isArray(payload.data.settings))) return { ok: false, msg: 'Impostazioni backup non valide.' };
       if (payload.data.settings?.coach !== undefined && (!payload.data.settings.coach || typeof payload.data.settings.coach !== 'object' || Array.isArray(payload.data.settings.coach))) return { ok: false, msg: 'Configurazione Coach non valida.' };
       if (payload.data.settings?.taxEngine !== undefined && (!payload.data.settings.taxEngine || typeof payload.data.settings.taxEngine !== 'object' || Array.isArray(payload.data.settings.taxEngine))) return { ok: false, msg: 'Configurazione fiscale non valida.' };
+      if (payload.data.settings?.reportHeader !== undefined && (!payload.data.settings.reportHeader || typeof payload.data.settings.reportHeader !== 'object' || Array.isArray(payload.data.settings.reportHeader))) return { ok: false, msg: 'Intestazione report non valida.' };
       return { ok: true };
     }
 
@@ -3091,10 +3297,13 @@
 
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.2.1 ripristina anche le impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.2.4 ripristina anche le impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
+      if (typeof settings.businessName === 'string') setBusinessName(settings.businessName);
+      if (settings.reportHeader && typeof settings.reportHeader === 'object' && !Array.isArray(settings.reportHeader)) { localStorage.setItem(LS_REPORT_HEADER, JSON.stringify(settings.reportHeader)); }
+      loadReportHeaderSettings();
       refreshDatalistSuppliers();
       onChangeData();
       aggiornaStatsDash();
@@ -3161,6 +3370,7 @@
       }
 
       refreshDatalistSuppliers();
+      loadReportHeaderSettings();
 
       hydrateFromPrimaryStorage().then(() => {
         try { aggiornaStatsDash(); } catch(_) {}
@@ -3176,6 +3386,6 @@
     })();
   </script>
 
-<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
-</body>
+<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>
