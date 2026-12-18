@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.3.0 - Business Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.3.1 - Business Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.3.0 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.3.1 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.3.0</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.3.1</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -176,6 +176,26 @@
           </div>
         </div>
         <div id="fornitori-list" class="space-y-4"></div>
+      </div>
+
+      <!-- IMPORT FATTURE E CATALOGO ARTICOLI -->
+      <div class="card border-l-4 border-indigo-500">
+        <div class="flex items-center gap-2 mb-2 text-indigo-700">
+          <i class="fa-solid fa-file-csv"></i>
+          <h3 class="font-black uppercase text-xs">Import fatture e controllo prezzi</h3>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-4 mb-3">Importa un CSV esportato dal gestionale del fornitore o preparato dall’assistente partendo dalla foto della fattura. Gli articoli entrano nel catalogo acquisti e nello storico prezzi; non duplicano automaticamente la spesa giornaliera già registrata.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="document.getElementById('invoice-csv-file').click()" class="bg-indigo-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV FATTURA</button>
+          <button type="button" onclick="downloadInvoiceCsvTemplate()" class="bg-slate-100 text-slate-700 px-3 py-3 rounded-xl text-[10px] font-black border border-slate-200">SCARICA MODELLO CSV</button>
+        </div>
+        <input type="file" id="invoice-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleInvoiceCsv(this.files && this.files[0])">
+        <div id="invoice-import-status" class="text-[10px] text-slate-500 mt-3" aria-live="polite">Nessun file importato.</div>
+        <div id="invoice-price-alerts" class="mt-3 space-y-2"></div>
+        <div class="mt-3 border-t border-slate-200 pt-3 flex justify-between items-center text-[10px]">
+          <span class="font-bold text-slate-500 uppercase">Articoli nello storico acquisti</span>
+          <strong id="invoice-product-count" class="text-indigo-700">0</strong>
+        </div>
       </div>
 
       <div class="card bg-slate-900 text-white shadow-2xl">
@@ -727,6 +747,8 @@
     const LS_LOCK_UNTIL = 'ce_pin_lock_until_v1';
     const LS_BACKUP_LATEST = 'ce_v3_backup_latest';
     const LS_BACKUP_LATEST_TS = 'ce_v3_backup_latest_ts';
+    const LS_PURCHASE_CATALOG = 'ce_purchase_catalog_v1';
+    let purchaseCatalog = loadPurchaseCatalog();
 
     function safeReadJson(key, fallback) {
       try {
@@ -862,6 +884,7 @@
         },
         data: {
           db: Array.isArray(db) ? db : [],
+          purchaseCatalog: Array.isArray(purchaseCatalog) ? purchaseCatalog : [],
           payments: getPaymentNames(),
           suppliers: getSupplierNames(),
           settings: {
@@ -1532,6 +1555,78 @@
 
       calcola();
     }
+
+    // Catalogo acquisti: storico prezzi e quantità ricevute. Non modifica automaticamente la cassa.
+    function loadPurchaseCatalog() {
+      try { const x = JSON.parse(localStorage.getItem(LS_PURCHASE_CATALOG) || '[]'); return Array.isArray(x) ? x : []; }
+      catch (_) { return []; }
+    }
+    function savePurchaseCatalog() {
+      try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); renderPurchaseCatalogStatus(); return true; }
+      catch (e) { console.error('Salvataggio catalogo acquisti:', e); alert('Spazio dispositivo insufficiente: esporta un backup e libera memoria.'); return false; }
+    }
+    function csvCell(v) { const x=String(v ?? ''); return /[;",\n\r]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
+    function downloadInvoiceCsvTemplate() {
+      const rows=[['fornitore','data','numero_fattura','codice_articolo','descrizione','quantita','unita_misura','prezzo_unitario_netto','iva_percento','imponibile_riga','iva_riga','totale_lordo_riga'],['Esempio Fornitore','2026-12-18','FT-001','MOZ001','Mozzarella fiordilatte',10,'kg',6.50,4,65,2.60,67.60]];
+      const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='modello_import_fatture_articoli.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+    function parseCsvRows(text) {
+      const first=(text.split(/\r?\n/,1)[0]||''); const delim=(first.match(/;/g)||[]).length >= (first.match(/,/g)||[]).length ? ';' : ',';
+      const rows=[]; let row=[], cell='', quoted=false;
+      for(let i=0;i<text.length;i++){ const c=text[i]; if(c==='"'){ if(quoted && text[i+1]==='"'){cell+='"';i++;} else quoted=!quoted; }
+        else if(c===delim && !quoted){row.push(cell);cell='';}
+        else if((c==='\n'||c==='\r')&&!quoted){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cell); if(row.some(v=>String(v).trim()))rows.push(row); row=[];cell=''; }
+        else cell+=c; }
+      row.push(cell); if(row.some(v=>String(v).trim()))rows.push(row); return rows;
+    }
+    function numCsv(v) { if(typeof v==='number')return v; let s=String(v??'').trim().replace(/\s/g,'').replace(/€/g,''); if(s.includes(',')&&s.includes('.')) s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,''); else s=s.replace(',','.'); const n=Number(s); return Number.isFinite(n)?n:NaN; }
+    function normProductKey(supplier,code,description,unit) { return [supplier,code||description,unit||''].map(x=>String(x||'').trim().toLocaleLowerCase('it-IT')).join('|'); }
+    async function handleInvoiceCsv(file) {
+      if(!file)return; const status=document.getElementById('invoice-import-status');
+      try {
+        const raw=(await file.text()).replace(/^\ufeff/,''); const rows=parseCsvRows(raw); if(rows.length<2)throw new Error('Il CSV non contiene righe articolo.');
+        const headers=rows[0].map(x=>String(x).trim().toLowerCase().replace(/[àá]/g,'a').replace(/[èé]/g,'e').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
+        const aliases={fornitore:['fornitore','supplier'],data:['data','data_fattura','invoice_date'],numero:['numero_fattura','numero','fattura','invoice'],codice:['codice_articolo','codice','sku','item_code'],descrizione:['descrizione','articolo','prodotto','description','item'],quantita:['quantita','qta','qty'],unita:['unita_misura','unita','um','unit'],prezzo:['prezzo_unitario_netto','prezzo_netto','prezzo_unitario','unit_price','price'],iva:['iva_percento','iva','aliquota_iva','vat'],imponibile:['imponibile_riga','imponibile','netto_riga','net'],ivaRiga:['iva_riga','importo_iva','vat_amount'],lordo:['totale_lordo_riga','totale_lordo','lordo_riga','gross']};
+        const idx={}; for(const [k,a] of Object.entries(aliases))idx[k]=headers.findIndex(h=>a.includes(h));
+        if(idx.descrizione<0 || idx.quantita<0 || idx.iva<0) throw new Error('Colonne obbligatorie mancanti: descrizione, quantita e iva_percento. Scarica il modello CSV.');
+        const parsed=[]; const errs=[];
+        for(let i=1;i<rows.length;i++){const r=rows[i]; const get=k=>idx[k]>=0?String(r[idx[k]]??'').trim():''; const desc=get('descrizione'); if(!desc)continue;
+          const qty=numCsv(get('quantita')), vat=numCsv(get('iva')); const unitPrice=idx.prezzo>=0?numCsv(get('prezzo')):NaN;
+          if(!(qty>0)||!Number.isFinite(vat)||![0,4,5,10,22].includes(vat)){errs.push(`Riga ${i+1}: quantità o aliquota non valida`);continue;}
+          let net=idx.imponibile>=0?numCsv(get('imponibile')):NaN; let ivaVal=idx.ivaRiga>=0?numCsv(get('ivaRiga')):NaN; let gross=idx.lordo>=0?numCsv(get('lordo')):NaN;
+          if(!Number.isFinite(net)&&Number.isFinite(unitPrice))net=fix(qty*unitPrice);
+          if(!Number.isFinite(net)&&Number.isFinite(gross))net=fix(gross/(1+vat/100));
+          if(!Number.isFinite(net)||net<0){errs.push(`Riga ${i+1}: imponibile/prezzo non valido`);continue;}
+          if(!Number.isFinite(ivaVal))ivaVal=fix(net*vat/100); if(!Number.isFinite(gross))gross=fix(net+ivaVal);
+          const supplier=get('fornitore')||'Fornitore da specificare'; const date=get('data')||new Date().toISOString().slice(0,10);
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){errs.push(`Riga ${i+1}: data non valida`);continue;}
+          parsed.push({supplier,date,invoice:get('numero'),code:get('codice'),description:desc,qty,unit:get('unita')||'pz',unitPriceNet:fix(net/qty),vat,net:fix(net),vatAmount:fix(ivaVal),gross:fix(gross)});
+        }
+        if(!parsed.length)throw new Error('Nessuna riga valida. '+errs.slice(0,3).join('; '));
+        const bySupplier=[...new Set(parsed.map(x=>x.supplier))].join(', '); const total=fix(parsed.reduce((a,x)=>a+x.gross,0));
+        const msg=`Anteprima importazione\n• Righe valide: ${parsed.length}\n• Fornitore/i: ${bySupplier}\n• Totale lordo righe: ${euro(total)}\n• Righe scartate: ${errs.length}\n\nL'importazione aggiorna catalogo, quantità acquistate e storico prezzi. Non registra una seconda volta la spesa nella chiusura giornaliera. Confermi?`;
+        if(!confirm(msg))return;
+        const alerts=[]; let added=0;
+        for(const item of parsed){const key=normProductKey(item.supplier,item.code,item.description,item.unit); let product=purchaseCatalog.find(x=>x.key===key);
+          if(!product){product={key,supplier:item.supplier,code:item.code,description:item.description,unit:item.unit,qtyPurchased:0,history:[]};purchaseCatalog.push(product);}
+          const prev=product.history.filter(h=>h.unitPriceNet>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+          if(prev){const change=(item.unitPriceNet-prev.unitPriceNet)/prev.unitPriceNet*100; if(change>=5)alerts.push({description:item.description,supplier:item.supplier,old:prev.unitPriceNet,new:item.unitPriceNet,change,date:item.date});}
+          product.qtyPurchased=fix((product.qtyPurchased||0)+item.qty); product.lastPurchaseDate=item.date; product.lastUnitPriceNet=item.unitPriceNet; product.history.push({...item,importedAt:new Date().toISOString()}); added++;
+        }
+        if(!savePurchaseCatalog())return;
+        status.textContent=`Importate ${added} righe articolo da ${file.name}. Imponibile ${euro(parsed.reduce((a,x)=>a+x.net,0))} · IVA ${euro(parsed.reduce((a,x)=>a+x.vatAmount,0))} · Lordo ${euro(total)}.${errs.length?` Scartate ${errs.length} righe.`:''}`;
+        if(errs.length)console.warn('Righe CSV scartate:',errs); renderPurchasePriceAlerts(alerts); if(errs.length)alert(`Import completato con ${errs.length} righe scartate. Dettagli nella console del browser.`);
+      } catch(e){status.textContent='Import non riuscito: '+e.message;alert('Import CSV non riuscito: '+e.message);} finally {const inp=document.getElementById('invoice-csv-file');if(inp)inp.value='';}
+    }
+    function renderPurchasePriceAlerts(newAlerts=null) {
+      const box=document.getElementById('invoice-price-alerts'); if(!box)return;
+      const alerts=newAlerts||[]; const count=document.getElementById('invoice-product-count'); if(count)count.textContent=String(purchaseCatalog.length);
+      if(!alerts.length){box.innerHTML='<p class="text-[10px] text-slate-500">Gli aumenti pari o superiori al 5% saranno segnalati al prossimo confronto tra fatture dello stesso articolo, fornitore e unità di misura.</p>';return;}
+      box.innerHTML=alerts.map(a=>`<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-amber-900"><strong>⚠️ Rincaro rilevato: ${escapeHtml(a.description)}</strong><div>${escapeHtml(a.supplier)} · ${a.change.toFixed(1).replace('.',',')}% · ${euro(a.old)} → ${euro(a.new)} / unità netta</div><div class="text-[10px] mt-1">Verifica che formato, qualità, quantità e condizioni siano confrontabili.</div></div>`).join('');
+    }
+    function renderPurchaseCatalogStatus(){renderPurchasePriceAlerts([]);}
 
     function readPayDet() {
       const rows = Array.from(document.querySelectorAll('.pay-row'));
@@ -2757,8 +2852,8 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.3.0 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.3.0: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.3.1 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.3.1: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
@@ -3408,6 +3503,7 @@
           }
         }
       }
+      if (payload.data.purchaseCatalog !== undefined && !Array.isArray(payload.data.purchaseCatalog)) return { ok: false, msg: 'Catalogo acquisti non valido.' };
       for (const key of ['payments','suppliers']) if (payload.data[key] !== undefined && !Array.isArray(payload.data[key])) return { ok: false, msg: `Impostazione ${key} non valida.` };
       if (payload.data.settings !== undefined && (!payload.data.settings || typeof payload.data.settings !== 'object' || Array.isArray(payload.data.settings))) return { ok: false, msg: 'Impostazioni backup non valide.' };
       if (payload.data.settings?.coach !== undefined && (!payload.data.settings.coach || typeof payload.data.settings.coach !== 'object' || Array.isArray(payload.data.settings.coach))) return { ok: false, msg: 'Configurazione Coach non valida.' };
@@ -3427,12 +3523,13 @@
         detFornitori: Array.isArray(r.detFornitori) ? r.detFornitori : [],
         payDet: Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r)
       }));
+      const incomingCatalog = Array.isArray(payload.data.purchaseCatalog) ? payload.data.purchaseCatalog : [];
       const incomingPayments = Array.isArray(payload.data.payments) ? payload.data.payments : [];
       const incomingSuppliers = Array.isArray(payload.data.suppliers) ? payload.data.suppliers : [];
 
       const sortedDates = incomingDB.map(r => r && r.data).filter(Boolean).sort();
       const rangeInfo = sortedDates.length ? `dal ${sortedDates[0]} al ${sortedDates[sortedDates.length - 1]}` : 'nessuna giornata';
-      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
+      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
       if (!okPreview) return;
 
       db = incomingDB;
@@ -3442,9 +3539,11 @@
         try { await idbClearAndBulkPut(db); } catch(e) { console.warn("Bulk IDB fallita:", e); }
       }
 
+      purchaseCatalog = incomingCatalog;
+      savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.3.0 ripristina anche le impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.3.1 ripristina anche catalogo acquisti e impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -3518,6 +3617,7 @@
       }
 
       refreshDatalistSuppliers();
+      renderPurchaseCatalogStatus();
       loadReportHeaderSettings();
 
       hydrateFromPrimaryStorage().then(() => {
