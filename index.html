@@ -19,7 +19,7 @@
     .nav-item.active { color: #2563eb; }
     #lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
 
-    /* Stampa / PDF: mostra ESCLUSIVAMENTE il report generato in #area-stampa */
+    /* Stampa / PDF: mostra ESCLUSIVAMENTE il report generato in #print-only-root */
     @media print {
       @page {
         size: A4 portrait;
@@ -74,9 +74,10 @@
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
       <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span></h1>
+      <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
-      <input type="password" id="pin-input" class="text-center text-3xl tracking-[0.5em] text-slate-900 mb-4 font-bold" maxlength="4" placeholder="****">
+      <input type="password" id="pin-input" class="text-center text-3xl tracking-[0.5em] text-slate-900 mb-4 font-bold" maxlength="4" inputmode="numeric" placeholder="****">
       <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button>
     </div>
   </div>
@@ -86,7 +87,7 @@
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
       <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span></h1>
     </div>
-    <button type="button" onclick="location.reload()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+    <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
     </button>
   </header>
@@ -172,6 +173,8 @@
           <span id="res-netto" class="text-3xl font-black text-green-400 tracking-tighter">€ 0,00</span>
         </div>
 
+        <p id="cash-check-alert" class="mt-3 text-xs font-bold text-amber-300 hidden"></p>
+
         <button type="button" onclick="salvaData(this)" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 py-5 rounded-2xl font-black uppercase text-sm tracking-widest shadow-lg shadow-blue-900/20 active:scale-95 transition-all">
           Archivia e Salva
         </button>
@@ -185,62 +188,58 @@
         <i class="fa-solid fa-chart-pie text-blue-600"></i> Analisi Business
       </h2>
 
-<div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="card border-t-4 border-blue-500">
+          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Ultimi 7gg</p>
+          <p id="st-w" class="text-xl font-black text-slate-800">€ 0.00</p>
+          <p class="text-[10px] font-bold text-slate-400 mt-1">
+            Prec. 7gg: <span id="st-w-prev">€ 0.00</span> • Δ <span id="st-w-delta">0%</span>
+          </p>
+        </div>
 
-  <div class="card border-t-4 border-blue-500">
-    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Ultimi 7gg</p>
-    <p id="st-w" class="text-xl font-black text-slate-800">€ 0.00</p>
-    <p class="text-[10px] font-bold text-slate-400 mt-1">
-      Prec. 7gg: <span id="st-w-prev">€ 0.00</span> • Δ <span id="st-w-delta">0%</span>
-    </p>
-  </div>
+        <div class="card border-t-4 border-blue-500">
+          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Mese Corrente</p>
+          <p id="st-m" class="text-xl font-black text-slate-800">€ 0.00</p>
+          <p class="text-[10px] font-bold text-slate-400 mt-1">
+            Media/giorno: <span id="st-avg-day">€ 0.00</span>
+          </p>
+        </div>
 
-  <div class="card border-t-4 border-blue-500">
-    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Mese Corrente</p>
-    <p id="st-m" class="text-xl font-black text-slate-800">€ 0.00</p>
-    <p class="text-[10px] font-bold text-slate-400 mt-1">
-      Media/giorno: <span id="st-avg-day">€ 0.00</span>
-    </p>
-  </div>
+        <div class="card col-span-2 bg-slate-800 text-white border-none flex justify-between items-center">
+          <div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Saldo IVA Mese</p>
+            <p id="st-iva-saldo" class="text-2xl font-black text-orange-400">€ 0.00</p>
+            <p class="text-[10px] font-bold text-slate-300 mt-1">
+              Spese/Incasso: <span id="st-spese-inc">0%</span>
+            </p>
+          </div>
+          <i class="fa-solid fa-piggy-bank text-4xl opacity-20"></i>
+        </div>
 
-  <div class="card col-span-2 bg-slate-800 text-white border-none flex justify-between items-center">
-    <div>
-      <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Saldo IVA Mese</p>
-      <p id="st-iva-saldo" class="text-2xl font-black text-orange-400">€ 0.00</p>
-      <p class="text-[10px] font-bold text-slate-300 mt-1">
-        Spese/Incasso: <span id="st-spese-inc">0%</span>
-      </p>
-    </div>
-    <i class="fa-solid fa-piggy-bank text-4xl opacity-20"></i>
-  </div>
+        <div class="card col-span-2 border-t-4 border-blue-500">
+          <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Filtri rapidi</p>
 
-  <div class="card col-span-2 border-t-4 border-blue-500">
-    <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Filtri rapidi</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setQuickRange('thisWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questa settimana</button>
+            <button type="button" onclick="setQuickRange('lastWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Settimana scorsa</button>
+            <button type="button" onclick="setQuickRange('month')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questo mese</button>
+            <button type="button" onclick="setQuickRange('lastMonth')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Mese scorso</button>
+            <button type="button" onclick="setQuickRange('last30')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 30</button>
+            <button type="button" onclick="setQuickRange('last90')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 90</button>
+          </div>
 
-    <div class="grid grid-cols-2 gap-2">
-      <button type="button" onclick="setQuickRange('thisWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questa settimana</button>
-      <button type="button" onclick="setQuickRange('lastWeek')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Settimana scorsa</button>
+          <p class="text-[11px] text-slate-500 mt-3 leading-4">
+            Imposta automaticamente DAL/AL e lancia l’analisi del periodo.
+          </p>
+        </div>
 
-      <button type="button" onclick="setQuickRange('month')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Questo mese</button>
-      <button type="button" onclick="setQuickRange('lastMonth')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Mese scorso</button>
-
-      <button type="button" onclick="setQuickRange('last30')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 30</button>
-      <button type="button" onclick="setQuickRange('last90')" class="bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px]">Ultimi 90</button>
-    </div>
-
-    <p class="text-[11px] text-slate-500 mt-3 leading-4">
-      Imposta automaticamente DAL/AL e lancia l’analisi del periodo.
-    </p>
-  </div>
-
-  <div class="card col-span-2 border-t-4 border-blue-500">
-    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Top fornitori (mese)</p>
-    <div id="st-top-sup" class="text-[11px] text-slate-700 font-bold leading-5">
-      Nessun dato
-    </div>
-  </div>
-
-</div>
+        <div class="card col-span-2 border-t-4 border-blue-500">
+          <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Top fornitori (mese)</p>
+          <div id="st-top-sup" class="text-[11px] text-slate-700 font-bold leading-5">
+            Nessun dato
+          </div>
+        </div>
+      </div>
 
       <div class="card">
         <h3 class="font-black text-xs uppercase mb-4 text-slate-500 border-b pb-2">Ricerca Storica Periodo</h3>
@@ -263,42 +262,42 @@
 
     <!-- PAGINA STAMPA / SETUP -->
     <section id="page-stampa" class="page">
-<div class="card no-print border-l-4 border-slate-800">
-  <div class="flex items-center gap-2 mb-4 border-b pb-2">
-    <i class="fa-solid fa-shield-keyhole text-slate-800"></i>
-    <h3 class="font-black text-slate-700 uppercase text-xs">Setup - Sicurezza PIN</h3>
-  </div>
+      <div class="card no-print border-l-4 border-slate-800">
+        <div class="flex items-center gap-2 mb-4 border-b pb-2">
+          <i class="fa-solid fa-shield-keyhole text-slate-800"></i>
+          <h3 class="font-black text-slate-700 uppercase text-xs">Setup - Sicurezza PIN</h3>
+        </div>
 
-  <div class="space-y-3">
-    <div class="space-y-1">
-      <label class="text-[9px] font-bold px-1">PIN ATTUALE</label>
-      <input type="password" id="pin-current" maxlength="4" inputmode="numeric" placeholder="****">
-    </div>
+        <div class="space-y-3">
+          <div class="space-y-1">
+            <label class="text-[9px] font-bold px-1">PIN ATTUALE</label>
+            <input type="password" id="pin-current" maxlength="4" inputmode="numeric" placeholder="****">
+          </div>
 
-    <div class="grid grid-cols-2 gap-3">
-      <div class="space-y-1">
-        <label class="text-[9px] font-bold px-1">NUOVO PIN</label>
-        <input type="password" id="pin-new" maxlength="4" inputmode="numeric" placeholder="****">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-[9px] font-bold px-1">NUOVO PIN</label>
+              <input type="password" id="pin-new" maxlength="4" inputmode="numeric" placeholder="****">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[9px] font-bold px-1">CONFERMA PIN</label>
+              <input type="password" id="pin-new2" maxlength="4" inputmode="numeric" placeholder="****">
+            </div>
+          </div>
+
+          <button type="button" onclick="changePin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
+            Cambia PIN
+          </button>
+
+          <button type="button" onclick="resetPinToDefault()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
+            Reset PIN (1234)
+          </button>
+
+          <p class="text-[11px] text-slate-500 leading-4">
+            Blocco automatico dopo 5 minuti di inattività. Blocco per 5 minuti dopo 5 tentativi errati.
+          </p>
+        </div>
       </div>
-      <div class="space-y-1">
-        <label class="text-[9px] font-bold px-1">CONFERMA PIN</label>
-        <input type="password" id="pin-new2" maxlength="4" inputmode="numeric" placeholder="****">
-      </div>
-    </div>
-
-    <button type="button" onclick="changePin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-      Cambia PIN
-    </button>
-
-    <button type="button" onclick="resetPinToDefault()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-black uppercase text-xs transition-all">
-      Reset PIN (1234)
-    </button>
-
-    <p class="text-[11px] text-slate-500 leading-4">
-      Blocco automatico dopo 5 minuti di inattività. Blocco per 5 minuti dopo 5 tentativi errati.
-    </p>
-  </div>
-</div>
 
       <div class="card no-print">
         <h3 class="font-black text-xs uppercase mb-4 text-slate-500 border-b pb-2">Configurazione Export Fiscale</h3>
@@ -312,12 +311,16 @@
             <input type="date" id="p-to">
           </div>
         </div>
-        <button type="button" onclick="generaReportProfessionale()" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-lg shadow-blue-200 transition-all">
-          Genera Documentazione Ragioniere
-        </button>
+        <div class="space-y-2">
+          <button type="button" onclick="generaReportProfessionale()" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-lg shadow-blue-200 transition-all">
+            Genera Documentazione Ragioniere
+          </button>
+          <button type="button" onclick="exportFiscalCSV()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-black uppercase text-xs transition-all">
+            Esporta CSV Periodo per Excel / Ragioniere (;)
+          </button>
+        </div>
       </div>
 
-      <!-- SETUP: pagamenti elettronici e fornitori fissi -->
       <div class="card no-print border-l-4 border-slate-800">
         <div class="flex items-center gap-2 mb-4 border-b pb-2">
           <i class="fa-solid fa-gear text-slate-800"></i>
@@ -343,7 +346,6 @@
         </div>
       </div>
 
-      <!-- SETUP: cancellazione range -->
       <div class="card no-print border-l-4 border-slate-800">
         <div class="flex items-center gap-2 mb-4 border-b pb-2">
           <i class="fa-solid fa-trash text-slate-800"></i>
@@ -367,7 +369,6 @@
         </p>
       </div>
 
-      <!-- BACKUP / IMPORT DATI -->
       <div class="card no-print border-l-4 border-blue-700">
         <div class="flex items-center gap-2 mb-4 border-b pb-2">
           <i class="fa-solid fa-database text-blue-700"></i>
@@ -419,6 +420,16 @@
     const LS_DB = 'ce_v3_top';
     const LS_PAYMENTS = 'ce_payments_list';
     const LS_SUPPLIERS = 'ce_suppliers_list';
+    const LS_PIN = 'ce_pin_v1';
+    const LS_FAILS = 'ce_pin_fails_v1';
+    const LS_LOCK_UNTIL = 'ce_pin_lock_until_v1';
+    const LS_BACKUP_LATEST = 'ce_v3_backup_latest';
+    const LS_BACKUP_LATEST_TS = 'ce_v3_backup_latest_ts';
+
+    const DEFAULT_PIN = "1234";
+    const MAX_FAILS = 5;
+    const LOCKOUT_MS = 5 * 60 * 1000;
+    const IDLE_LOCK_MS = 5 * 60 * 1000;
 
     const IDB_NAME = 'ce_elite_pro_db';
     const IDB_VERSION = 1;
@@ -427,6 +438,18 @@
     let _idb = null;
     let _idbAvailable = true;
     let _idbSyncTimer = null;
+    let _idleTimer = null;
+    let _lockCountdownTimer = null;
+    let db = JSON.parse(localStorage.getItem(LS_DB)) || [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
 
     function idbOpen() {
       return new Promise((resolve, reject) => {
@@ -437,14 +460,12 @@
         if (_idb) return resolve(_idb);
 
         const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-
         req.onupgradeneeded = (e) => {
           const dbi = e.target.result;
           if (!dbi.objectStoreNames.contains(IDB_STORE)) {
             dbi.createObjectStore(IDB_STORE, { keyPath: 'data' });
           }
         };
-
         req.onsuccess = () => {
           _idb = req.result;
           _idb.onversionchange = () => {
@@ -453,7 +474,6 @@
           };
           resolve(_idb);
         };
-
         req.onerror = () => {
           _idbAvailable = false;
           reject(req.error || new Error("Errore apertura IndexedDB"));
@@ -504,18 +524,42 @@
         try {
           const tx = _idb.transaction(IDB_STORE, 'readwrite');
           const store = tx.objectStore(IDB_STORE);
-
           const clr = store.clear();
           clr.onerror = () => reject(clr.error || new Error("Errore clear IDB"));
-
           clr.onsuccess = () => {
             (all || []).forEach(rec => { try { store.put(rec); } catch(_) {} });
           };
-
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error || new Error("Errore bulk IDB"));
         } catch (e) { reject(e); }
       }));
+    }
+
+    function buildBackupPayload() {
+      return {
+        meta: {
+          app: "Commander Elite PRO",
+          schema: "ce_backup_v1",
+          createdAt: new Date().toISOString()
+        },
+        data: {
+          db: Array.isArray(db) ? db : [],
+          payments: getPaymentNames(),
+          suppliers: getSupplierNames()
+        }
+      };
+    }
+
+    function saveLocalLatestBackup() {
+      try {
+        const payload = buildBackupPayload();
+        localStorage.setItem(LS_BACKUP_LATEST, JSON.stringify(payload));
+        localStorage.setItem(LS_BACKUP_LATEST_TS, payload.meta.createdAt);
+        return true;
+      } catch (e) {
+        console.warn("Backup locale fallito:", e);
+        return false;
+      }
     }
 
     function persistLocalSnapshot() {
@@ -535,26 +579,25 @@
       }, 250);
     }
 
+    function persistDB() {
+      persistLocalSnapshot();
+      scheduleIdbSyncFull();
+      saveLocalLatestBackup();
+    }
+
     async function hydrateFromPrimaryStorage() {
       try {
         const all = await idbGetAllRecords();
         if (Array.isArray(all) && all.length) {
           db = all.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
           persistLocalSnapshot();
-        } else {
-          if (Array.isArray(db) && db.length) scheduleIdbSyncFull();
+        } else if (Array.isArray(db) && db.length) {
+          scheduleIdbSyncFull();
         }
       } catch (e) {
         console.warn("IDB non disponibile, continuo con localStorage:", e);
         _idbAvailable = false;
       }
-    }
-
-    let db = JSON.parse(localStorage.getItem(LS_DB)) || [];
-
-    function persistDB() {
-      persistLocalSnapshot();
-      scheduleIdbSyncFull();
     }
 
     function getPaymentNames() {
@@ -597,31 +640,40 @@
       alert("Fornitori salvati.");
     }
 
-    const LS_PIN = 'ce_pin_v1';
-    const LS_FAILS = 'ce_pin_fails_v1';
-    const LS_LOCK_UNTIL = 'ce_pin_lock_until_v1';
-
-    const DEFAULT_PIN = "1234";
-    const MAX_FAILS = 5;
-    const LOCKOUT_MS = 5 * 60 * 1000;
-    const IDLE_LOCK_MS = 5 * 60 * 1000;
-
-    let _idleTimer = null;
-
     function getPin() {
       const p = String(localStorage.getItem(LS_PIN) || DEFAULT_PIN).trim();
       return (/^\d{4}$/.test(p)) ? p : DEFAULT_PIN;
     }
     function setPin(p) { localStorage.setItem(LS_PIN, String(p).trim()); }
-
     function getFails() { return parseInt(localStorage.getItem(LS_FAILS) || "0", 10) || 0; }
     function setFails(n) { localStorage.setItem(LS_FAILS, String(Math.max(0, n|0))); }
-
     function getLockUntil() { return parseInt(localStorage.getItem(LS_LOCK_UNTIL) || "0", 10) || 0; }
     function setLockUntil(ts) { localStorage.setItem(LS_LOCK_UNTIL, String(ts|0)); }
-
     function isLockedOut() { return Date.now() < getLockUntil(); }
     function remainingLockSeconds() { return Math.ceil(Math.max(0, getLockUntil() - Date.now()) / 1000); }
+
+    function updateLockMessage() {
+      const el = document.getElementById('lock-status-msg');
+      if (!el) return;
+      if (isLockedOut()) {
+        el.innerText = `Sistema bloccato per sicurezza. Riprova tra ${remainingLockSeconds()}s.`;
+      } else {
+        const f = getFails();
+        el.innerText = f > 0 ? `Tentativi errati: ${f}/${MAX_FAILS}` : "Inserisci il PIN a 4 cifre";
+      }
+    }
+
+    function startLockCountdown() {
+      clearInterval(_lockCountdownTimer);
+      updateLockMessage();
+      _lockCountdownTimer = setInterval(() => {
+        updateLockMessage();
+        if (!isLockedOut()) {
+          clearInterval(_lockCountdownTimer);
+          _lockCountdownTimer = null;
+        }
+      }, 1000);
+    }
 
     function lockSystem() {
       const ls = document.getElementById('lock-screen');
@@ -629,9 +681,12 @@
       const pinInp = document.getElementById('pin-input');
       if (pinInp) pinInp.value = "";
       stopIdleTimer();
+      startLockCountdown();
     }
 
     function unlockSystem() {
+      clearInterval(_lockCountdownTimer);
+      _lockCountdownTimer = null;
       const ls = document.getElementById('lock-screen');
       if (ls) ls.style.display = 'none';
       setFails(0);
@@ -641,8 +696,8 @@
 
     function checkPin() {
       if (isLockedOut()) {
-        alert(`⚠️ Troppi tentativi. Riprova tra ${remainingLockSeconds()} secondi.`);
-        return;
+        startLockCountdown();
+        return alert(`⚠️ Troppi tentativi. Riprova tra ${remainingLockSeconds()} secondi.`);
       }
 
       const inserted = String(document.getElementById('pin-input').value || "").trim();
@@ -653,11 +708,12 @@
 
       const f = getFails() + 1;
       setFails(f);
+      updateLockMessage();
 
       if (f >= MAX_FAILS) {
         setLockUntil(Date.now() + LOCKOUT_MS);
+        startLockCountdown();
         alert("⛔ Troppi tentativi. Blocco attivo per 5 minuti.");
-        lockSystem();
         return;
       }
 
@@ -666,8 +722,7 @@
 
     function changePin() {
       if (isLockedOut()) {
-        alert(`⚠️ Sistema bloccato. Riprova tra ${remainingLockSeconds()} secondi.`);
-        return;
+        return alert(`⚠️ Sistema bloccato. Riprova tra ${remainingLockSeconds()} secondi.`);
       }
 
       const cur = String(document.getElementById('pin-current')?.value || "").trim();
@@ -773,7 +828,6 @@
         nameEl.value = name || "";
       }
       valEl.value = value !== undefined && value !== null ? value : "";
-
       if (nameEl.tagName === 'SELECT' && !nameEl.value) nameEl.value = payNames[0];
 
       calcola();
@@ -958,11 +1012,23 @@
       totIvaA = fix(totIvaA);
       uscCash = fix(uscCash);
 
-      const netto = fix((lordoZ - totEle) - uscCash);
+      const entCash = fix(lordoZ - totEle);
+      const netto = fix(entCash - uscCash);
 
       document.getElementById('res-ele').innerText = euro(totEle);
       document.getElementById('res-ivav').innerText = euro(ivaV);
       document.getElementById('res-netto').innerText = euro(netto);
+
+      const alertEl = document.getElementById('cash-check-alert');
+      if (alertEl) {
+        if (uscCash > entCash + 0.01) {
+          alertEl.innerText = `⚠️ Attenzione: uscite contanti (${euro(uscCash)}) superiori alle entrate contanti (${euro(entCash)}).`;
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.innerText = "";
+          alertEl.classList.add('hidden');
+        }
+      }
 
       return {
         lordoZ, ivaV, impV,
@@ -1007,8 +1073,8 @@
       document.getElementById('pay-list').innerHTML = "";
       if (pd.length) {
         pd.forEach(p => addPayRow(p.nome || "", p.valore ?? ""));
-      } else {
-        if (payNames.length) addPayRow(payNames[0], "");
+      } else if (payNames.length) {
+        addPayRow(payNames[0], "");
       }
 
       const fl = Array.isArray(rec.detFornitori) ? rec.detFornitori : [];
@@ -1153,6 +1219,10 @@
       const diffCash = fix(entCash - usc);
       if (diffCash < -0.01) issues.push("Differenza contanti negativa");
 
+      if ((r.detFornitori || []).some(x => (x.lordo || 0) > 0 && (!x.nome || x.nome === "Senza Nome"))) {
+        issues.push("Fornitore senza ragione sociale");
+      }
+
       if (avgLordo !== null && avgLordo > 0) {
         if (lordo > avgLordo * 1.8) issues.push("Incasso molto sopra media");
         if (lordo > 0 && lordo < avgLordo * 0.3) issues.push("Incasso molto sotto media");
@@ -1240,7 +1310,7 @@
 
       const res = document.getElementById('s-res');
       res.classList.remove('hidden');
-      res.innerHTML = `<div class="p-5 bg-slate-900 text-white rounded-3xl space-y-6 shadow-xl"><h4 class="text-center font-black text-blue-400 text-xs uppercase">Report PRO per Periodo</h4><div class="p-4 rounded-2xl bg-white/5 border border-white/10"><div class="grid grid-cols-2 gap-3 text-[11px]"><div class="flex justify-between"><span>Giorni nel periodo</span><span class="font-bold">${days}</span></div><div class="flex justify-between"><span>Giorni attivi</span><span class="font-bold">${activeDays}</span></div><div class="flex justify-between"><span>Media Lordo/giorno</span><span class="font-bold">${euro(avgLordoDay)}</span></div><div class="flex justify-between"><span>Media Elettr./giorno</span><span class="font-bold">${euro(avgEleDay)}</span></div><div class="flex justify-between col-span-2"><span>Spese/Incasso</span><span class="font-bold">${fmtPerc(speseInc)}</span></div></div><div class="mt-3 text-[11px] text-slate-200"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Top fornitori</div>${topSupHtml}</div></div><div class="space-y-2"><div class="flex justify-between border-b border-white/10 pb-2"><span>Entrate (Lordo Z)</span><strong class="text-lg">${euro(totL)}</strong></div><div class="flex justify-between text-slate-200"><span>Totale Elettronico</span><span>${euro(totEle)}</span></div><div class="flex justify-between text-slate-200"><span>Entrate Contanti (Lordo - Elettronico)</span><span>${euro(entCash)}</span></div><div class="flex justify-between text-red-300"><span>Uscite Contanti</span><span>${euro(totUscCash)}</span></div><div class="flex justify-between font-black text-green-300"><span>Differenza Contanti</span><span>${euro(diffCash)}</span></div><div class="pt-3 flex justify-between font-black text-orange-400 border-t border-white/20"><span>IVA DA VERSARE</span><span>${euro(fix(tIvaD - tIvaC))}</span></div></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10 overflow-x-auto"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Pagamenti Elettronici per Categoria</div><table class="w-full text-[11px] min-w-[520px]"><thead class="text-slate-200"><tr class="border-b border-white/10"><th class="py-2 text-left">Categoria</th><th class="py-2 text-right">Totale</th><th class="py-2 text-right">% su elettr.</th></tr></thead><tbody>${payRows || `<tr><td colspan="3" class="py-3 text-center text-slate-300">Nessun pagamento elettronico nel periodo</td></tr>`}</tbody></table></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10 overflow-x-auto"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Fornitori Raggruppati</div><table class="w-full text-[11px] min-w-[560px]"><thead class="text-slate-200"><tr class="border-b border-white/10"><th class="py-2 text-left">Fornitore</th><th class="py-2 text-right">Totale</th><th class="py-2 text-right">IVA</th><th class="py-2 text-right">Contanti</th><th class="py-2 text-right">Tracciabile</th></tr></thead><tbody>${fornRows || `<tr><td colspan="5" class="py-3 text-center text-slate-300">Nessun fornitore nel periodo</td></tr>`}</tbody></table></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Anomalie (max 10)</div><div class="text-[11px] leading-5">${anomaliesHtml}</div></div><div class="space-y-3"><div class="font-black text-[11px] uppercase text-slate-200">Dettaglio Giornaliero</div>${dayBlocks || `<div class="text-slate-300">Nessun dato nel periodo</div>`}</div></div>`;
+      res.innerHTML = `<div class="p-5 bg-slate-900 text-white rounded-3xl space-y-6 shadow-xl"><h4 class="text-center font-black text-blue-400 text-xs uppercase">Report PRO per Periodo</h4><div class="p-4 rounded-2xl bg-white/5 border border-white/10"><div class="grid grid-cols-2 gap-3 text-[11px]"><div class="flex justify-between"><span>Giorni nel periodo</span><span class="font-bold">${days}</span></div><div class="flex justify-between"><span>Giorni attivi</span><span class="font-bold">${activeDays}</span></div><div class="flex justify-between"><span>Media Lordo/giorno</span><span class="font-bold">${euro(avgLordoDay)}</span></div><div class="flex justify-between"><span>Media Elettr./giorno</span><span class="font-bold">${euro(avgEleDay)}</span></div><div class="flex justify-between col-span-2"><span>Spese/Incasso</span><span class="font-bold">${fmtPerc(speseInc)}</span></div></div><div class="mt-3 text-[11px] text-slate-200"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Top fornitori</div>${topSupHtml}</div></div><div class="space-y-2"><div class="flex justify-between border-b border-white/10 pb-2"><span>Entrate (Lordo Z)</span><strong class="text-lg">${euro(totL)}</strong></div><div class="flex justify-between text-slate-200"><span>Totale Elettronico</span><span>${euro(totEle)}</span></div><div class="flex justify-between text-slate-200"><span>Entrate Contanti (Lordo - Elettronico)</span><span>${euro(entCash)}</span></div><div class="flex justify-between text-red-300"><span>Uscite Contanti</span><span>${euro(totUscCash)}</span></div><div class="flex justify-between text-amber-300"><span>Totale Spese Fornitori</span><span>${euro(speseTot)}</span></div><div class="flex justify-between font-black text-green-300"><span>Differenza Contanti</span><span>${euro(diffCash)}</span></div><div class="pt-3 flex justify-between font-black text-orange-400 border-t border-white/20"><span>IVA DA VERSARE</span><span>${euro(fix(tIvaD - tIvaC))}</span></div></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10 overflow-x-auto"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Pagamenti Elettronici per Categoria</div><table class="w-full text-[11px] min-w-[520px]"><thead class="text-slate-200"><tr class="border-b border-white/10"><th class="py-2 text-left">Categoria</th><th class="py-2 text-right">Totale</th><th class="py-2 text-right">% su elettr.</th></tr></thead><tbody>${payRows || `<tr><td colspan="3" class="py-3 text-center text-slate-300">Nessun pagamento elettronico nel periodo</td></tr>`}</tbody></table></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10 overflow-x-auto"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Fornitori Raggruppati</div><table class="w-full text-[11px] min-w-[560px]"><thead class="text-slate-200"><tr class="border-b border-white/10"><th class="py-2 text-left">Fornitore</th><th class="py-2 text-right">Totale</th><th class="py-2 text-right">IVA</th><th class="py-2 text-right">Contanti</th><th class="py-2 text-right">Tracciabile</th></tr></thead><tbody>${fornRows || `<tr><td colspan="5" class="py-3 text-center text-slate-300">Nessun fornitore nel periodo</td></tr>`}</tbody></table></div><div class="p-4 rounded-2xl bg-white/5 border border-white/10"><div class="font-black text-[11px] uppercase text-slate-200 mb-3">Anomalie (max 10)</div><div class="text-[11px] leading-5">${anomaliesHtml}</div></div><div class="space-y-3"><div class="font-black text-[11px] uppercase text-slate-200">Dettaglio Giornaliero</div>${dayBlocks || `<div class="text-slate-300">Nessun dato nel periodo</div>`}</div></div>`;
     }
 
     function generaReportProfessionale() {
@@ -1415,6 +1485,9 @@
     }
 
     function printAccountantReport() {
+      if (!document.querySelector('#area-stampa .printable-content')) {
+        generaReportProfessionale();
+      }
       const reportEl = document.querySelector('#area-stampa .printable-content');
       const printRoot = document.getElementById('print-only-root');
       if (!reportEl || !printRoot) {
@@ -1433,6 +1506,63 @@
         printRoot.classList.add('hidden');
       }
     });
+
+    function exportFiscalCSV() {
+      const f = document.getElementById('p-from').value;
+      const t = document.getElementById('p-to').value;
+      if (!f || !t) return alert("Seleziona DATA INIZIO e DATA FINE per esportare il CSV.");
+      if (f > t) return alert("⚠️ Intervallo non valido: DATA INIZIO è dopo DATA FINE.");
+
+      const sep = ';';
+      const csvCell = (val) => `"${String(val ?? '').replaceAll('"', '""')}"`;
+      const numIt = (n) => fix(n).toFixed(2).replace('.', ',');
+
+      const dataFil = db
+        .filter(r => r.data >= f && r.data <= t)
+        .sort((a, b) => a.data.localeCompare(b.data));
+
+      const lines = [
+        ['Tipo', 'Data', 'Fornitore_o_Descrizione', 'Metodo_o_IVA', 'Lordo_EUR', 'IVA_EUR', 'Elettronico_EUR', 'Entrate_Contanti_EUR'].join(sep)
+      ];
+
+      dataFil.forEach(r => {
+        const lordo = fix(r.lordoZ || 0);
+        const ele = fix(r.totEle || 0);
+        lines.push([
+          csvCell('CORRISPETTIVO'),
+          csvCell(r.data),
+          csvCell('Chiusura Z'),
+          csvCell(`${r.ivaVperc || 10}%`),
+          csvCell(numIt(lordo)),
+          csvCell(numIt(r.ivaV || 0)),
+          csvCell(numIt(ele)),
+          csvCell(numIt(fix(lordo - ele)))
+        ].join(sep));
+
+        (r.detFornitori || []).forEach(fx => {
+          lines.push([
+            csvCell('ACQUISTO'),
+            csvCell(r.data),
+            csvCell(fx.nome || 'Senza Nome'),
+            csvCell(fx.cash ? 'CONTANTI' : 'TRACCIABILE'),
+            csvCell(numIt(fx.lordo || 0)),
+            csvCell(numIt(fx.iva || 0)),
+            csvCell(numIt(0)),
+            csvCell(numIt(fx.cash ? -(fx.lordo || 0) : 0))
+          ].join(sep));
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `commander_elite_fiscale_${f}_${t}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
 
     async function cancellaPeriodo() {
       const f = document.getElementById('d-from').value;
@@ -1461,6 +1591,8 @@
       aggiornaStatsDash();
       const sr = document.getElementById('s-res');
       if (sr) { sr.classList.add('hidden'); sr.innerHTML = ""; }
+      const st = document.getElementById('area-stampa');
+      if (st) { st.innerHTML = ""; st.classList.add('no-print'); }
 
       const cur = document.getElementById('data-lavoro').value;
       if (cur && cur >= f && cur <= t) {
@@ -1470,40 +1602,6 @@
 
       alert(`Cancellazione completata. Rimasti ${db.length} record.`);
     }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    (function init() {
-      document.getElementById('data-lavoro').valueAsDate = new Date();
-
-      if (!localStorage.getItem(LS_PAYMENTS)) {
-        setPaymentNames(["POS", "Satispay", "JustEat/Glovo", "App/Web"]);
-      }
-      if (!localStorage.getItem(LS_SUPPLIERS)) {
-        setSupplierNames([]);
-      }
-
-      refreshDatalistSuppliers();
-
-      hydrateFromPrimaryStorage().then(() => {
-        try { aggiornaStatsDash(); } catch(_) {}
-        try { onChangeData(); } catch(_) {}
-      });
-
-      const payNames = getPaymentNames();
-      if (payNames.length) addPayRow(payNames[0], "");
-      calcola();
-
-      hookActivityListeners();
-      onChangeData();
-    })();
 
     async function salvaData(btnEl) {
       const data = document.getElementById('data-lavoro').value;
@@ -1563,36 +1661,6 @@
           btnEl.classList.remove('bg-green-600');
           btnEl.classList.add('bg-blue-600');
         }, 2000);
-      }
-    }
-
-    const LS_BACKUP_LATEST = 'ce_v3_backup_latest';
-    const LS_BACKUP_LATEST_TS = 'ce_v3_backup_latest_ts';
-
-    function buildBackupPayload() {
-      return {
-        meta: {
-          app: "Commander Elite PRO",
-          schema: "ce_backup_v1",
-          createdAt: new Date().toISOString()
-        },
-        data: {
-          db: Array.isArray(db) ? db : [],
-          payments: getPaymentNames(),
-          suppliers: getSupplierNames()
-        }
-      };
-    }
-
-    function saveLocalLatestBackup() {
-      try {
-        const payload = buildBackupPayload();
-        localStorage.setItem(LS_BACKUP_LATEST, JSON.stringify(payload));
-        localStorage.setItem(LS_BACKUP_LATEST_TS, payload.meta.createdAt);
-        return true;
-      } catch (e) {
-        console.warn("Backup locale fallito:", e);
-        return false;
       }
     }
 
@@ -1656,6 +1724,11 @@
       setSupplierNames(incomingSuppliers);
       refreshDatalistSuppliers();
       onChangeData();
+      aggiornaStatsDash();
+      const sr = document.getElementById('s-res');
+      if (sr) { sr.classList.add('hidden'); sr.innerHTML = ""; }
+      const st = document.getElementById('area-stampa');
+      if (st) { st.innerHTML = ""; st.classList.add('no-print'); }
       saveLocalLatestBackup();
 
       alert("✅ Import completato con successo.");
@@ -1702,12 +1775,31 @@
       }
     }
 
-    (function hookPersistDBForBackup() {
-      const _persistDB = persistDB;
-      persistDB = function() {
-        _persistDB();
-        saveLocalLatestBackup();
-      };
+    (function init() {
+      document.getElementById('data-lavoro').valueAsDate = new Date();
+      updateLockMessage();
+      if (isLockedOut()) startLockCountdown();
+
+      if (!localStorage.getItem(LS_PAYMENTS)) {
+        setPaymentNames(["POS", "Satispay", "JustEat/Glovo", "App/Web"]);
+      }
+      if (!localStorage.getItem(LS_SUPPLIERS)) {
+        setSupplierNames([]);
+      }
+
+      refreshDatalistSuppliers();
+
+      hydrateFromPrimaryStorage().then(() => {
+        try { aggiornaStatsDash(); } catch(_) {}
+        try { onChangeData(); } catch(_) {}
+      });
+
+      const payNames = getPaymentNames();
+      if (payNames.length) addPayRow(payNames[0], "");
+      calcola();
+
+      hookActivityListeners();
+      onChangeData();
     })();
   </script>
 
