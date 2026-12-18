@@ -728,10 +728,14 @@
       const pFrom = document.getElementById('p-from');
       const pTo = document.getElementById('p-to');
       if (pFrom && pTo && !pFrom.value && !pTo.value) {
-        const now = new Date();
-        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-        pFrom.value = toISODate(startOfMonth(prev));
-        pTo.value = toISODate(endOfMonth(prev));
+        if (Array.isArray(db) && db.length > 0) {
+          pFrom.value = db[0].data;
+          pTo.value = db[db.length - 1].data;
+        } else {
+          const now = new Date();
+          pFrom.value = toISODate(startOfMonth(now));
+          pTo.value = toISODate(endOfMonth(now));
+        }
       }
       updateStorageHealthBadge();
     }
@@ -1427,9 +1431,23 @@
       if (!f || !t) return alert("Seleziona il periodo fiscale!");
       if (f > t) return alert("⚠️ Intervallo non valido: DATA INIZIO è dopo DATA FINE.");
 
-      const dataFil = db
-        .filter(r => r.data >= f && r.data <= t)
+      if ((!db || db.length === 0)) {
+        try {
+          const lsSnap = JSON.parse(localStorage.getItem(LS_DB) || '[]');
+          if (Array.isArray(lsSnap) && lsSnap.length) db = lsSnap;
+        } catch (e) {}
+      }
+
+      const dataFil = (db || [])
+        .filter(r => r && r.data && r.data >= f && r.data <= t)
         .sort((a, b) => a.data.localeCompare(b.data));
+
+      if (dataFil.length === 0) {
+        const minMax = (db && db.length)
+          ? ` (in archivio ci sono ${db.length} giornate dal ${db[0].data} al ${db[db.length - 1].data})`
+          : ' (archivio locale vuoto)';
+        alert(`⚠️ Nessun dato trovato dal ${f} al ${t}${minMax}. Controlla le date o usa i filtri rapidi.`);
+      }
 
       const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
       let titolo = `REPORT FISCALE DAL ${f} AL ${t}`;
@@ -1583,14 +1601,14 @@
       </div>
 
       <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 mt-12">
-        <button type="button" onclick="shareOrDownloadReportPDF(this)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
-          Condividi / Scarica PDF
+        <button type="button" onclick="shareOrDownloadReportPDF(this, true)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
+          Condividi PDF
         </button>
         <button type="button" onclick="printAccountantReport()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
           Stampa Diretta
         </button>
-        <button type="button" onclick="downloadReportHTML()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 py-4 rounded-2xl font-black uppercase text-xs tracking-wider">
-          Scarica HTML
+        <button type="button" onclick="shareOrDownloadReportPDF(this, false)" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
+          Scarica PDF
         </button>
       </div>
       </div>`;
@@ -1646,7 +1664,7 @@
       URL.revokeObjectURL(url);
     }
 
-    async function shareOrDownloadReportPDF(btnEl) {
+    async function shareOrDownloadReportPDF(btnEl, tryShare = true) {
       if (!document.querySelector('#area-stampa .printable-content')) {
         generaReportProfessionale();
       }
@@ -1685,7 +1703,7 @@
           wrapper.remove();
 
           const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          if (tryShare && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
             await navigator.share({
               files: [pdfFile],
               title: 'Report Fiscale Commander Elite Pro',
@@ -1765,21 +1783,15 @@
       }
       printRoot.innerHTML = reportEl.outerHTML;
       printRoot.classList.remove('hidden');
+      printRoot.style.display = 'block';
 
-      if (isStandalonePWA()) {
-        const opened = openStandalonePrintPreview(reportEl.outerHTML);
-        if (!opened) {
-          alert('Su iPhone in modalita Home la stampa diretta puo essere bloccata: usa "Esporta CSV Periodo" oppure apri la pagina in Safari.');
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          openStandalonePrintPreview(reportEl.outerHTML);
         }
-        try { window.print(); } catch (e) {}
-        return;
-      }
-
-      try {
-        window.print();
-      } catch (e) {
-        openStandalonePrintPreview(reportEl.outerHTML);
-      }
+      }, 80);
     }
 
     window.addEventListener('afterprint', () => {
