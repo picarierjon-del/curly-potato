@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.8.5 - Definitiva</title>
+  <title>Commander Elite Pro V14.8.6 - Definitiva – Integrità Dati</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.5 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.6 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.5</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.6</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -828,6 +828,7 @@
     const LS_PURCHASE_INVOICES = 'ce_purchase_invoices_v1';
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
     function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
+    const MONEY_QUADRATURE_TOLERANCE = 0.01; // stessa tolleranza in import e validazione backup
     function invoiceIdentity(supplier,date,number){ const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' '); return [norm(supplier),String(date||''),norm(number)].join('|'); }
     // Restituisce esclusivamente i movimenti del periodo richiesto. Questa è la fonte
     // comune per report HTML, PDF, CSV e aggregazioni: non deve mai includere l'intero archivio.
@@ -851,9 +852,13 @@
             // Il fallback numero+fornitore vale esclusivamente per vecchie righe senza ID.
             if (inv.id) return Boolean(f.invoiceId && String(f.invoiceId) === String(inv.id));
             if (f.invoiceId) return false;
-            const sameNumber = String(f.invoiceNumber || '').trim().toLocaleLowerCase('it-IT') === String(inv.number || '').trim().toLocaleLowerCase('it-IT');
-            const sameSupplier = String(f.nome || '').trim().toLocaleLowerCase('it-IT') === String(inv.supplier || '').trim().toLocaleLowerCase('it-IT');
-            return Boolean(sameNumber && sameSupplier);
+            const norm = x => String(x || '').trim().toLocaleLowerCase('it-IT').replace(/\s+/g, ' ');
+            const sameNumber = norm(f.invoiceNumber || f.numero || '') === norm(inv.number);
+            const sameSupplier = norm(f.nome || '') === norm(inv.supplier);
+            const sameGross = Number.isFinite(Number(f.lordo)) && Math.abs(fix(f.lordo) - fix(inv.grossTotal)) <= 0.01;
+            // Il record è già stato filtrato per data (target.data === inv.date).
+            // Se la vecchia riga non ha numero fattura strutturato, non deduplicare automaticamente.
+            return Boolean(sameNumber && sameSupplier && sameGross);
           });
           if (!already) target.detFornitori.push(row);
         } else {
@@ -953,13 +958,21 @@
     function idbKvPut(key, value) {
       return idbOpen().then(() => new Promise((resolve, reject) => {
         try {
-          if (!_idb.objectStoreNames.contains(IDB_KV_STORE)) return resolve(false);
-          const store = idbTx(IDB_KV_STORE, 'readwrite');
-          const req = store.put({ key, value, updatedAt: new Date().toISOString() });
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => reject(req.error || new Error("Errore scrittura KV IDB"));
+          if (!_idb.objectStoreNames.contains(IDB_KV_STORE)) return reject(new Error('Archivio KV IndexedDB non disponibile'));
+          const tx = _idb.transaction(IDB_KV_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_KV_STORE);
+          store.put({ key, value, updatedAt: new Date().toISOString() });
+          tx.oncomplete = async () => {
+            try {
+              const check = await idbKvGet(key);
+              if (JSON.stringify(check) !== JSON.stringify(value)) return reject(new Error('Verifica rilettura KV IndexedDB non riuscita: ' + key));
+              resolve(true);
+            } catch (e) { reject(e); }
+          };
+          tx.onerror = () => reject(tx.error || new Error('Errore transazione KV IndexedDB'));
+          tx.onabort = () => reject(tx.error || new Error('Transazione KV IndexedDB annullata'));
         } catch (e) { reject(e); }
-      })).catch(() => false);
+      }));
     }
 
     function idbKvGet(key) {
@@ -996,25 +1009,47 @@
       }));
     }
 
-    function idbClearAndBulkPut(all) {
-      return idbOpen().then(() => new Promise((resolve, reject) => {
+    async function idbClearAndBulkPut(all) {
+      const expected = Array.isArray(all) ? all : [];
+      await idbOpen();
+      await new Promise((resolve, reject) => {
         let settled = false;
-        const fail = (err) => { if (!settled) { settled = true; reject(err || new Error("Errore bulk IDB")); } };
+        const fail = err => { if (!settled) { settled = true; reject(err || new Error('Errore bulk IDB')); } };
         try {
           const tx = _idb.transaction(IDB_STORE, 'readwrite');
           const store = tx.objectStore(IDB_STORE);
           tx.oncomplete = () => { if (!settled) { settled = true; resolve(true); } };
-          tx.onerror = () => fail(tx.error || new Error("Errore bulk IDB"));
-          tx.onabort = () => fail(tx.error || new Error("Transazione IDB annullata"));
+          tx.onerror = () => fail(tx.error || new Error('Errore bulk IDB'));
+          tx.onabort = () => fail(tx.error || new Error('Transazione IDB annullata'));
           const clr = store.clear();
-          clr.onerror = () => fail(clr.error || new Error("Errore clear IDB"));
+          clr.onerror = () => { try { tx.abort(); } catch (_) {} fail(clr.error || new Error('Errore clear IDB')); };
           clr.onsuccess = () => {
-            try {
-              (all || []).forEach(rec => { store.put(rec); });
-            } catch (e) { try { tx.abort(); } catch (_) {} fail(e); }
+            try { expected.forEach(rec => { store.put(rec); }); }
+            catch (e) { try { tx.abort(); } catch (_) {} fail(e); }
           };
         } catch (e) { fail(e); }
-      }));
+      });
+      const actual = await idbGetAllRecords();
+      const sig = rows => JSON.stringify((rows || []).slice().sort((a,b)=>String(a.data||'').localeCompare(String(b.data||''))));
+      if (sig(actual) !== sig(expected)) throw new Error('Verifica IndexedDB fallita: archivio riletto diverso da quello scritto.');
+      return true;
+    }
+
+    function storageWarning(message) {
+      console.error('[Commander storage]', message);
+      const badge = document.getElementById('storage-health-badge');
+      if (badge) { badge.textContent = 'Storage: attenzione'; badge.className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-red-100 text-red-700'; badge.title = message; }
+    }
+
+    async function verifyLocalStorageCapacity() {
+      const key = '__ce_storage_probe__';
+      try { localStorage.setItem(key, 'ok'); if (localStorage.getItem(key) !== 'ok') throw new Error('Verifica scrittura localStorage fallita'); localStorage.removeItem(key); }
+      catch (e) { storageWarning('Spazio localStorage insufficiente o non scrivibile. Esporta subito un backup.'); throw e; }
+      if (navigator.storage && navigator.storage.estimate) {
+        try { const q = await navigator.storage.estimate(); if (q.quota && q.usage / q.quota > 0.90) storageWarning('Spazio browser oltre il 90% della quota stimata. Esporta un backup.'); }
+        catch (_) {}
+      }
+      return true;
     }
 
     function buildBackupPayload() {
@@ -1873,7 +1908,7 @@
         const invoiceNet = fix(parsed.reduce((a,x) => a + x.net, 0));
         const invoiceVat = fix(parsed.reduce((a,x) => a + x.vatAmount, 0));
         const invoiceGross = fix(parsed.reduce((a,x) => a + x.gross, 0));
-        if (Math.abs(fix(invoiceNet + invoiceVat) - invoiceGross) > 0.02) {
+        if (Math.abs(fix(invoiceNet + invoiceVat) - invoiceGross) > MONEY_QUADRATURE_TOLERANCE) {
           throw new Error('Quadratura non valida: imponibile + IVA non coincide con il lordo. Controlla le righe CSV.');
         }
 
@@ -2029,7 +2064,7 @@
             warehouseState = importSnapshot.warehouse;
             setSupplierNames(importSnapshot.suppliers);
             persistDB(); savePurchaseCatalog(); savePurchaseInvoices(); saveWarehouseState();
-            if (_idbAvailable) { try { await idbClearAndBulkPut(db); } catch(_) {} }
+            let rollbackIdbError = ''; if (_idbAvailable) { try { await idbClearAndBulkPut(db); } catch(idbRollbackError) { rollbackIdbError = idbRollbackError.message || 'errore IndexedDB'; storageWarning('Rollback CSV: IndexedDB non riallineato. Non continuare a inserire dati; esporta il backup e riapri il gestionale.'); } }
             // Riallinea subito la UI alla fotografia ripristinata: la giornata aperta,
             // il magazzino, i fornitori e i riepiloghi non devono restare nello stato parziale.
             try { const setupSupEl = document.getElementById('setup-suppliers'); if (setupSupEl) setupSupEl.value = getSupplierNames().join('\n'); } catch(_) {}
@@ -2043,7 +2078,7 @@
           } catch (rollbackError) { console.error('Rollback import fattura non completato:', rollbackError); }
         }
         if (status) status.textContent = 'Import non riuscito: ' + e.message + (importSnapshot ? ' Archivi ripristinati allo stato precedente.' : '');
-        alert('Import CSV non riuscito: ' + e.message + (importSnapshot ? '\nGli archivi sono stati riportati allo stato precedente.' : ''));
+        alert('Import CSV non riuscito: ' + e.message + (importSnapshot ? '\nDati locali ripristinati allo stato precedente.' : '') + (typeof rollbackIdbError !== 'undefined' && rollbackIdbError ? '\nATTENZIONE: IndexedDB non è stato riallineato (' + rollbackIdbError + '). Esporta il backup e non continuare a usare questa sessione.' : ''));
       } finally {
         const inp = document.getElementById('invoice-csv-file');
         if (inp) inp.value = '';
@@ -3510,7 +3545,7 @@
 
     function buildFiscalPdfBlob(f, t) {
       const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPDFCtor) return null;
+      if (!jsPDFCtor) { console.warn('Libreria PDF non disponibile: verrà usato il report HTML stampabile. Per esportare PDF offline, usare Stampa > Salva come PDF del browser.'); return null; }
 
       if ((!db || db.length === 0)) {
         try {
@@ -4147,7 +4182,7 @@
       }
       if (payload.data.purchaseCatalog !== undefined && !Array.isArray(payload.data.purchaseCatalog)) return { ok: false, msg: 'Catalogo acquisti non valido.' };
       if (payload.data.purchaseInvoices !== undefined && !Array.isArray(payload.data.purchaseInvoices)) return { ok: false, msg: 'Registro fatture non valido.' };
-      const invoiceIds=new Set(); for(const inv of (payload.data.purchaseInvoices||[])){ if(!inv||typeof inv.id!=='string'||!inv.id||invoiceIds.has(inv.id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(inv.date||''))||!String(inv.supplier||'').trim()||!String(inv.number||'').trim()||!Array.isArray(inv.lines)||!inv.lines.length) return {ok:false,msg:'Fattura importata non valida o duplicata.'}; invoiceIds.add(inv.id); const n=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.net||0),0)),v=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.vatAmount||0),0)),g=fix(n+v); if(Math.abs(n-Number(inv.netTotal||0))>.01||Math.abs(v-Number(inv.vatTotal||0))>.01||Math.abs(g-Number(inv.grossTotal||0))>.01) return {ok:false,msg:'Quadratura fattura non valida: imponibile + IVA deve coincidere con il lordo.'}; } 
+      const invoiceIds=new Set(); for(const inv of (payload.data.purchaseInvoices||[])){ if(!inv||typeof inv.id!=='string'||!inv.id||invoiceIds.has(inv.id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(inv.date||''))||!String(inv.supplier||'').trim()||!String(inv.number||'').trim()||!Array.isArray(inv.lines)||!inv.lines.length) return {ok:false,msg:'Fattura importata non valida o duplicata.'}; invoiceIds.add(inv.id); const n=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.net||0),0)),v=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.vatAmount||0),0)),g=fix(n+v); if(Math.abs(n-Number(inv.netTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(v-Number(inv.vatTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(g-Number(inv.grossTotal||0))>MONEY_QUADRATURE_TOLERANCE) return {ok:false,msg:'Quadratura fattura non valida: imponibile + IVA deve coincidere con il lordo.'}; } 
       if (payload.data.warehouseState !== undefined && (!payload.data.warehouseState || typeof payload.data.warehouseState !== 'object' || Array.isArray(payload.data.warehouseState))) return { ok: false, msg: 'Magazzino non valido.' };
       for (const key of ['payments','suppliers']) if (payload.data[key] !== undefined && !Array.isArray(payload.data[key])) return { ok: false, msg: `Impostazione ${key} non valida.` };
       if (payload.data.settings !== undefined && (!payload.data.settings || typeof payload.data.settings !== 'object' || Array.isArray(payload.data.settings))) return { ok: false, msg: 'Impostazioni backup non valide.' };
@@ -4193,7 +4228,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.8.5 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.8.6 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -4283,7 +4318,8 @@
       hookActivityListeners();
       onChangeData();
     })();
-  </script>
+      verifyLocalStorageCapacity().catch(e => console.warn('Controllo storage:', e));
+</script>
 
 \n</body>
 </html>
