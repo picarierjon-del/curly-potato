@@ -6,7 +6,8 @@
   <title>Commander Elite Pro - Top Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
     body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     .page { display: none; padding-bottom: 120px; }
@@ -1585,7 +1586,7 @@
         <td class="border p-2"></td>
       </tr></tbody></table></div>`;
 
-      h += `<div class="grid grid-cols-2 gap-8 items-center border-t-2 border-slate-900 pt-8 mt-12">
+      h += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center border-t-2 border-slate-900 pt-8 mt-12">
         <div>
           <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Dichiarazione Liquidazione IVA</p>
           <p class="text-xs italic text-slate-600">Si dichiara che i dati sopra esposti corrispondono alle chiusure dei registratori di cassa e ai documenti di spesa archiviati.</p>
@@ -1664,71 +1665,258 @@
       URL.revokeObjectURL(url);
     }
 
+    function buildFiscalPdfBlob(f, t) {
+      const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+      if (!jsPDFCtor) return null;
+
+      if ((!db || db.length === 0)) {
+        try {
+          const lsSnap = JSON.parse(localStorage.getItem(LS_DB) || '[]');
+          if (Array.isArray(lsSnap) && lsSnap.length) db = lsSnap;
+        } catch (e) {}
+      }
+
+      const dataFil = (db || [])
+        .filter(r => r && r.data && r.data >= f && r.data <= t)
+        .sort((a, b) => a.data.localeCompare(b.data));
+
+      const mesi = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
+      let titolo = `REPORT FISCALE DAL ${f} AL ${t}`;
+      if (f.substring(0, 7) === t.substring(0, 7) && f.endsWith("-01")) {
+        titolo = `REGISTRO CORRISPETTIVI E ACQUISTI - ${mesi[new Date(f).getMonth()]} ${new Date(f).getFullYear()}`;
+      }
+
+      let sZ = 0, sIV = 0, sE = 0, sIA = 0, sAL = 0;
+      const payAgg = {};
+      dataFil.forEach(r => {
+        sZ += fix(r.lordoZ || 0);
+        sIV += fix(r.ivaV || 0);
+        sE += fix(r.totEle || 0);
+        const pd = Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r);
+        pd.forEach(p => {
+          const nome = String(p.nome || "").trim() || "Senza Nome";
+          payAgg[nome] = fix((payAgg[nome] || 0) + fix(p.valore || 0));
+        });
+        (r.detFornitori || []).forEach(fx => {
+          sIA += fix(fx.iva || 0);
+          sAL += fix(fx.lordo || 0);
+        });
+      });
+      sZ = fix(sZ); sIV = fix(sIV); sE = fix(sE); sIA = fix(sIA); sAL = fix(sAL);
+
+      const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const fmtE = (n) => `EUR ${fix(n).toFixed(2)}`;
+
+      // Intestazione
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(15, 23, 42);
+      doc.text('COMMANDER ELITE PRO', 14, 18);
+
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 116, 139);
+      doc.text('Sistemi di Controllo Fiscale v3.0', 14, 23);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(15, 23, 42);
+      doc.text(titolo, 196, 18, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Generato il: ${new Date().toLocaleDateString('it-IT')}`, 196, 23, { align: 'right' });
+
+      doc.setDrawColor(15, 23, 42);
+      doc.setLineWidth(0.6);
+      doc.line(14, 26, 196, 26);
+
+      let y = 33;
+
+      // 1. Registro Corrispettivi
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text('1. REGISTRO CORRISPETTIVI', 14, y);
+      y += 3;
+
+      const corrBody = dataFil.map(r => {
+        const lordo = fix(r.lordoZ || 0);
+        const ele = fix(r.totEle || 0);
+        return [r.data, fmtE(lordo), fmtE(r.ivaV || 0), fmtE(ele), fmtE(lordo - ele)];
+      });
+      corrBody.push(['TOTALI PERIODO', fmtE(sZ), fmtE(sIV), fmtE(sE), fmtE(sZ - sE)]);
+
+      doc.autoTable({
+        startY: y,
+        head: [['Data', 'Lordo Z', 'Scorporo IVA', 'Elettronico', 'Entrate Contanti']],
+        body: corrBody,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.2, textColor: [15, 23, 42], lineColor: [203, 213, 225] },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+        didParseCell: (data) => {
+          if (data.row.index === corrBody.length - 1) {
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fillColor = [241, 245, 249];
+          }
+        }
+      });
+
+      y = doc.lastAutoTable.finalY + 9;
+
+      // 1B. Pagamenti Elettronici per Categoria
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text('1B. PAGAMENTI ELETTRONICI PER CATEGORIA', 14, y);
+      y += 3;
+
+      const payBody = Object.entries(payAgg)
+        .sort((a, b) => b[1] - a[1])
+        .map(([nome, v]) => [nome, fmtE(v)]);
+      if (!payBody.length) payBody.push(['Nessun pagamento elettronico nel periodo', fmtE(0)]);
+
+      doc.autoTable({
+        startY: y,
+        head: [['Categoria', 'Totale']],
+        body: payBody,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.2, textColor: [15, 23, 42], lineColor: [203, 213, 225] },
+        headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' } }
+      });
+
+      y = doc.lastAutoTable.finalY + 9;
+
+      // 2. Registro Acquisti e Fornitori
+      if (y > 250) { doc.addPage(); y = 18; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text('2. REGISTRO ACQUISTI E FORNITORI', 14, y);
+      y += 3;
+
+      const acqBody = [];
+      dataFil.forEach(r => {
+        (r.detFornitori || []).forEach(fx => {
+          acqBody.push([
+            fx.nome || 'Senza Nome',
+            r.data,
+            fmtE(fx.iva || 0),
+            fmtE(fx.lordo || 0),
+            fx.cash ? 'CONTANTI' : 'TRACCIABILE'
+          ]);
+          if (Array.isArray(fx.righe) && fx.righe.length) {
+            const detStr = fx.righe
+              .map(rr => `[${rr.tipo === 'N' ? 'NETTO+' : 'LORDO'} ${Number(rr.ivaPerc || 0)}%: ${fmtE(rr.valore || 0)}]`)
+              .join(' ');
+            acqBody.push([{ content: `Righe IVA: ${detStr}`, colSpan: 5, styles: { fontSize: 7.5, textColor: [71, 85, 105], fillColor: [248, 250, 252] } }]);
+          }
+        });
+      });
+      acqBody.push(['TOTALE IVA DETRAIBILE', '', fmtE(sIA), fmtE(sAL), '']);
+
+      doc.autoTable({
+        startY: y,
+        head: [['Fornitore', 'Data', 'IVA Credito', 'Totale', 'Metodo']],
+        body: acqBody,
+        theme: 'grid',
+        styles: { fontSize: 8.2, cellPadding: 2.0, textColor: [15, 23, 42], lineColor: [203, 213, 225] },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'center' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'center' } },
+        didParseCell: (data) => {
+          if (data.row.index === acqBody.length - 1) {
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fillColor = [241, 245, 249];
+          }
+        }
+      });
+
+      y = doc.lastAutoTable.finalY + 10;
+      if (y > 245) { doc.addPage(); y = 18; }
+
+      // Riepilogo Liquidazione IVA
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(114, y, 82, 28, 3, 3, 'FD');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text('IVA a Debito (Vendite):', 118, y + 7);
+      doc.text(`+ ${fmtE(sIV)}`, 192, y + 7, { align: 'right' });
+
+      doc.text('IVA a Credito (Acquisti):', 118, y + 13);
+      doc.text(`- ${fmtE(sIA)}`, 192, y + 13, { align: 'right' });
+
+      doc.setDrawColor(148, 163, 184);
+      doc.line(118, y + 16.5, 192, y + 16.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(29, 78, 216);
+      doc.text('SALDO IVA:', 118, y + 23.5);
+      doc.text(fmtE(sIV - sIA), 192, y + 23.5, { align: 'right' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('DICHIARAZIONE LIQUIDAZIONE IVA', 14, y + 6);
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(8);
+      doc.text('Si dichiara che i dati sopra esposti corrispondono alle chiusure
+dei registratori di cassa e ai documenti di spesa archiviati.', 14, y + 12);
+
+      return doc.output('blob');
+    }
+
     async function shareOrDownloadReportPDF(btnEl, tryShare = true) {
       if (!document.querySelector('#area-stampa .printable-content')) {
         generaReportProfessionale();
       }
-      const reportEl = document.querySelector('#area-stampa .printable-content');
-      if (!reportEl) return;
+      const f = document.getElementById('p-from')?.value || '';
+      const t = document.getElementById('p-to')?.value || '';
+      if (!f || !t) {
+        alert('Seleziona DATA INIZIO e DATA FINE prima di esportare il PDF.');
+        return;
+      }
 
-      const f = document.getElementById('p-from')?.value || 'inizio';
-      const t = document.getElementById('p-to')?.value || 'fine';
       const filename = `report_fiscale_commander_${f}_${t}.pdf`;
       const oldLabel = btnEl ? btnEl.innerText : '';
       if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Generazione PDF...'; }
 
       try {
-        if (typeof window.html2pdf === 'function') {
-          const clone = reportEl.cloneNode(true);
-          clone.querySelectorAll('.no-print').forEach(el => el.remove());
-
-          const wrapper = document.createElement('div');
-          wrapper.style.position = 'fixed';
-          wrapper.style.left = '-99999px';
-          wrapper.style.top = '0';
-          wrapper.style.width = '190mm';
-          wrapper.style.background = '#ffffff';
-          wrapper.appendChild(clone);
-          document.body.appendChild(wrapper);
-
-          const worker = window.html2pdf().set({
-            margin: 8,
-            filename,
-            image: { type: 'jpeg', quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-          }).from(clone);
-
-          const pdfBlob = await worker.outputPdf('blob');
-          wrapper.remove();
-
-          const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
-          if (tryShare && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            await navigator.share({
-              files: [pdfFile],
-              title: 'Report Fiscale Commander Elite Pro',
-              text: `Report fiscale dal ${f} al ${t}`
-            });
-          } else {
-            const url = URL.createObjectURL(pdfBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-          }
+        const pdfBlob = buildFiscalPdfBlob(f, t);
+        if (!pdfBlob) {
+          alert('Libreria PDF non caricata (controlla la connessione) — apro la stampa diretta.');
+          printAccountantReport();
           return;
         }
-        // Fallback offline se la libreria PDF non è raggiungibile
-        printAccountantReport();
+
+        const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+        if (tryShare && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: 'Report Fiscale Commander Elite Pro',
+            text: `Report fiscale dal ${f} al ${t}`
+          });
+        } else {
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        console.warn('Condivisione/generazione PDF fallita, uso fallback stampa:', err);
-        printAccountantReport();
+        console.warn('Errore generazione/condivisione PDF:', err);
+        alert('Errore durante la generazione del PDF: ' + (err.message || err));
       } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel || 'Condividi / Scarica PDF'; }
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel || (tryShare ? 'Condividi PDF' : 'Scarica PDF'); }
       }
     }
 
