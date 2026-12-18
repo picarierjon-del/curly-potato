@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Commander Elite Pro V14.2 - Ultimate Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.2.1 - Ultimate Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -75,19 +75,19 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.1 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
       <input type="password" id="pin-input" class="text-center text-3xl tracking-[0.5em] text-slate-900 mb-4 font-bold" maxlength="4" inputmode="numeric" placeholder="****">
-      <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button>
+      <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button><p class="text-[10px] text-amber-300 text-center mt-3">PIN iniziale: 1234 · Modificalo subito nelle impostazioni.</p>
     </div>
   </div>
 
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.1</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -638,6 +638,16 @@
     const LS_BACKUP_LATEST = 'ce_v3_backup_latest';
     const LS_BACKUP_LATEST_TS = 'ce_v3_backup_latest_ts';
 
+    function safeReadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        console.warn(`Archivio locale non leggibile (${key}):`, e);
+        return fallback;
+      }
+    }
+
     const DEFAULT_PIN = "1234";
     const MAX_FAILS = 5;
     const LOCKOUT_MS = 5 * 60 * 1000;
@@ -652,7 +662,8 @@
     let _idbSyncTimer = null;
     let _idleTimer = null;
     let _lockCountdownTimer = null;
-    let db = JSON.parse(localStorage.getItem(LS_DB)) || [];
+    let db = safeReadJson(LS_DB, []);
+    if (!Array.isArray(db)) db = [];
 
     function escapeHtml(str) {
       return String(str || "")
@@ -757,7 +768,11 @@
         data: {
           db: Array.isArray(db) ? db : [],
           payments: getPaymentNames(),
-          suppliers: getSupplierNames()
+          suppliers: getSupplierNames(),
+          settings: {
+            coach: safeReadJson(LS_COACH_CFG, {}),
+            taxEngine: safeReadJson(LS_TAX_ENGINE, {})
+          }
         }
       };
     }
@@ -775,8 +790,14 @@
     }
 
     function persistLocalSnapshot() {
-      db.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
-      localStorage.setItem(LS_DB, JSON.stringify(db));
+      try {
+        db.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+        localStorage.setItem(LS_DB, JSON.stringify(db));
+        return true;
+      } catch (e) {
+        console.warn('Snapshot localStorage non salvato; IndexedDB resta il canale di persistenza:', e);
+        return false;
+      }
     }
 
     function scheduleIdbSyncFull() {
@@ -792,6 +813,7 @@
     }
 
     function persistDB() {
+      // Non bloccare il salvataggio IndexedDB se localStorage è pieno o non disponibile.
       persistLocalSnapshot();
       scheduleIdbSyncFull();
       saveLocalLatestBackup();
@@ -850,10 +872,11 @@
         _idbAvailable = false;
       }
 
-      const lsRaw = localStorage.getItem(LS_DB);
+      let lsRaw = null;
       let lsCount = 0;
       let lsOk = false;
       try {
+        lsRaw = localStorage.getItem(LS_DB);
         const parsed = JSON.parse(lsRaw || '[]');
         lsCount = Array.isArray(parsed) ? parsed.length : 0;
         lsOk = true;
@@ -994,7 +1017,7 @@
     }
 
     function getPaymentNames() {
-      const raw = JSON.parse(localStorage.getItem(LS_PAYMENTS) || '[]');
+      const raw = safeReadJson(LS_PAYMENTS, []);
       return Array.isArray(raw) ? raw.map(x => String(x).trim()).filter(Boolean) : [];
     }
     function setPaymentNames(arr) {
@@ -1002,7 +1025,7 @@
       localStorage.setItem(LS_PAYMENTS, JSON.stringify(clean));
     }
     function getSupplierNames() {
-      const raw = JSON.parse(localStorage.getItem(LS_SUPPLIERS) || '[]');
+      const raw = safeReadJson(LS_SUPPLIERS, []);
       return Array.isArray(raw) ? raw.map(x => String(x).trim()).filter(Boolean) : [];
     }
     function setSupplierNames(arr) {
@@ -2413,7 +2436,7 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
+<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>`;
 
@@ -2760,7 +2783,7 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
-<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
+<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>`);
         win.document.close();
@@ -3035,6 +3058,9 @@
         }
       }
       for (const key of ['payments','suppliers']) if (payload.data[key] !== undefined && !Array.isArray(payload.data[key])) return { ok: false, msg: `Impostazione ${key} non valida.` };
+      if (payload.data.settings !== undefined && (!payload.data.settings || typeof payload.data.settings !== 'object' || Array.isArray(payload.data.settings))) return { ok: false, msg: 'Impostazioni backup non valide.' };
+      if (payload.data.settings?.coach !== undefined && (!payload.data.settings.coach || typeof payload.data.settings.coach !== 'object' || Array.isArray(payload.data.settings.coach))) return { ok: false, msg: 'Configurazione Coach non valida.' };
+      if (payload.data.settings?.taxEngine !== undefined && (!payload.data.settings.taxEngine || typeof payload.data.settings.taxEngine !== 'object' || Array.isArray(payload.data.settings.taxEngine))) return { ok: false, msg: 'Configurazione fiscale non valida.' };
       return { ok: true };
     }
 
@@ -3065,6 +3091,10 @@
 
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
+      // I backup V1/V2 restano compatibili; V14.2.1 ripristina anche le impostazioni quando presenti.
+      const settings = payload.data.settings || {};
+      if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
+      if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
       refreshDatalistSuppliers();
       onChangeData();
       aggiornaStatsDash();
@@ -3146,6 +3176,6 @@
     })();
   </script>
 
-<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
+<!-- V14.2.1: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>
