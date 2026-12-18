@@ -300,7 +300,17 @@
       </div>
 
       <div class="card no-print">
-        <h3 class="font-black text-xs uppercase mb-4 text-slate-500 border-b pb-2">Configurazione Export Fiscale</h3>
+        <div class="flex items-center justify-between gap-2 mb-4 border-b pb-2">
+          <h3 class="font-black text-xs uppercase text-slate-500">Configurazione Export Fiscale</h3>
+          <span id="storage-health-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Storage: verifica...</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button type="button" onclick="setFiscalRange('prevMonth')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Precedente</button>
+          <button type="button" onclick="setFiscalRange('month')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Mese Corrente</button>
+          <button type="button" onclick="setFiscalRange('prevQuarter')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">Trim. Prec.</button>
+        </div>
+
         <div class="grid grid-cols-2 gap-3 mb-6">
           <div class="space-y-1">
             <label class="text-[9px] font-bold px-1">DATA INIZIO</label>
@@ -317,6 +327,9 @@
           </button>
           <button type="button" onclick="exportFiscalCSV()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-black uppercase text-xs transition-all">
             Esporta CSV Periodo per Excel / Ragioniere (;)
+          </button>
+          <button type="button" onclick="runStorageSelfCheck(true)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-black uppercase text-[10px] border border-slate-200">
+            Diagnostica &amp; Riallinea IndexedDB + localStorage
           </button>
         </div>
       </div>
@@ -586,18 +599,102 @@
     }
 
     async function hydrateFromPrimaryStorage() {
+      const lsData = Array.isArray(db) ? db : [];
       try {
         const all = await idbGetAllRecords();
         if (Array.isArray(all) && all.length) {
-          db = all.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+          const mergedMap = new Map();
+          lsData.forEach(r => { if (r && r.data) mergedMap.set(r.data, r); });
+          all.forEach(r => { if (r && r.data) mergedMap.set(r.data, r); });
+          db = Array.from(mergedMap.values()).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
           persistLocalSnapshot();
-        } else if (Array.isArray(db) && db.length) {
+          if (all.length !== db.length) scheduleIdbSyncFull();
+        } else if (lsData.length) {
+          db = lsData.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
           scheduleIdbSyncFull();
         }
       } catch (e) {
         console.warn("IDB non disponibile, continuo con localStorage:", e);
         _idbAvailable = false;
       }
+      updateStorageHealthBadge();
+    }
+
+    function updateStorageHealthBadge(statusOverride = null) {
+      const el = document.getElementById('storage-health-badge');
+      if (!el) return;
+      if (statusOverride) {
+        el.innerText = statusOverride;
+        return;
+      }
+      const lsCount = (JSON.parse(localStorage.getItem(LS_DB) || '[]') || []).length;
+      const mode = _idbAvailable ? 'IDB + LS OK' : 'LS Fallback';
+      el.innerText = `${mode} (${db.length}g / LS:${lsCount})`;
+    }
+
+    async function runStorageSelfCheck(showAlert = false) {
+      let idbCount = 0;
+      let idbOk = false;
+      try {
+        const rows = await idbGetAllRecords();
+        idbCount = Array.isArray(rows) ? rows.length : 0;
+        idbOk = true;
+      } catch (e) {
+        _idbAvailable = false;
+      }
+
+      const lsRaw = localStorage.getItem(LS_DB);
+      let lsCount = 0;
+      let lsOk = false;
+      try {
+        const parsed = JSON.parse(lsRaw || '[]');
+        lsCount = Array.isArray(parsed) ? parsed.length : 0;
+        lsOk = true;
+      } catch (e) {
+        lsOk = false;
+      }
+
+      if (!lsOk && Array.isArray(db)) {
+        persistLocalSnapshot();
+        lsCount = db.length;
+        lsOk = true;
+      }
+
+      if (idbOk && idbCount !== db.length) {
+        try {
+          await idbClearAndBulkPut(db);
+          idbCount = db.length;
+        } catch (e) {
+          console.warn("Riallineamento IDB fallito:", e);
+        }
+      }
+
+      updateStorageHealthBadge(idbOk ? `IDB+LS OK (${db.length})` : `LS OK (${lsCount})`);
+      if (showAlert) {
+        alert(`Diagnostica Storage:\n• IndexedDB: ${idbOk ? 'OK (' + idbCount + ' record)' : 'Non disponibile (fallback LS)'}\n• localStorage: ${lsOk ? 'OK (' + lsCount + ' record)' : 'Errore lettura'}\n• Archivio attivo in memoria: ${db.length} record.`);
+      }
+    }
+
+    function setFiscalRange(preset) {
+      const now = new Date();
+      let from, to;
+      if (preset === 'prevMonth') {
+        const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        from = startOfMonth(d);
+        to = endOfMonth(d);
+      } else if (preset === 'month') {
+        from = startOfMonth(now);
+        to = now;
+      } else if (preset === 'prevQuarter') {
+        const curQStartMonth = Math.floor(now.getMonth() / 3) * 3;
+        from = new Date(now.getFullYear(), curQStartMonth - 3, 1);
+        to = new Date(now.getFullYear(), curQStartMonth, 0);
+      } else {
+        return;
+      }
+      document.getElementById('p-from').value = toISODate(from);
+      document.getElementById('p-to').value = toISODate(to);
+      generaReportProfessionale();
     }
 
     function getPaymentNames() {
@@ -627,6 +724,15 @@
       document.getElementById('setup-payments').value = getPaymentNames().join('\n');
       document.getElementById('setup-suppliers').value = getSupplierNames().join('\n');
       refreshDatalistSuppliers();
+      const pFrom = document.getElementById('p-from');
+      const pTo = document.getElementById('p-to');
+      if (pFrom && pTo && !pFrom.value && !pTo.value) {
+        const now = new Date();
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        pFrom.value = toISODate(startOfMonth(prev));
+        pTo.value = toISODate(endOfMonth(prev));
+      }
+      updateStorageHealthBadge();
     }
 
     function savePaymentsSettings() {
@@ -1043,6 +1149,7 @@
       document.getElementById('fornitori-list').innerHTML = "";
       document.getElementById('pay-list').innerHTML = "";
       document.getElementById('badge-loaded').classList.add('hidden');
+      updateStorageHealthBadge();
       const payNames = getPaymentNames();
       if (payNames.length) addPayRow(payNames[0], "");
       calcola();
