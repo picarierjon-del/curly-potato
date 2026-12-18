@@ -153,7 +153,10 @@
             <i class="fa-solid fa-truck-ramp-box"></i>
             <h3 class="font-black uppercase text-xs text-slate-700">Fornitori e Fatture</h3>
           </div>
-          <button type="button" onclick="addFornitore()" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-sm">+ AGGIUNGI SPESA</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="duplicaFornitoriDaIeri()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-xl text-[10px] font-black shadow-sm" title="Copia i fornitori del giorno precedente">DA IERI</button>
+            <button type="button" onclick="addFornitore()" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-sm">+ AGGIUNGI SPESA</button>
+          </div>
         </div>
         <div id="fornitori-list" class="space-y-4"></div>
       </div>
@@ -461,9 +464,12 @@
       </div>
 
       <div class="card no-print border-l-4 border-blue-700">
-        <div class="flex items-center gap-2 mb-4 border-b pb-2">
-          <i class="fa-solid fa-database text-blue-700"></i>
-          <h3 class="font-black text-slate-700 uppercase text-xs">Backup & Import Dati</h3>
+        <div class="flex items-center justify-between gap-2 mb-4 border-b pb-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-database text-blue-700"></i>
+            <h3 class="font-black text-slate-700 uppercase text-xs">Backup &amp; Import Dati</h3>
+          </div>
+          <span id="backup-last-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Ultimo: mai</span>
         </div>
 
         <div class="space-y-3">
@@ -696,6 +702,7 @@
         _idbAvailable = false;
       }
       updateStorageHealthBadge();
+      updateBackupBadge();
     }
 
     function updateStorageHealthBadge(statusOverride = null) {
@@ -773,6 +780,78 @@
       document.getElementById('p-from').value = toISODate(from);
       document.getElementById('p-to').value = toISODate(to);
       generaReportProfessionale();
+    }
+
+
+    const LS_BACKUP_EXPORT_TS = 'ce_v3_backup_export_ts';
+
+    function updateBackupBadge() {
+      const el = document.getElementById('backup-last-badge');
+      if (!el) return;
+      const rawTs = localStorage.getItem(LS_BACKUP_EXPORT_TS) || localStorage.getItem(LS_BACKUP_LATEST_TS);
+      if (!rawTs) {
+        el.innerText = 'Ultimo: mai';
+        el.className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        return;
+      }
+      const d = new Date(rawTs);
+      const daysAgo = Math.floor((Date.now() - d.getTime()) / 86400000);
+      const label = d.toLocaleDateString('it-IT');
+      if (daysAgo > 7) {
+        el.innerText = `Backup: ${label} (>7gg!)`;
+        el.className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-red-100 text-red-700';
+      } else {
+        el.innerText = `Backup: ${label}`;
+        el.className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+      }
+    }
+
+    function duplicaFornitoriDaIeri() {
+      const curDate = document.getElementById('data-lavoro')?.value;
+      if (!curDate) return alert('Seleziona prima la data operativa.');
+      const [yy, mm, dd] = curDate.split('-').map(Number);
+      const d = new Date(yy, mm - 1, dd);
+      d.setDate(d.getDate() - 1);
+      const yIso = toISODate(d);
+      const prevRec = db.find(r => r.data === yIso);
+      if (!prevRec || !Array.isArray(prevRec.detFornitori) || !prevRec.detFornitori.length) {
+        return alert(`Nessun fornitore trovato in archivio per il giorno ${yIso}.`);
+      }
+      prevRec.detFornitori.forEach(f => addFornitore({
+        nome: f.nome || '',
+        cash: !!f.cash,
+        righe: Array.isArray(f.righe) && f.righe.length ? f.righe : [{ valore: f.lordo || 0, ivaPerc: 10, tipo: 'L' }]
+      }));
+      calcola();
+      alert(`Copiati ${prevRec.detFornitori.length} fornitori dal ${yIso}.`);
+    }
+
+    function computeVatBreakdownByRate(dataFil) {
+      const map = {};
+      (dataFil || []).forEach(r => {
+        (r.detFornitori || []).forEach(fx => {
+          (fx.righe || []).forEach(rr => {
+            const perc = Number(rr.ivaPerc || 0);
+            const v = fix(rr.valore || 0);
+            if (v <= 0) return;
+            let imp = 0, iva = 0, lordo = 0;
+            if (rr.tipo === 'N') {
+              imp = v;
+              iva = fix(v * (perc / 100));
+              lordo = fix(imp + iva);
+            } else {
+              lordo = v;
+              imp = fix(v / (1 + (perc / 100)));
+              iva = fix(lordo - imp);
+            }
+            if (!map[perc]) map[perc] = { imp: 0, iva: 0, lordo: 0 };
+            map[perc].imp = fix(map[perc].imp + imp);
+            map[perc].iva = fix(map[perc].iva + iva);
+            map[perc].lordo = fix(map[perc].lordo + lordo);
+          });
+        });
+      });
+      return map;
     }
 
     function getPaymentNames() {
@@ -1811,6 +1890,32 @@
         <td class="border p-2"></td>
       </tr></tbody></table></div>`;
 
+      const vatMap = computeVatBreakdownByRate(dataFil);
+      const vatRows = Object.keys(vatMap).map(Number).sort((a, b) => b - a).map(perc => {
+        const o = vatMap[perc];
+        return `<tr>
+          <td class="border p-2 font-bold">Aliquota ${perc === 0 ? 'Esente (0%)' : perc + '%'}</td>
+          <td class="border p-2 text-right">€${o.imp.toFixed(2)}</td>
+          <td class="border p-2 text-right text-green-600">€${o.iva.toFixed(2)}</td>
+          <td class="border p-2 text-right font-bold">€${o.lordo.toFixed(2)}</td>
+        </tr>`;
+      }).join('') || `<tr><td class="border p-2" colspan="4">Nessun acquisto con aliquota nel periodo</td></tr>`;
+
+      h += `<div class="mb-10">
+        <h3 class="bg-slate-900 text-white text-[10px] px-3 py-1 font-black uppercase mb-3 inline-block">2B. Sintesi IVA Acquisti per Aliquota</h3>
+        <table class="w-full text-[11px]">
+          <thead class="bg-slate-100">
+            <tr>
+              <th class="border p-2">Aliquota</th>
+              <th class="border p-2 text-right">Imponibile</th>
+              <th class="border p-2 text-right">IVA Credito</th>
+              <th class="border p-2 text-right">Totale Lordo</th>
+            </tr>
+          </thead>
+          <tbody>${vatRows}</tbody>
+        </table>
+      </div>`;
+
       h += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center border-t-2 border-slate-900 pt-8 mt-12">
         <div>
           <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Dichiarazione Liquidazione IVA</p>
@@ -2061,6 +2166,34 @@
       y = doc.lastAutoTable.finalY + 10;
       if (y > 245) { doc.addPage(); y = 18; }
 
+      // 2B. Sintesi IVA Acquisti per Aliquota
+      const pdfVatMap = computeVatBreakdownByRate(dataFil);
+      const pdfVatBody = Object.keys(pdfVatMap).map(Number).sort((a, b) => b - a).map(perc => {
+        const o = pdfVatMap[perc];
+        return [perc === 0 ? 'Esente (0%)' : `${perc}%`, fmtE(o.imp), fmtE(o.iva), fmtE(o.lordo)];
+      });
+      if (!pdfVatBody.length) pdfVatBody.push(['Nessun acquisto', fmtE(0), fmtE(0), fmtE(0)]);
+
+      if (y > 245) { doc.addPage(); y = 18; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text('2B. SINTESI IVA ACQUISTI PER ALIQUOTA', 14, y);
+      y += 3;
+
+      doc.autoTable({
+        startY: y,
+        head: [['Aliquota', 'Imponibile', 'IVA Credito', 'Totale Lordo']],
+        body: pdfVatBody,
+        theme: 'grid',
+        styles: { fontSize: 8.2, cellPadding: 2.0, textColor: [15, 23, 42], lineColor: [203, 213, 225] },
+        headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } }
+      });
+
+      y = doc.lastAutoTable.finalY + 10;
+      if (y > 245) { doc.addPage(); y = 18; }
+
       // Riepilogo Liquidazione IVA
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
@@ -2260,6 +2393,18 @@
         });
       });
 
+      let cLordo = 0, cEle = 0, cIvaV = 0, cAcq = 0, cIvaA = 0;
+      dataFil.forEach(r => {
+        cLordo += fix(r.lordoZ || 0);
+        cEle += fix(r.totEle || 0);
+        cIvaV += fix(r.ivaV || 0);
+        (r.detFornitori || []).forEach(fx => { cAcq += fix(fx.lordo || 0); cIvaA += fix(fx.iva || 0); });
+      });
+      lines.push('');
+      lines.push([csvCell('TOTALI'), csvCell(`${f} -> ${t}`), csvCell('CORRISPETTIVI'), csvCell(''), csvCell(numIt(cLordo)), csvCell(numIt(cIvaV)), csvCell(numIt(cEle)), csvCell(numIt(cLordo - cEle))].join(sep));
+      lines.push([csvCell('TOTALI'), csvCell(`${f} -> ${t}`), csvCell('ACQUISTI'), csvCell(''), csvCell(numIt(cAcq)), csvCell(numIt(cIvaA)), csvCell(numIt(0)), csvCell(numIt(0))].join(sep));
+      lines.push([csvCell('SALDO_IVA'), csvCell(`${f} -> ${t}`), csvCell('IVA_DEBITO_MENO_CREDITO'), csvCell(''), csvCell(numIt(0)), csvCell(numIt(cIvaV - cIvaA)), csvCell(numIt(0)), csvCell(numIt(0))].join(sep));
+
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2385,7 +2530,9 @@
     }
 
     function exportBackupFile() {
+      localStorage.setItem(LS_BACKUP_EXPORT_TS, new Date().toISOString());
       saveLocalLatestBackup();
+      updateBackupBadge();
       const payload = buildBackupPayload();
       const ts = new Date();
       const yyyy = ts.getFullYear();
@@ -2419,6 +2566,11 @@
       const incomingDB = Array.isArray(payload.data.db) ? payload.data.db : [];
       const incomingPayments = Array.isArray(payload.data.payments) ? payload.data.payments : [];
       const incomingSuppliers = Array.isArray(payload.data.suppliers) ? payload.data.suppliers : [];
+
+      const sortedDates = incomingDB.map(r => r && r.data).filter(Boolean).sort();
+      const rangeInfo = sortedDates.length ? `dal ${sortedDates[0]} al ${sortedDates[sortedDates.length - 1]}` : 'nessuna giornata';
+      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
+      if (!okPreview) return;
 
       db = incomingDB;
       persistDB();
