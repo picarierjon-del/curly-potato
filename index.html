@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.8.6 - Definitiva – Integrità Dati</title>
+  <title>Commander Elite Pro V14.8.8 - Definitiva – Integrità Dati</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.6 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.8 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.6</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.8</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -187,9 +187,17 @@
         <p class="text-[11px] text-slate-500 leading-4 mb-3">Importa un CSV esportato dal gestionale del fornitore o preparato dall’assistente partendo dalla foto della fattura. Gli articoli entrano nel catalogo acquisti e nello storico prezzi; non duplicano automaticamente la spesa giornaliera già registrata.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button type="button" onclick="document.getElementById('invoice-csv-file').click()" class="bg-indigo-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV FATTURA</button>
-          <button type="button" onclick="downloadInvoiceCsvTemplate()" class="bg-slate-100 text-slate-700 px-3 py-3 rounded-xl text-[10px] font-black border border-slate-200">SCARICA MODELLO CSV</button>
+          <button type="button" onclick="downloadInvoiceCsvTemplate()" class="bg-slate-100 text-slate-700 px-3 py-3 rounded-xl text-[10px] font-black border border-slate-200">MODELLO FATTURA</button>
         </div>
         <input type="file" id="invoice-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleInvoiceCsv(this.files && this.files[0])">
+        <div class="mt-3 border-t border-slate-200 pt-3">
+          <div class="text-[10px] font-black uppercase text-amber-700 mb-2">Documento di trasporto – archivio non fiscale</div>
+          <p class="text-[10px] text-slate-500 mb-2">Registra anche articoli senza prezzo: li segnala come 'PREZZO DA INSERIRE'. Potrai completare il prezzo manualmente. Nessuna fattura o spesa fiscale viene creata.</p>
+          <button type="button" onclick="document.getElementById('ddt-csv-file').click()" class="w-full bg-amber-600 text-white px-3 py-3 rounded-xl text-[10px] font-black">IMPORTA CSV DDT (NON FISCALE)</button>
+          <input type="file" id="ddt-csv-file" accept=".csv,text/csv" class="hidden" onchange="handleDdtCsv(this.files && this.files[0])">
+          <div id="ddt-import-status" class="text-[10px] text-slate-500 mt-2" aria-live="polite">Nessun DDT importato.</div>
+          <div id="ddt-archive-count" class="text-[10px] font-bold text-amber-800 mt-2">DDT provvisori archiviati: 0</div>\n          <div id="ddt-archive-list" class="mt-2 space-y-2"></div>
+        </div>
         <div id="invoice-import-status" class="text-[10px] text-slate-500 mt-3" aria-live="polite">Nessun file importato.</div>
         <div id="invoice-price-alerts" class="mt-3 space-y-2"></div>
         <div class="mt-3 border-t border-slate-200 pt-3 flex justify-between items-center text-[10px]">
@@ -827,6 +835,9 @@
     let purchaseCatalog = loadPurchaseCatalog();
     const LS_PURCHASE_INVOICES = 'ce_purchase_invoices_v1';
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
+    const LS_PURCHASE_DDTS = 'ce_purchase_ddts_v1';
+    let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
+    function savePurchaseDdts(){ try { localStorage.setItem(LS_PURCHASE_DDTS,JSON.stringify(purchaseDdts)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_DDTS,purchaseDdts).then(ok=>{if(!ok)console.warn('KV IDB DDT non confermato');}).catch(err=>console.warn('KV IDB DDT:',err)); } const el=document.getElementById('ddt-archive-count'); if(el)el.textContent='DDT provvisori archiviati: '+purchaseDdts.length; return true; } catch(e){ alert('Impossibile salvare archivio DDT: esporta un backup e libera memoria.'); return false; } }
     function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
     const MONEY_QUADRATURE_TOLERANCE = 0.01; // stessa tolleranza in import e validazione backup
     function invoiceIdentity(supplier,date,number){ const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' '); return [norm(supplier),String(date||''),norm(number)].join('|'); }
@@ -1063,6 +1074,7 @@
           db: Array.isArray(db) ? db : [],
           purchaseCatalog: Array.isArray(purchaseCatalog) ? purchaseCatalog : [],
           purchaseInvoices: Array.isArray(purchaseInvoices) ? purchaseInvoices : [],
+          purchaseDdts: Array.isArray(purchaseDdts) ? purchaseDdts : [],
           warehouseState: warehouseState,
           payments: getPaymentNames(),
           suppliers: getSupplierNames(),
@@ -1161,6 +1173,12 @@
           purchaseInvoices = idbInv;
           try { localStorage.setItem(LS_PURCHASE_INVOICES, JSON.stringify(purchaseInvoices)); } catch(_) {}
         } else if (Array.isArray(purchaseInvoices)) { await idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).catch(()=>false); }
+        const lsDdtRaw = localStorage.getItem(LS_PURCHASE_DDTS);
+        const idbDdt = await idbKvGet(LS_PURCHASE_DDTS);
+        if ((!Array.isArray(purchaseDdts) || !purchaseDdts.length) && !lsDdtRaw && Array.isArray(idbDdt) && idbDdt.length) {
+          purchaseDdts = idbDdt;
+          try { localStorage.setItem(LS_PURCHASE_DDTS, JSON.stringify(purchaseDdts)); } catch(_) {}
+        } else if (Array.isArray(purchaseDdts)) { await idbKvPut(LS_PURCHASE_DDTS, purchaseDdts).catch(()=>false); }
         const lsWhRaw = localStorage.getItem(LS_WAREHOUSE);
         const idbWh = await idbKvGet(LS_WAREHOUSE);
         if ((!warehouseState || (!Object.keys(warehouseState.items || {}).length && !(warehouseState.movements || []).length)) && !lsWhRaw && idbWh && typeof idbWh === 'object' && !Array.isArray(idbWh)) {
@@ -2084,6 +2102,140 @@
         if (inp) inp.value = '';
       }
     }
+
+    // Importazione DDT separata: aggiorna catalogo, storico prezzi e giacenze,
+    // ma NON crea fatture, spese giornaliere, righe IVA fiscali o record Cassa/Fisco.
+    function renderDdtArchive(){
+      const list=document.getElementById('ddt-archive-list'), count=document.getElementById('ddt-archive-count');
+      if(count) count.textContent='DDT provvisori archiviati: '+purchaseDdts.length;
+      if(!list)return;
+      if(!purchaseDdts.length){list.innerHTML='';return;}
+      list.innerHTML=purchaseDdts.slice().reverse().map(d=>{
+        const pending=(d.lines||[]).filter(x=>x.pricePending || !Number.isFinite(Number(x.unitPriceNet))).length;
+        return `<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px]">
+          <div class="font-black text-amber-900">DDT ${escapeHtml(d.number)} · ${escapeHtml(d.supplier)}</div>
+          <div class="text-slate-600">${escapeHtml(d.date)} · ${(d.lines||[]).length} articoli · ${pending?`<strong class="text-rose-700">${pending} prezzi da inserire</strong>`:'prezzi completati'}</div>
+          <div class="font-bold mt-1">Totale documento: ${Number.isFinite(Number(d.grossTotal))?euro(d.grossTotal):'non disponibile'}</div>
+          ${pending?`<button type="button" onclick="completeDdtPrices('${String(d.id).replace(/'/g,"\\'")}')" class="mt-2 rounded-lg bg-amber-600 text-white px-3 py-2 font-black">COMPLETA PREZZI MANCANTI</button>`:''}
+        </div>`;
+      }).join('');
+    }
+
+    function completeDdtPrices(id){
+      const d=purchaseDdts.find(x=>x.id===id); if(!d)return;
+      let changed=0;
+      for(const line of (d.lines||[])){
+        if(!(line.pricePending || !Number.isFinite(Number(line.unitPriceNet)))) continue;
+        const raw=prompt('Inserisci il prezzo unitario NETTO per: '+line.description+' ('+line.unit+'). Lascia vuoto per rimandare.');
+        if(raw===null || String(raw).trim()==='') continue;
+        const price=numCsv(raw);
+        if(!Number.isFinite(price) || price<0){alert('Prezzo non valido per '+line.description+'.');continue;}
+        const net=fix(Number(line.qty)*price), vat=Number(line.vatPerc)||0, vatAmount=fix(net*vat/100), gross=fix(net+vatAmount);
+        line.unitPriceNet=price; line.net=net; line.vatAmount=vatAmount; line.gross=gross; line.pricePending=false; line.priceEnteredManually=true;
+        const key=normProductKey(d.supplier,line.code,line.description,line.unit);
+        const product=purchaseCatalog.find(x=>x.key===key);
+        if(product){
+          product.lastUnitPriceNet=price; product.lastPurchaseDate=d.date;
+          product.history=product.history||[];
+          const hist=product.history.find(h=>h.documentId===d.id && h.code===line.code && h.description===line.description);
+          if(hist){hist.unitPriceNet=price;hist.net=net;hist.vatAmount=vatAmount;hist.gross=gross;hist.pricePending=false;hist.priceEnteredManually=true;}
+          else product.history.push({supplier:d.supplier,date:d.date,invoice:d.number,code:line.code,description:line.description,qty:line.qty,unit:line.unit,unitPriceNet:price,vat,net,vatAmount,gross,documentType:'DDT',documentNumber:d.number,documentId:d.id,priceEnteredManually:true});
+        }
+        changed++;
+      }
+      if(changed){
+        const priced=d.lines.filter(x=>!x.pricePending && Number.isFinite(Number(x.net)));
+        d.linesNetTotal=fix(priced.reduce((a,x)=>a+Number(x.net||0),0));
+        d.linesVatTotal=fix(priced.reduce((a,x)=>a+Number(x.vatAmount||0),0));
+        d.linesGrossTotal=fix(priced.reduce((a,x)=>a+Number(x.gross||0),0));
+        d.pendingPriceCount=d.lines.filter(x=>x.pricePending).length;
+        if(!savePurchaseCatalog() || !savePurchaseDdts()){alert('Non è stato possibile confermare il salvataggio dei prezzi.');return;}
+        renderDdtArchive(); renderPurchasePriceAlerts([]);
+        alert(changed+' prezzo/i aggiornato/i nello storico acquisti. Il totale originale del DDT non è stato modificato.');
+      }
+    }
+
+    async function handleDdtCsv(file) {
+      if (!file) return;
+      const status = document.getElementById('ddt-import-status');
+      let snap = null;
+      try {
+        snap = {
+          catalog: JSON.parse(JSON.stringify(purchaseCatalog || [])),
+          ddts: JSON.parse(JSON.stringify(purchaseDdts || [])),
+          warehouse: JSON.parse(JSON.stringify(warehouseState || {items:{},movements:[]}))
+        };
+        const raw = (await file.text()).replace(/^\ufeff/, '');
+        const rows = parseCsvRows(raw);
+        if (rows.length < 2) throw new Error('Il CSV DDT non contiene righe articolo.');
+        const headers = rows[0].map(x => String(x).trim().toLowerCase().replace(/[àá]/g,'a').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
+        const aliases = {
+          supplier:['fornitore','supplier'], date:['data','data_documento','data_ddt'], number:['numero_documento','numero_ddt','numero','ddt'],
+          transportDate:['data_trasporto'], code:['codice_articolo','codice','sku','item_code'], description:['descrizione','articolo','prodotto','description','item'],
+          qty:['quantita','qta','qty'], unit:['unita_misura','unita','um','unit'], price:['prezzo_unitario_netto','prezzo_netto','prezzo_unitario','unit_price','price'],
+          vat:['iva_percento','iva','aliquota_iva','vat'], net:['imponibile_riga','imponibile','netto_riga','net'], vatAmount:['iva_riga','importo_iva','vat_amount'],
+          gross:['totale_lordo_riga','totale_lordo','lordo_riga','gross'], type:['tipo_documento','tipo'],
+          docNet:['totale_documento_imponibile','imponibile_documento'], docVat:['totale_documento_iva','iva_documento'], docGross:['totale_documento_lordo','totale_documento','totale_ddt']
+        };
+        const idx={}; for(const [k,a] of Object.entries(aliases)) idx[k]=headers.findIndex(h=>a.includes(h));
+        for (const k of ['supplier','date','number','description','qty','unit','vat']) if(idx[k]<0) throw new Error('Colonna obbligatoria mancante nel CSV DDT: '+k+'.');
+        const parsed=[];
+        for(let i=1;i<rows.length;i++){
+          const r=rows[i], get=k=>idx[k]>=0?String(r[idx[k]]??'').trim():'', optionalNum=k=>{const v=get(k);return v===''?NaN:numCsv(v);};
+          const desc=get('description'); if(!desc) continue;
+          const qty=optionalNum('qty'), price=optionalNum('price'), vat=optionalNum('vat');
+          let net=optionalNum('net');
+          const pricePending=(!Number.isFinite(price) || price<0) && (!Number.isFinite(net) || net<0);
+          if(!pricePending && !Number.isFinite(net)) net=fix(qty*price);
+          if(!(qty>0) || (!pricePending && (!(price>=0) && !(net>=0))) || !Number.isFinite(vat) || ![0,4,5,10,22].includes(vat) || (!pricePending && !(net>=0))) throw new Error('Riga '+(i+1)+': quantità, prezzo/imponibile o IVA non validi.');
+          const date=get('date');
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Riga '+(i+1)+': data documento non valida (formato AAAA-MM-GG).');
+          parsed.push({supplier:get('supplier'),date,number:get('number'),transportDate:get('transportDate'),code:get('code'),description:desc,qty,unit:get('unit')||'pz',unitPriceNet:pricePending?null:fix(net/qty),pricePending,vat,net:pricePending?null:fix(net),vatAmount:pricePending?null:(Number.isFinite(optionalNum('vatAmount'))?optionalNum('vatAmount'):fix(net*vat/100)),gross:pricePending?null:(Number.isFinite(optionalNum('gross'))?optionalNum('gross'):fix(net+fix(net*vat/100)))});
+        }
+        if(!parsed.length) throw new Error('Nessuna riga DDT valida.');
+        const supplier=parsed[0].supplier.trim(), number=parsed[0].number.trim(), date=parsed[0].date;
+        if(!supplier || !number || parsed.some(x=>x.supplier.trim()!==supplier || x.number.trim()!==number || x.date!==date)) throw new Error('Un CSV deve contenere un solo DDT con fornitore, numero e data uguali su tutte le righe.');
+        if(parsed.some(x=>x.transportDate && x.transportDate!==parsed[0].transportDate)) throw new Error('Le date di trasporto non coincidono tra le righe.');
+        const id='DDT|'+supplier.toLocaleLowerCase('it-IT')+'|'+date+'|'+number.toLocaleLowerCase('it-IT');
+        if(purchaseDdts.some(x=>x.id===id)) throw new Error('DDT già presente nell’archivio provvisorio: importazione bloccata per evitare doppioni.');
+        const pendingCount=parsed.filter(x=>x.pricePending).length;
+        const priced=parsed.filter(x=>!x.pricePending);
+        const linesNetTotal=fix(priced.reduce((a,x)=>a+x.net,0)), linesVatTotal=fix(priced.reduce((a,x)=>a+x.vatAmount,0)), linesGrossTotal=fix(priced.reduce((a,x)=>a+x.gross,0));
+        const first=rows[1]||[];
+        const readDocTotal=k=>idx[k]>=0?numCsv(String(first[idx[k]]??'')):NaN;
+        const declaredNet=readDocTotal('docNet'), declaredVat=readDocTotal('docVat'), declaredGross=readDocTotal('docGross');
+        const hasDeclaredTotals=Number.isFinite(declaredGross) && declaredGross>=0;
+        const displayGross=hasDeclaredTotals?declaredGross:(pendingCount?NaN:linesGrossTotal);
+        const preview=`ANTEPRIMA DDT – NON FISCALE\nFornitore: ${supplier}\nDocumento: DDT ${number} del ${date}\nArticoli: ${parsed.length}\nPrezzi mancanti: ${pendingCount}\nTotale documento: ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}\n\nGli articoli senza prezzo saranno importati con stato PREZZO DA INSERIRE. Non verrà inventato alcun importo. Il documento resterà separato da Fatture, Cassa e Fisco. Confermi?`;
+        if(!confirm(preview)) return;
+        const alerts=[];
+        for(const item of parsed){
+          const key=normProductKey(item.supplier,item.code,item.description,item.unit);
+          let product=purchaseCatalog.find(x=>x.key===key);
+          if(!product){product={key,supplier:item.supplier,code:item.code,description:item.description,unit:item.unit,qtyPurchased:0,history:[]};purchaseCatalog.push(product);}
+          const prev=(product.history||[]).filter(h=>Number(h.unitPriceNet)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+          if(!item.pricePending && prev){const change=(item.unitPriceNet-prev.unitPriceNet)/prev.unitPriceNet*100;if(Math.abs(change)>=2)alerts.push({description:item.description,supplier:item.supplier,old:prev.unitPriceNet,new:item.unitPriceNet,change,date:item.date});}
+          product.qtyPurchased=fix((product.qtyPurchased||0)+item.qty);product.lastPurchaseDate=item.date;
+          if(!item.pricePending){product.lastUnitPriceNet=item.unitPriceNet;product.history.push({...item,documentType:'DDT',documentNumber:number,documentId:id,importedAt:new Date().toISOString()});}
+          else product.history.push({...item,documentType:'DDT',documentNumber:number,documentId:id,importedAt:new Date().toISOString(),pricePending:true});
+          const wi=warehouseItemFor(product),before=Number(wi.qty)||0,after=Number((before+item.qty).toFixed(3));
+          wi.qty=after;wi.updatedAt=new Date().toISOString();
+          warehouseState.movements.push({key,date:item.date,type:'carico_ddt',documentType:'DDT',documentId:id,documentNumber:number,delta:item.qty,before,after});
+        }
+        const record={id,documentType:'DDT',supplier,date,number,transportDate:parsed[0].transportDate||'',netTotal:Number.isFinite(declaredNet)?declaredNet:(pendingCount?null:linesNetTotal),vatTotal:Number.isFinite(declaredVat)?declaredVat:(pendingCount?null:linesVatTotal),grossTotal:displayGross,linesNetTotal,linesVatTotal,linesGrossTotal,pendingPriceCount:pendingCount,lines:parsed.map(x=>({code:x.code,description:x.description,qty:x.qty,unit:x.unit,unitPriceNet:x.unitPriceNet,pricePending:x.pricePending,vatPerc:x.vat,net:x.net,vatAmount:x.vatAmount,gross:x.gross})),registeredAt:new Date().toISOString(),sourceFile:file.name,fiscal:false,totalsDeclared:hasDeclaredTotals};
+        purchaseDdts.push(record);
+        if(!savePurchaseCatalog() || !savePurchaseDdts() || !saveWarehouseState()) throw new Error('Salvataggio non confermato: ripristino degli archivi precedenti.');
+        renderWarehouse(); renderPurchasePriceAlerts(alerts); renderDdtArchive();
+        if(status) status.textContent=`DDT ${number} archiviato come NON FISCALE: ${parsed.length} articoli · ${pendingCount} prezzi da inserire · totale ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}.`;
+        if(alerts.length) alert('Variazioni prezzo rilevate: '+alerts.map(a=>a.description+': '+a.change.toFixed(1)+'%').join('\n'));
+      } catch(e) {
+        if(snap){purchaseCatalog=snap.catalog;purchaseDdts=snap.ddts;warehouseState=snap.warehouse;try{localStorage.setItem(LS_PURCHASE_CATALOG,JSON.stringify(purchaseCatalog));}catch(_){}try{localStorage.setItem(LS_PURCHASE_DDTS,JSON.stringify(purchaseDdts));}catch(_){}try{localStorage.setItem(LS_WAREHOUSE,JSON.stringify(warehouseState));}catch(_){}}
+        if(status)status.textContent='Import DDT non riuscito: '+e.message+' Archivi ripristinati.';
+        alert('Import DDT non riuscito: '+e.message+'\nArchivi ripristinati allo stato precedente.');
+      } finally {const inp=document.getElementById('ddt-csv-file');if(inp)inp.value='';}
+    }
+
+
     function renderPurchasePriceAlerts(newAlerts=null) {
       const box = document.getElementById('invoice-price-alerts');
       if (!box) return;
@@ -2102,7 +2254,7 @@
         return `<div class="rounded-xl border ${cls} p-3 text-[11px]"><strong>${icon} rilevato: ${escapeHtml(a.description)}</strong><div>${escapeHtml(a.supplier)} · ${sign}${a.change.toFixed(1).replace('.',',')}% · ${euro(a.old)} → ${euro(a.new)} / unità netta</div></div>`;
       }).join('');
     }
-    function renderPurchaseCatalogStatus(){renderPurchasePriceAlerts([]);}
+    function renderPurchaseCatalogStatus(){renderPurchasePriceAlerts([]); renderDdtArchive();}
 
 
     // Magazzino operativo: giacenze fisiche separate dagli acquisti e storico prezzi pluriennale.
@@ -4182,6 +4334,8 @@
       }
       if (payload.data.purchaseCatalog !== undefined && !Array.isArray(payload.data.purchaseCatalog)) return { ok: false, msg: 'Catalogo acquisti non valido.' };
       if (payload.data.purchaseInvoices !== undefined && !Array.isArray(payload.data.purchaseInvoices)) return { ok: false, msg: 'Registro fatture non valido.' };
+      if (payload.data.purchaseDdts !== undefined && !Array.isArray(payload.data.purchaseDdts)) return { ok: false, msg: 'Archivio DDT non valido.' };
+      const ddtIds = new Set(); for (const d of (payload.data.purchaseDdts || [])) { if (!d || d.documentType !== 'DDT' || !String(d.id || '').trim() || ddtIds.has(d.id) || !String(d.supplier || '').trim() || !String(d.number || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) || !Array.isArray(d.lines) || !d.lines.length) return {ok:false,msg:'DDT non valido o duplicato.'}; ddtIds.add(d.id); const hasPending=Number(d.pendingPriceCount||0)>0 || d.lines.some(x=>x.pricePending); const n=fix(d.lines.filter(x=>!x.pricePending && Number.isFinite(Number(x.net))).reduce((a,x)=>a+Number(x.net||0),0)); const declared=!!d.totalsDeclared; if((!declared && !hasPending && Math.abs(n-Number(d.netTotal||0))>MONEY_QUADRATURE_TOLERANCE) || (Number.isFinite(Number(d.netTotal)) && Number.isFinite(Number(d.vatTotal)) && Number.isFinite(Number(d.grossTotal)) && Math.abs(Number(d.grossTotal)-Number(d.netTotal)-Number(d.vatTotal))>MONEY_QUADRATURE_TOLERANCE)) return {ok:false,msg:'Quadratura DDT non valida.'}; }
       const invoiceIds=new Set(); for(const inv of (payload.data.purchaseInvoices||[])){ if(!inv||typeof inv.id!=='string'||!inv.id||invoiceIds.has(inv.id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(inv.date||''))||!String(inv.supplier||'').trim()||!String(inv.number||'').trim()||!Array.isArray(inv.lines)||!inv.lines.length) return {ok:false,msg:'Fattura importata non valida o duplicata.'}; invoiceIds.add(inv.id); const n=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.net||0),0)),v=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.vatAmount||0),0)),g=fix(n+v); if(Math.abs(n-Number(inv.netTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(v-Number(inv.vatTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(g-Number(inv.grossTotal||0))>MONEY_QUADRATURE_TOLERANCE) return {ok:false,msg:'Quadratura fattura non valida: imponibile + IVA deve coincidere con il lordo.'}; } 
       if (payload.data.warehouseState !== undefined && (!payload.data.warehouseState || typeof payload.data.warehouseState !== 'object' || Array.isArray(payload.data.warehouseState))) return { ok: false, msg: 'Magazzino non valido.' };
       for (const key of ['payments','suppliers']) if (payload.data[key] !== undefined && !Array.isArray(payload.data[key])) return { ok: false, msg: `Impostazione ${key} non valida.` };
@@ -4205,12 +4359,13 @@
       }));
       const incomingCatalog = Array.isArray(payload.data.purchaseCatalog) ? payload.data.purchaseCatalog : [];
       const incomingInvoices = Array.isArray(payload.data.purchaseInvoices) ? payload.data.purchaseInvoices : [];
+      const incomingDdts = Array.isArray(payload.data.purchaseDdts) ? payload.data.purchaseDdts : [];
       const incomingPayments = Array.isArray(payload.data.payments) ? payload.data.payments : [];
       const incomingSuppliers = Array.isArray(payload.data.suppliers) ? payload.data.suppliers : [];
 
       const sortedDates = incomingDB.map(r => r && r.data).filter(Boolean).sort();
       const rangeInfo = sortedDates.length ? `dal ${sortedDates[0]} al ${sortedDates[sortedDates.length - 1]}` : 'nessuna giornata';
-      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Fatture importate: ${incomingInvoices.length}\n• Articoli magazzino: ${Object.keys((payload.data.warehouseState && payload.data.warehouseState.items) || {}).length}\n• Movimenti magazzino: ${((payload.data.warehouseState && payload.data.warehouseState.movements) || []).length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
+      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Fatture importate: ${incomingInvoices.length}\n• DDT non fiscali: ${incomingDdts.length}\n• Articoli magazzino: ${Object.keys((payload.data.warehouseState && payload.data.warehouseState.items) || {}).length}\n• Movimenti magazzino: ${((payload.data.warehouseState && payload.data.warehouseState.movements) || []).length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
       if (!okPreview) return;
 
       db = incomingDB;
@@ -4222,13 +4377,14 @@
 
       purchaseCatalog = incomingCatalog;
       purchaseInvoices = incomingInvoices; savePurchaseInvoices();
+      purchaseDdts = incomingDdts; savePurchaseDdts();
       warehouseState = payload.data.warehouseState && typeof payload.data.warehouseState === 'object' ? payload.data.warehouseState : {items:{},movements:[]};
       try { localStorage.setItem(LS_WAREHOUSE, JSON.stringify(warehouseState)); } catch(_) {}
       try { await idbKvPut(LS_WAREHOUSE, warehouseState); } catch(_) {}
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.8.6 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.8.8 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -4303,6 +4459,7 @@
 
       refreshDatalistSuppliers();
       renderPurchaseCatalogStatus();
+      const ddtCountEl = document.getElementById('ddt-archive-count'); if (ddtCountEl) ddtCountEl.textContent = 'DDT provvisori archiviati: ' + purchaseDdts.length;
       renderWarehouse();
       loadReportHeaderSettings();
 
