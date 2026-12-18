@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.2.6 - Ultimate Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.3.0 - Business Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.6 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.3.0 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.6</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.3.0</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -418,6 +418,49 @@
             </div>
           </div>
           <p class="text-[9px] text-slate-400 mt-3">Il Coach interpreta esclusivamente i dati inseriti nel gestionale. Il residuo non considera personale, affitti, utenze, ammortamenti, rimanenze, costi non registrati o imposte: non equivale a utile, margine operativo certificato o liquidità bancaria.</p>
+        </section>
+
+        <!-- COACH DIREZIONE: risparmio, fornitori, sostenibilità gestionale -->
+        <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="coach-director-panel">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <div><p class="text-[10px] uppercase tracking-wider font-black text-emerald-300">Coach Direzione &amp; Risparmio</p><h4 class="text-sm font-black text-white">Impara a migliorare la redditività</h4></div>
+            <span class="text-[9px] uppercase font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200">Dati locali</span>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-4 mb-3">Il Coach usa vendite e acquisti registrati. I costi di personale e struttura sono facoltativi: inseriscili se vuoi una lettura più completa. Le stime non sono utile fiscale né bilancio.</p>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <label class="text-[9px] font-bold text-slate-300">Costo mensile personale (€)
+              <input id="coach-monthly-labor" type="number" min="0" step="50" placeholder="Inserisci se disponibile" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Costi fissi mensili (€)
+              <input id="coach-monthly-fixed" type="number" min="0" step="50" placeholder="Affitto, utenze, servizi…" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Costi mensili inseriti</p><p id="coach-manual-costs" class="text-sm font-black text-white mt-1">€ 0,00</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Soglia vendite indicativa</p><p id="coach-break-even" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
+          </div>
+          <p id="coach-break-even-note" class="text-[9px] text-slate-400 leading-4 mb-3">La soglia è parziale: considera soltanto acquisti registrati e costi mensili inseriti. Non include tutte le componenti economiche e fiscali.</p>
+          <div class="border-t border-white/10 pt-3">
+            <p class="text-[10px] font-black uppercase text-emerald-200 mb-2">Simulatore trattativa fornitori</p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[9px] font-bold text-slate-300 col-span-2">Fornitore
+                <select id="coach-supplier-select" class="!p-2 mt-1 text-sm" onchange="saveCoachAdvisorCfg()"><option value="">Nessun fornitore disponibile</option></select>
+              </label>
+              <label class="text-[9px] font-bold text-slate-300">Sconto da chiedere %
+                <input id="coach-discount-rate" type="number" min="0" max="30" step="0.5" value="3" class="!p-2 mt-1 text-sm" oninput="saveCoachAdvisorCfg()">
+              </label>
+              <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Spesa registrata nel mese</p><p id="coach-supplier-month" class="text-sm font-black text-white mt-1">N/D</p></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3"><p class="text-[9px] uppercase text-emerald-200 font-bold">Risparmio sul mese osservato</p><p id="coach-supplier-saving-month" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3"><p class="text-[9px] uppercase text-emerald-200 font-bold">Proiezione annua</p><p id="coach-supplier-saving-year" class="text-sm font-black text-emerald-200 mt-1">N/D</p></div>
+            </div>
+            <p id="coach-supplier-note" class="text-[9px] text-slate-400 leading-4 mt-2">La proiezione annua è uno scenario, non un risparmio garantito. Si basa sul ritmo di acquisto osservato nel mese e presuppone volumi e condizioni invariati.</p>
+          </div>
+          <div class="border-t border-white/10 pt-3 mt-3">
+            <p class="text-[10px] font-black uppercase text-indigo-200 mb-2">Lezione del Coach: cosa significa?</p>
+            <div id="coach-learning" class="text-[10px] text-slate-200 leading-5">Registra vendite, fatture e costi completi per ricevere spiegazioni attendibili.</div>
+          </div>
         </section>
 
         <!-- Grafici SVG Nativi (Zero dipendenze) -->
@@ -824,6 +867,7 @@
           settings: {
             coach: safeReadJson(LS_COACH_CFG, {}),
             taxEngine: safeReadJson(LS_TAX_ENGINE, {}),
+            coachAdvisor: safeReadJson(LS_COACH_ADVISOR, {}),
             businessName: localStorage.getItem(LS_BUSINESS_NAME) || '',
             reportHeader: getReportHeaderConfig()
           }
@@ -2056,6 +2100,7 @@
       generaReportProfessionale();
     }
     const LS_TAX_ENGINE = 'ce_tax_engine_v142';
+    const LS_COACH_ADVISOR = 'ce_coach_advisor_v1';
     function getTaxEngineCfg() {
       try {
         const x = JSON.parse(localStorage.getItem(LS_TAX_ENGINE) || '{}');
@@ -2159,6 +2204,67 @@
       const note=document.getElementById('tax-engine-notes');
       if(note) note.textContent=missing.length ? `DATI DA VERIFICARE: ${missing.join('; ')}. Il totale mostrato è lordo e parziale: non sottrae acconti/crediti non confermati. L'IRPEF usa gli scaglioni 2026 (23% fino a €28.000; 33% da €28.000 a €50.000; 43% oltre). L'INPS applica minimale e massimale secondo la posizione selezionata; il massimale di €122.295 è provvisorio se l'anzianità pre-1996 non è verificata.` : `Dati fiscali compilati. Il saldo resta una simulazione: verificare imponibile, detrazioni, acconti, eventuali crediti e scadenze con il commercialista.`;
       if(status){status.textContent=missing.length?'Parziale · '+missing.length+' verifiche':'Parametri compilati';status.className='text-[9px] uppercase font-black px-2.5 py-1 rounded-full '+(missing.length?'bg-amber-500/20 text-amber-200':'bg-emerald-500/20 text-emerald-200');}
+    }
+
+    function getCoachAdvisorCfg() {
+      const x = safeReadJson(LS_COACH_ADVISOR, {});
+      return { labor: Math.max(0, Number(x.labor) || 0), fixed: Math.max(0, Number(x.fixed) || 0), discount: Math.max(0, Math.min(30, Number(x.discount ?? 3) || 0)), supplier: String(x.supplier || '') };
+    }
+    function saveCoachAdvisorCfg() {
+      const n = id => Math.max(0, Number(document.getElementById(id)?.value) || 0);
+      const cfg = { labor:n('coach-monthly-labor'), fixed:n('coach-monthly-fixed'), discount:Math.min(30,n('coach-discount-rate')), supplier:String(document.getElementById('coach-supplier-select')?.value || '') };
+      try { localStorage.setItem(LS_COACH_ADVISOR, JSON.stringify(cfg)); } catch(e) { console.warn('Coach advisor: impossibile salvare configurazione',e); }
+      if (typeof aggiornaStatsDash === 'function' && !window.__coachAdvisorSaving) { window.__coachAdvisorSaving = true; try { aggiornaStatsDash(); } finally { window.__coachAdvisorSaving = false; } }
+    }
+    function updateCoachSupplierScenario() {
+      const cfg=getCoachAdvisorCfg();
+      const sel=document.getElementById('coach-supplier-select');
+      const name=sel?.value || '';
+      const now=new Date();
+      const agg=getRangeAgg(toISODate(startOfMonth(now)),toISODate(now));
+      const spend=fix(agg.supAgg?.[name]?.lordo || 0);
+      const rate=Math.max(0,Math.min(30,Number(document.getElementById('coach-discount-rate')?.value ?? cfg.discount)||0));
+      const saving=fix(spend*rate/100);
+      const elapsed=Math.max(1,now.getDate()), days=now.getDate();
+      const annual=fix(spend/elapsed*365.25*rate/100);
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      set('coach-supplier-month',euro(spend)); set('coach-supplier-saving-month',euro(saving)); set('coach-supplier-saving-year',euro(annual));
+      const note=document.getElementById('coach-supplier-note');
+      if(note) note.textContent = spend>0 ? `Scenario basato su ${euro(spend)} acquistati dal 1° del mese a oggi. La proiezione annua annualizza il ritmo giornaliero osservato su 365,25 giorni: può sovra/sottostimare acquisti concentrati in pochi ordini. Risparmio effettivo solo se il fornitore concede lo sconto senza peggiorare qualità, quantità, trasporto o pagamenti.` : 'Nessun acquisto registrato per questo fornitore nel mese corrente. Seleziona un fornitore con movimenti o registra le fatture.';
+    }
+    function renderCoachDirector(now, am) {
+      const cfg=getCoachAdvisorCfg();
+      const labor=document.getElementById('coach-monthly-labor'), fixed=document.getElementById('coach-monthly-fixed'), disc=document.getElementById('coach-discount-rate');
+      if(labor && document.activeElement!==labor) labor.value=cfg.labor || '';
+      if(fixed && document.activeElement!==fixed) fixed.value=cfg.fixed || '';
+      if(disc && document.activeElement!==disc) disc.value=cfg.discount;
+      const costs=fix(cfg.labor+cfg.fixed);
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      set('coach-manual-costs',euro(costs));
+      const purchaseRatio=am.lordo>0 ? am.spese/am.lordo : null;
+      const margin=purchaseRatio===null ? null : 1-purchaseRatio;
+      const threshold=(costs>0 && margin!==null && margin>0) ? costs/margin : null;
+      set('coach-break-even',threshold===null?'N/D':euro(threshold));
+      const beNote=document.getElementById('coach-break-even-note');
+      if(beNote) beNote.textContent = costs===0 ? 'Inserisci personale e costi fissi mensili per stimare una soglia parziale di copertura.' : purchaseRatio===null ? 'Non ci sono vendite registrate nel mese: soglia non calcolabile.' : margin<=0 ? 'Gli acquisti registrati assorbono almeno il 100% delle vendite: verifica periodo e registrazioni.' : `Stima parziale: costi mensili inseriti ${euro(costs)} e rapporto acquisti/vendite ${fmtPerc(purchaseRatio)}. Esclude IVA, imposte, ammortamenti, rimanenze, altri costi e differenze di competenza.`;
+      const select=document.getElementById('coach-supplier-select');
+      if(select) {
+        const names=Object.keys(am.supAgg||{}).filter(n=>fix(am.supAgg[n]?.lordo||0)>0).sort((a,b)=>a.localeCompare(b,'it'));
+        const chosen=names.includes(cfg.supplier)?cfg.supplier:(names[0]||'');
+        if(document.activeElement!==select) select.innerHTML=names.length?names.map(n=>`<option value="${escapeHtml(n)}" ${n===chosen?'selected':''}>${escapeHtml(n)}</option>`).join(''):'<option value="">Nessun fornitore disponibile</option>';
+        if(document.activeElement!==select && chosen!==cfg.supplier) { const next={...cfg,supplier:chosen}; try{localStorage.setItem(LS_COACH_ADVISOR,JSON.stringify(next));}catch(_){} }
+      }
+      updateCoachSupplierScenario();
+      const learn=document.getElementById('coach-learning');
+      if(learn) {
+        const lines=[];
+        if(am.lordo>0) lines.push(`• Per ogni 100 € di vendite registrate, gli acquisti fornitori del periodo incidono per ${euro(am.spese/am.lordo*100)}. È un rapporto di spesa, non il food cost delle ricette: può includere scorte e fatture non ancora consumate.`);
+        if(costs>0) lines.push(`• Hai inserito ${euro(cfg.labor)} di personale e ${euro(cfg.fixed)} di struttura al mese. Sono indispensabili per non confondere il residuo dopo gli acquisti con l'utile.`);
+        if(am.activeDays<5) lines.push('• Il campione del mese è ancora ridotto: evita decisioni strutturali finché non hai più giornate e fatture registrate.');
+        if(!am.recs?.length) lines.push('• Inizia registrando tutte le chiusure e le fatture: il Coach non deve colmare i dati mancanti con ipotesi.');
+        lines.push('• Uno sconto fornitore migliora il risultato solo se prezzo finale, qualità, resa, trasporto, quantità minime e termini di pagamento restano convenienti.');
+        learn.innerHTML=lines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
+      }
     }
 
     function renderCoachRagioniere(now, am, a7, p7) {
@@ -2282,6 +2388,7 @@
           : 'Nessun rincaro ≥ 10% rispetto al mese scorso.';
       }
       renderCoachIntelligence(now, am, cfg, avgActive, speseRatio, monthIssues);
+      renderCoachDirector(now, am);
     }
 
     function renderCoachIntelligence(now, am, cfg, avgActive, speseRatio, monthIssues) {
@@ -2650,8 +2757,8 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.3.0 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.3.0: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
@@ -3016,8 +3123,8 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
-<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.3.0 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.3.0: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`);
         win.document.close();
         return true;
@@ -3305,6 +3412,7 @@
       if (payload.data.settings !== undefined && (!payload.data.settings || typeof payload.data.settings !== 'object' || Array.isArray(payload.data.settings))) return { ok: false, msg: 'Impostazioni backup non valide.' };
       if (payload.data.settings?.coach !== undefined && (!payload.data.settings.coach || typeof payload.data.settings.coach !== 'object' || Array.isArray(payload.data.settings.coach))) return { ok: false, msg: 'Configurazione Coach non valida.' };
       if (payload.data.settings?.taxEngine !== undefined && (!payload.data.settings.taxEngine || typeof payload.data.settings.taxEngine !== 'object' || Array.isArray(payload.data.settings.taxEngine))) return { ok: false, msg: 'Configurazione fiscale non valida.' };
+      if (payload.data.settings?.coachAdvisor !== undefined && (!payload.data.settings.coachAdvisor || typeof payload.data.settings.coachAdvisor !== 'object' || Array.isArray(payload.data.settings.coachAdvisor))) return { ok: false, msg: 'Configurazione Coach Direzione non valida.' };
       if (payload.data.settings?.reportHeader !== undefined && (!payload.data.settings.reportHeader || typeof payload.data.settings.reportHeader !== 'object' || Array.isArray(payload.data.settings.reportHeader))) return { ok: false, msg: 'Intestazione report non valida.' };
       return { ok: true };
     }
@@ -3336,10 +3444,11 @@
 
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.2.6 ripristina anche le impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.3.0 ripristina anche le impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
+      if (settings.coachAdvisor && typeof settings.coachAdvisor === 'object' && !Array.isArray(settings.coachAdvisor)) localStorage.setItem(LS_COACH_ADVISOR, JSON.stringify(settings.coachAdvisor));
       if (typeof settings.businessName === 'string') setBusinessName(settings.businessName);
       if (settings.reportHeader && typeof settings.reportHeader === 'object' && !Array.isArray(settings.reportHeader)) { localStorage.setItem(LS_REPORT_HEADER, JSON.stringify(settings.reportHeader)); }
       loadReportHeaderSettings();
@@ -3425,6 +3534,6 @@
     })();
   </script>
 
-<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.3.0 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.3.0: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>
