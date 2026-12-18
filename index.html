@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.2.5 - Ultimate Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.2.6 - Ultimate Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.5 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.6 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.5</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.6</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -2591,9 +2591,9 @@
         <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1"><span>IVA a Debito (Vendite):</span> <span class="font-bold">+ €${sIV.toFixed(2)}</span></div>
           <div class="flex justify-between text-xs mb-4"><span>IVA registrata sugli acquisti (da verificare):</span> <span class="font-bold">- €${sIA.toFixed(2)}</span></div>
-          <div class="flex justify-between font-black text-xl border-t border-slate-300 pt-3">
-            <span class="text-slate-800 tracking-tighter uppercase text-sm">DIFFERENZA IVA INDICATIVA:</span>
-            <span class="text-blue-700 font-black">€${fix(sIV - sIA).toFixed(2)}</span>
+          <div class="flex justify-between items-baseline gap-3 font-black border-t border-slate-300 pt-3">
+            <span class="text-slate-800 tracking-tight uppercase text-[10px] leading-tight">DIFFERENZA IVA INDICATIVA:</span>
+            <span class="text-blue-700 font-black text-sm whitespace-nowrap">€${fix(sIV - sIA).toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -2650,8 +2650,8 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
@@ -2907,9 +2907,11 @@
       doc.line(118, y + 16.5, 192, y + 16.5);
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
+      doc.setFontSize(8);
       doc.setTextColor(29, 78, 216);
+      // Etichetta ridotta per mantenere una distanza netta dall'importo sulla stessa riga.
       doc.text('DIFFERENZA IVA INDICATIVA:', 118, y + 23.5);
+      doc.setFontSize(9);
       doc.text(fmtE(sIV - sIA), 192, y + 23.5, { align: 'right' });
 
       doc.setFont('helvetica', 'bold');
@@ -3014,8 +3016,8 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
-<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`);
         win.document.close();
         return true;
@@ -3334,7 +3336,7 @@
 
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.2.5 ripristina anche le impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.2.6 ripristina anche le impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -3423,6 +3425,6 @@
     })();
   </script>
 
-<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.6 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.6: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>
