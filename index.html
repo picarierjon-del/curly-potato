@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Commander Elite Pro - Top Edition</title>
+  <title>Commander Elite Pro V14.2 - Ultimate Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -75,7 +75,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -87,7 +87,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -117,13 +117,14 @@
             <input type="number" id="inp-tot" placeholder="0.00" class="text-3xl font-black text-slate-800" oninput="calcola()" inputmode="decimal" step="0.01">
           </div>
 
-          <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Aliquota IVA Vendite</label>
-            <select id="iva-v-base" onchange="calcola()" class="font-bold bg-slate-50">
-              <option value="10">IVA 10% (Ristorazione)</option>
-              <option value="22">IVA 22% (Bevande/Servizi)</option>
-              <option value="4">IVA 4% (Alimentari)</option>
-            </select>
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
+            <div class="flex justify-between items-center gap-2 mb-2">
+              <div><label class="text-[10px] font-black text-blue-800 uppercase block">Composizione IVA vendite</label><p class="text-[10px] text-slate-500 mt-1">Inserisci il lordo per ciascuna aliquota risultante dai dati fiscali.</p></div>
+              <button type="button" onclick="addSalesVatRow()" class="shrink-0 bg-blue-700 text-white px-3 py-2 rounded-xl text-[10px] font-black">+ RIGA</button>
+            </div>
+            <div id="sales-vat-list" class="space-y-2"></div>
+            <div class="flex justify-between border-t border-blue-200 mt-3 pt-2 text-[10px] font-black uppercase"><span>Totale righe IVA</span><span id="sales-vat-total">€ 0,00</span></div>
+            <p id="sales-vat-alert" class="hidden text-[11px] font-bold text-red-700 mt-2"></p>
           </div>
 
           <!-- Pagamenti elettronici dinamici -->
@@ -246,39 +247,75 @@
         </div>
       </div>
 
-      <!-- COACH RAGIONIERE & STIMA FISCALE -->
+      <!-- COACH RAGIONIERE & INTELLIGENCE GESTIONALE V14.1 -->
       <div id="coach-box" class="card border-t-4 border-indigo-600 bg-slate-900 text-white shadow-xl mb-6">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-user-tie text-indigo-400"></i>
-            <h3 class="font-black text-xs uppercase tracking-wider text-indigo-300">Coach Ragioniere &amp; Stima Fiscale</h3>
+            <h3 class="font-black text-xs uppercase tracking-wider text-indigo-300">Coach Intelligence &amp; Controllo Gestionale</h3>
           </div>
           <span id="coach-health-pill" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Stato: Calcolo...</span>
         </div>
 
+        <p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl p-3 mb-3">Le simulazioni sono indicatori gestionali, non calcoli fiscali ufficiali. Non sostituiscono contabilità, liquidazione IVA o dichiarazioni del commercialista.</p>
+        <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="tax-engine-panel">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <div><p class="text-[10px] uppercase tracking-wider font-black text-emerald-300">Motore fiscale 2026</p><h4 class="text-sm font-black text-white">Ditta individuale · Gestione Artigiani</h4></div>
+            <span id="tax-engine-status" class="text-[9px] uppercase font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200">Dati da completare</span>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-4 mb-3">Impostazioni iniziali: INPS Artigiani; nessun altro reddito personale dichiarato; acconti e crediti non verificati. Il motore non deduce automaticamente costi mancanti né trasforma incassi meno fornitori in reddito fiscale.</p>
+          <div class="grid grid-cols-2 gap-2 text-slate-900">
+            <label class="text-[9px] font-bold text-slate-300">Reddito d'impresa annuo stimato prima delle deduzioni INPS (€)
+              <input id="tax-business-income" type="number" min="0" step="100" placeholder="Da inserire" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Mesi di iscrizione INPS nel 2026 (12 provvisorio)
+              <input id="tax-months" type="number" min="1" max="12" step="1" value="12" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Contributi INPS pagati e deducibili (€)
+              <input id="tax-inps-paid" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Altri oneri deducibili (€)
+              <input id="tax-other-deductions" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Addizionale regionale %
+              <input id="tax-regional-rate" type="number" min="0" max="5" step="0.01" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Addizionale comunale %
+              <input id="tax-municipal-rate" type="number" min="0" max="2" step="0.01" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Detrazioni / crediti IRPEF (€)
+              <input id="tax-credits" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300">Acconti / crediti F24 da sottrarre (€)
+              <input id="tax-advances" type="number" min="0" step="10" placeholder="Da verificare" class="!p-2 mt-1 text-sm" oninput="saveTaxEngineCfg()">
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <label class="text-[9px] font-bold text-slate-300">Anzianità contributiva al 31/12/1995
+              <select id="tax-seniority" class="!p-2 mt-1 text-sm" onchange="saveTaxEngineCfg()"><option value="unknown">Da verificare (massimale provvisorio €122.295)</option><option value="yes">Sì, presente (massimale €93.707)</option><option value="no">No (massimale €122.295)</option></select>
+            </label>
+            <label class="flex items-center gap-2 text-[9px] font-bold text-slate-300"><input id="tax-months-confirmed" type="checkbox" class="!w-4 !h-4" onchange="saveTaxEngineCfg()"> Confermo i mesi di iscrizione inseriti</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">INPS Artigiani stimata</p><p id="tax-inps-result" class="text-base font-black text-emerald-300">N/D</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">IRPEF lorda stimata</p><p id="tax-irpef-result" class="text-base font-black text-amber-300">N/D</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Addizionali stimate</p><p id="tax-local-result" class="text-base font-black text-sky-300">N/D</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase text-slate-400 font-bold">Totale lordo indicativo</p><p id="tax-total-result" class="text-base font-black text-white">N/D</p></div>
+          </div>
+          <div id="tax-scenarios" class="mt-3 text-[10px] text-slate-200 leading-5">Inserisci il reddito d'impresa annuo per calcolare gli scenari.</div>
+          <div id="tax-engine-notes" class="mt-3 rounded-xl bg-amber-500/10 border border-amber-400/20 p-3 text-[10px] text-amber-100 leading-4">Acconti, crediti, contributi pagati e addizionali sono da verificare. Il saldo netto non viene determinato finché i dati non sono confermati.</div>
+        </section>
         <!-- Briefing 3 righe -->
         <div id="coach-briefing" class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs leading-5 space-y-1.5 mb-4"></div>
 
         <!-- Parametri fiscali configurabili -->
         <details class="bg-white/5 border border-white/10 rounded-2xl p-4 mb-4">
           <summary class="cursor-pointer text-[11px] font-black uppercase text-slate-200">
-            Parametri Stima Tasse &amp; Soglie (clicca per regolare)
+            Soglie e parametri gestionali (clicca per regolare)
           </summary>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-slate-900">
             <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Coeff. Redd. %</label>
-              <input type="number" id="cfg-coeff" value="22" min="5" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Imp. Sost. / IRPEF %</label>
-              <input type="number" id="cfg-tax" value="23" min="0" max="50" step="0.5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">INPS / Contr. %</label>
-              <input type="number" id="cfg-inps" value="24" min="0" max="45" step="0.5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
-            </div>
-            <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Soglia Spese %</label>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Soglia spese / incassi %</label>
               <input type="number" id="cfg-exp-cap" value="40" min="10" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
             </div>
             <div>
@@ -294,7 +331,7 @@
               <input type="number" id="cfg-fondo-cassa" value="0" min="0" step="50" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
             </div>
             <div>
-              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Target Food Cost %</label>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Target Spese registrate / Incassi %</label>
               <input type="number" id="cfg-food-target" value="28" min="5" max="70" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
             </div>
           </div>
@@ -311,19 +348,19 @@
             <p id="coach-runrate" class="text-base font-black text-cyan-300 mt-0.5">€ 0,00</p>
           </div>
           <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Stima Imposte + INPS (Mese)</p>
+            <p class="text-[9px] font-black uppercase text-slate-400">Stima fiscale (motore 2026)</p>
             <p id="coach-tax-est" class="text-base font-black text-amber-300 mt-0.5">€ 0,00</p>
           </div>
           <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Accantonamento Consigliato/gg</p>
+            <p class="text-[9px] font-black uppercase text-slate-400">Riserva IVA indicativa / gg</p>
             <p id="coach-setaside-day" class="text-base font-black text-emerald-300 mt-0.5">€ 0,00</p>
           </div>
         </div>
 
-        <!-- Controller KPIs: Food Cost, Quadratura Cumulativa, Audit -->
+        <!-- Controller KPIs: Spese registrate / Incassi, Quadratura Cumulativa, Audit -->
         <div class="grid grid-cols-3 gap-2.5 text-xs mb-4">
           <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Food / Spese %</p>
+            <p class="text-[9px] font-black uppercase text-slate-400">Spese registrate / Incassi</p>
             <p id="coach-food-pct" class="text-sm font-black text-pink-300 mt-0.5">0,0%</p>
             <p id="coach-food-status" class="text-[9px] text-slate-400 mt-0.5">Target 28%</p>
           </div>
@@ -333,11 +370,39 @@
             <p id="coach-cash-note" class="text-[9px] text-slate-400 mt-0.5">Incl. fondo</p>
           </div>
           <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
-            <p class="text-[9px] font-black uppercase text-slate-400">Audit Mese</p>
+            <p class="text-[9px] font-black uppercase text-slate-400">Attività Mese</p>
             <p id="coach-audit-missing" class="text-sm font-black text-amber-300 mt-0.5">0 gg manc.</p>
             <p id="coach-conc-note" class="text-[9px] text-slate-400 mt-0.5">Conc. 0%</p>
           </div>
         </div>
+
+        <!-- COACH INTELLIGENCE: confronto, margine gestionale, qualità dati e piano d'azione -->
+        <section class="bg-indigo-950/70 border border-indigo-400/20 rounded-2xl p-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">Coach Intelligence</p>
+              <h4 class="text-sm font-black text-white">Decisioni basate sui dati registrati</h4>
+            </div>
+            <span id="coach-confidence" class="text-[9px] font-black uppercase rounded-full px-2.5 py-1 bg-white/10 text-indigo-200">Qualità dati: in verifica</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Residuo dopo spese registrate</p><p id="coach-contribution" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Non è utile netto</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Incasso vs periodo prec.</p><p id="coach-period-delta" class="text-sm font-black text-white mt-1">—</p><p id="coach-period-base" class="text-[9px] text-slate-400">Confronto omogeneo</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Differenza cassa registrata</p><p id="coach-cash-gap" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Contanti attesi meno uscite</p></div>
+            <div class="rounded-xl bg-white/5 p-3"><p class="text-[9px] uppercase font-bold text-slate-400">Spesa media / giorno attivo</p><p id="coach-spend-day" class="text-sm font-black text-white mt-1">€ 0,00</p><p class="text-[9px] text-slate-400">Fornitori registrati</p></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white/5 p-3">
+              <p class="text-[9px] font-black uppercase text-indigo-200 mb-2">Priorità del Coach</p>
+              <div id="coach-actions" class="space-y-2 text-[11px] leading-5 text-slate-200">In attesa di dati.</div>
+            </div>
+            <div class="rounded-xl bg-white/5 p-3">
+              <p class="text-[9px] font-black uppercase text-indigo-200 mb-2">Qualità e copertura dati</p>
+              <div id="coach-data-quality" class="space-y-1.5 text-[11px] leading-5 text-slate-200">In attesa di dati.</div>
+            </div>
+          </div>
+          <p class="text-[9px] text-slate-400 mt-3">Il Coach interpreta esclusivamente i dati inseriti nel gestionale. Il residuo non considera personale, affitti, utenze, ammortamenti, rimanenze, costi non registrati o imposte: non equivale a utile, margine operativo certificato o liquidità bancaria.</p>
+        </section>
 
         <!-- Grafici SVG Nativi (Zero dipendenze) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -686,7 +751,7 @@
       return {
         meta: {
           app: "Commander Elite PRO",
-          schema: "ce_backup_v1",
+          schema: "ce_backup_v2",
           createdAt: new Date().toISOString()
         },
         data: {
@@ -738,8 +803,15 @@
         const all = await idbGetAllRecords();
         if (Array.isArray(all) && all.length) {
           const mergedMap = new Map();
-          lsData.forEach(r => { if (r && r.data) mergedMap.set(r.data, r); });
-          all.forEach(r => { if (r && r.data) mergedMap.set(r.data, r); });
+          const putNewest = (r) => {
+            if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.data || ''))) return;
+            const current = mergedMap.get(r.data);
+            const nextTs = Date.parse(r.updatedAt || '') || 0;
+            const currentTs = Date.parse(current?.updatedAt || '') || 0;
+            if (!current || nextTs > currentTs) mergedMap.set(r.data, r);
+          };
+          lsData.forEach(putNewest);
+          all.forEach(putNewest);
           db = Array.from(mergedMap.values()).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
           persistLocalSnapshot();
           if (all.length !== db.length) scheduleIdbSyncFull();
@@ -874,6 +946,23 @@
       }));
       calcola();
       alert(`Copiati ${prevRec.detFornitori.length} fornitori dal ${yIso}.`);
+    }
+
+    function computeSalesVatBreakdownByRate(dataFil) {
+      const map = {};
+      (dataFil || []).forEach(r => {
+        const rows = Array.isArray(r.venditeRighe) && r.venditeRighe.length ? r.venditeRighe : (Number(r.lordoZ) > 0 ? [{ lordo: r.lordoZ, ivaPerc: Number(r.ivaVperc || 10) }] : []);
+        rows.forEach(v => {
+          const rate = Number(v.ivaPerc || 0), gross = fix(Number(v.lordo) || 0);
+          if (gross <= 0) return;
+          const net = fix(gross / (1 + rate / 100)), tax = fix(gross - net);
+          if (!map[rate]) map[rate] = { imp: 0, iva: 0, lordo: 0 };
+          map[rate].imp = fix(map[rate].imp + net);
+          map[rate].iva = fix(map[rate].iva + tax);
+          map[rate].lordo = fix(map[rate].lordo + gross);
+        });
+      });
+      return map;
     }
 
     function computeVatBreakdownByRate(dataFil) {
@@ -1106,6 +1195,47 @@
       if (p === 'stampa') loadSetupUI();
     }
 
+    function addSalesVatRow(rate = 10, value = "") {
+      const container = document.getElementById('sales-vat-list');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-2 items-center sales-vat-row';
+      row.innerHTML = `
+        <div class="col-span-5"><select class="sv-rate !p-2 text-sm font-bold bg-white" onchange="calcola()"><option value="22">IVA 22%</option><option value="10">IVA 10%</option><option value="5">IVA 5%</option><option value="4">IVA 4%</option><option value="0">IVA 0%</option></select></div>
+        <div class="col-span-6"><input type="number" min="0" step="0.01" inputmode="decimal" class="sv-gross !p-2 text-sm font-bold" placeholder="Lordo €" oninput="calcola()"></div>
+        <div class="col-span-1"><button type="button" class="w-9 h-9 bg-red-50 text-red-500 rounded-full font-black" aria-label="Rimuovi aliquota" onclick="if(document.querySelectorAll('.sales-vat-row').length>1){this.closest('.sales-vat-row').remove();calcola()}else{alert('Mantieni almeno una riga IVA vendite.')}">×</button></div>`;
+      container.appendChild(row);
+      row.querySelector('.sv-rate').value = String(rate);
+      row.querySelector('.sv-gross').value = value === null || value === undefined ? '' : value;
+      calcola();
+    }
+
+    function readSalesVatRows() {
+      return Array.from(document.querySelectorAll('.sales-vat-row')).map(row => ({
+        ivaPerc: Number(row.querySelector('.sv-rate')?.value || 0),
+        lordo: fix(parseFloat(row.querySelector('.sv-gross')?.value) || 0)
+      })).filter(row => row.lordo > 0);
+    }
+
+    function calcSalesVat(rows, fallbackGross = 0, fallbackRate = 10) {
+      const usable = Array.isArray(rows) ? rows.filter(x => Number(x.lordo) > 0) : [];
+      const source = usable.length ? usable : (fallbackGross > 0 ? [{ lordo: fallbackGross, ivaPerc: fallbackRate }] : []);
+      let gross = 0, tax = 0, net = 0;
+      const byRate = {};
+      source.forEach(x => {
+        const g = fix(Number(x.lordo) || 0);
+        const rate = Math.max(0, Number(x.ivaPerc) || 0);
+        const n = fix(g / (1 + rate / 100));
+        const v = fix(g - n);
+        gross = fix(gross + g); net = fix(net + n); tax = fix(tax + v);
+        if (!byRate[rate]) byRate[rate] = { lordo: 0, imponibile: 0, iva: 0 };
+        byRate[rate].lordo = fix(byRate[rate].lordo + g);
+        byRate[rate].imponibile = fix(byRate[rate].imponibile + n);
+        byRate[rate].iva = fix(byRate[rate].iva + v);
+      });
+      return { lordo: gross, imponibile: net, iva: tax, byRate, rows: source.map(x => ({ lordo: fix(Number(x.lordo)||0), ivaPerc: Number(x.ivaPerc)||0 })) };
+    }
+
     function addPayRow(name = "", value = "") {
       const container = document.getElementById('pay-list');
       const div = document.createElement('div');
@@ -1266,7 +1396,20 @@
 
     function calcola() {
       const lordoZ = fix(parseFloat(document.getElementById('inp-tot').value) || 0);
-      const ivaVperc = parseFloat(document.getElementById('iva-v-base').value || "10");
+      const salesRows = readSalesVatRows();
+      const legacyRate = 10;
+      const salesVat = calcSalesVat(salesRows, lordoZ, legacyRate);
+      const ivaV = salesVat.iva;
+      const impV = salesVat.imponibile;
+      const salesRowsTotal = salesRows.reduce((sum, row) => fix(sum + row.lordo), 0);
+      const salesMismatch = salesRows.length > 0 && Math.abs(salesRowsTotal - lordoZ) > 0.01;
+      const salesTotalEl = document.getElementById('sales-vat-total');
+      if (salesTotalEl) salesTotalEl.innerText = euro(salesRowsTotal);
+      const salesAlert = document.getElementById('sales-vat-alert');
+      if (salesAlert) {
+        salesAlert.innerText = salesMismatch ? `Le righe IVA (${euro(salesRowsTotal)}) non coincidono con il totale Z (${euro(lordoZ)}). Correggi prima di archiviare.` : '';
+        salesAlert.classList.toggle('hidden', !salesMismatch);
+      }
 
       const payDet = readPayDet();
       let totEle = 0;
@@ -1274,9 +1417,6 @@
       totEle = fix(totEle);
 
       document.getElementById('pay-total').innerText = euro(totEle);
-
-      const impV = fix(lordoZ / (1 + (ivaVperc / 100)));
-      const ivaV = fix(lordoZ - impV);
 
       let uscCash = 0;
       let totIvaA = 0;
@@ -1348,7 +1488,7 @@
       }
 
       return {
-        lordoZ, ivaV, impV,
+        lordoZ, ivaV, impV, salesRows: salesVat.rows, salesMismatch,
         totEle, uscCash, totIvaA,
         payDet, detFornitori
       };
@@ -1356,11 +1496,13 @@
 
     function clearDayUI() {
       document.getElementById('inp-tot').value = "";
-      document.getElementById('iva-v-base').value = "10";
+      document.getElementById('sales-vat-list').innerHTML = "";
+      addSalesVatRow(10, "");
       document.getElementById('fornitori-list').innerHTML = "";
       document.getElementById('pay-list').innerHTML = "";
       document.getElementById('badge-loaded').classList.add('hidden');
       updateStorageHealthBadge();
+      if (!document.querySelector('.sales-vat-row')) addSalesVatRow(10, "");
       const payNames = getPaymentNames();
       if (payNames.length) addPayRow(payNames[0], "");
       calcola();
@@ -1375,7 +1517,8 @@
       document.getElementById('fornitori-list').innerHTML = "";
       document.getElementById('pay-list').innerHTML = "";
       document.getElementById('inp-tot').value = "";
-      document.getElementById('iva-v-base').value = "10";
+      document.getElementById('sales-vat-list').innerHTML = "";
+      addSalesVatRow(10, "");
       document.getElementById('badge-loaded').classList.add('hidden');
 
       const payNames = getPaymentNames();
@@ -1385,7 +1528,12 @@
 
       document.getElementById('badge-loaded').classList.remove('hidden');
       document.getElementById('inp-tot').value = rec.lordoZ ?? "";
-      if (rec.ivaVperc) document.getElementById('iva-v-base').value = String(rec.ivaVperc);
+      document.getElementById('sales-vat-list').innerHTML = "";
+      if (Array.isArray(rec.venditeRighe) && rec.venditeRighe.length) {
+        rec.venditeRighe.forEach(v => addSalesVatRow(Number(v.ivaPerc ?? 10), v.lordo ?? 0));
+      } else {
+        addSalesVatRow(Number(rec.ivaVperc || 10), rec.lordoZ ?? 0);
+      }
 
       const pd = Array.isArray(rec.payDet) ? rec.payDet : legacyPayDet(rec);
       document.getElementById('pay-list').innerHTML = "";
@@ -1679,7 +1827,109 @@
       showPage('stampa');
       generaReportProfessionale();
     }
+    const LS_TAX_ENGINE = 'ce_tax_engine_v142';
+    function getTaxEngineCfg() {
+      try {
+        const x = JSON.parse(localStorage.getItem(LS_TAX_ENGINE) || '{}');
+        return {
+          businessIncome: x.businessIncome === '' || x.businessIncome == null ? '' : Math.max(0, Number(x.businessIncome) || 0),
+          months: Math.max(1, Math.min(12, Math.round(Number(x.months) || 12))),
+          inpsPaid: x.inpsPaid === '' || x.inpsPaid == null ? '' : Math.max(0, Number(x.inpsPaid) || 0),
+          otherDeductions: x.otherDeductions === '' || x.otherDeductions == null ? '' : Math.max(0, Number(x.otherDeductions) || 0),
+          regionalRate: x.regionalRate === '' || x.regionalRate == null ? '' : Math.max(0, Math.min(5, Number(x.regionalRate) || 0)),
+          municipalRate: x.municipalRate === '' || x.municipalRate == null ? '' : Math.max(0, Math.min(2, Number(x.municipalRate) || 0)),
+          credits: x.credits === '' || x.credits == null ? '' : Math.max(0, Number(x.credits) || 0),
+          advances: x.advances === '' || x.advances == null ? '' : Math.max(0, Number(x.advances) || 0),
+          seniority: ['yes','no','unknown'].includes(x.seniority) ? x.seniority : 'unknown',
+          monthsConfirmed: x.monthsConfirmed === true
+        };
+      } catch (_) {
+        return { businessIncome:'', months:12, inpsPaid:'', otherDeductions:'', regionalRate:'', municipalRate:'', credits:'', advances:'', seniority:'unknown', monthsConfirmed:false };
+      }
+    }
+    function saveTaxEngineCfg() {
+      const val = id => { const e=document.getElementById(id); return e ? e.value : ''; };
+      const cfg = {
+        businessIncome: val('tax-business-income'), months: val('tax-months') || 12,
+        inpsPaid: val('tax-inps-paid'), otherDeductions: val('tax-other-deductions'),
+        regionalRate: val('tax-regional-rate'), municipalRate: val('tax-municipal-rate'),
+        credits: val('tax-credits'), advances: val('tax-advances'),
+        seniority: document.getElementById('tax-seniority')?.value || 'unknown',
+        monthsConfirmed: !!document.getElementById('tax-months-confirmed')?.checked
+      };
+      localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(cfg));
+      renderTaxEngine();
+    }
+    function loadTaxEngineCfgUI() {
+      const c=getTaxEngineCfg();
+      const map={ 'tax-business-income':c.businessIncome, 'tax-months':c.months, 'tax-inps-paid':c.inpsPaid,
+        'tax-other-deductions':c.otherDeductions, 'tax-regional-rate':c.regionalRate,
+        'tax-municipal-rate':c.municipalRate, 'tax-credits':c.credits, 'tax-advances':c.advances };
+      Object.entries(map).forEach(([id,v])=>{ const e=document.getElementById(id); if(e && document.activeElement!==e) e.value=v; });
+      const seniority=document.getElementById('tax-seniority'); if(seniority) seniority.value=c.seniority;
+      const mc=document.getElementById('tax-months-confirmed'); if(mc) mc.checked=c.monthsConfirmed;
+    }
+    function progressiveIrpef2026(base) {
+      const x=Math.max(0,Number(base)||0);
+      return Math.min(x,28000)*0.23 + Math.max(0,Math.min(x-28000,22000))*0.33 + Math.max(0,x-50000)*0.43;
+    }
+    function calcArtigiani2026(reddito, mesi, pre1996) {
+      const minimale=18808 * (mesi/12);
+      const massimale=pre1996 ? 93707 : 122295;
+      const base=Math.min(Math.max(0,Number(reddito)||0),massimale);
+      const baseContrib=Math.max(base,minimale);
+      const fascia1=Math.min(baseContrib,56224);
+      const fascia2=Math.max(0,Math.min(baseContrib,massimale)-56224);
+      const ivs=fascia1*0.24 + fascia2*0.25;
+      const maternita=0.62*mesi;
+      return { total:fix(ivs+maternita), ivs:fix(ivs), maternita:fix(maternita), base:fix(baseContrib), minimale:fix(minimale), massimale, capped:base>=massimale };
+    }
+    function renderTaxEngine() {
+      const c=getTaxEngineCfg();
+      const status=document.getElementById('tax-engine-status');
+      const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+      if(c.businessIncome==='') {
+        set('tax-inps-result','N/D'); set('tax-irpef-result','N/D'); set('tax-local-result','N/D'); set('tax-total-result','N/D');
+        set('tax-scenarios','Inserisci il reddito d’impresa annuo stimato (prima della deduzione dei contributi INPS) per attivare il calcolo. Non viene ricavato automaticamente da incassi meno fornitori perché mancano personale, affitti, utenze, ammortamenti, rimanenze e altre rettifiche.');
+        if(status){status.textContent='Reddito da inserire';status.className='text-[9px] uppercase font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200';}
+        return;
+      }
+      const income=Number(c.businessIncome)||0;
+      const inps=calcArtigiani2026(income,c.months,c.seniority==='yes');
+      const paidKnown=c.inpsPaid!=='';
+      const dedKnown=c.otherDeductions!=='';
+      const irpefBase=Math.max(0,income-(paidKnown?Number(c.inpsPaid):0)-(dedKnown?Number(c.otherDeductions):0));
+      const irpefGross=progressiveIrpef2026(irpefBase);
+      const creditsKnown=c.credits!=='';
+      const irpefNetBeforeAdv= Math.max(0,irpefGross-(creditsKnown?Number(c.credits):0));
+      const localKnown=c.regionalRate!=='' && c.municipalRate!=='';
+      const local=localKnown ? irpefBase*((Number(c.regionalRate)+Number(c.municipalRate))/100) : null;
+      const grossTotal=inps.total+irpefNetBeforeAdv+(local===null?0:local);
+      set('tax-inps-result',euro(inps.total)); set('tax-irpef-result',euro(irpefGross));
+      set('tax-local-result',local===null?'Da configurare':euro(local)); set('tax-total-result',euro(grossTotal));
+      const scenarios=[-10,0,10].map(delta=>{
+        const rev=Math.max(0,income*(1+delta/100));
+        const i=calcArtigiani2026(rev,c.months,c.seniority==='yes').total;
+        const ir=progressiveIrpef2026(rev-(paidKnown?Number(c.inpsPaid):0)-(dedKnown?Number(c.otherDeductions):0));
+        return `${delta===0?'Base':delta<0?'Prudente -10%':'Crescita +10%'}: ${euro(i+ir+(localKnown?rev*((Number(c.regionalRate)+Number(c.municipalRate))/100):0))}`;
+      });
+      set('tax-scenarios',`Scenari INPS + IRPEF lorda${localKnown?' + addizionali':''}: ${scenarios.join(' · ')}. Valori prima degli acconti F24.`);
+      const missing=[];
+      if(!c.monthsConfirmed) missing.push('conferma dei mesi di iscrizione INPS');
+      if(c.seniority==='unknown') missing.push('anzianità contributiva al 31/12/1995');
+      if(!paidKnown) missing.push('contributi INPS pagati/deducibili');
+      if(!dedKnown) missing.push('altri oneri deducibili');
+      if(!localKnown) missing.push('aliquote regionali e comunali (domicilio fiscale)');
+      if(!creditsKnown) missing.push('detrazioni e crediti IRPEF');
+      if(c.advances==='') missing.push('acconti e crediti F24');
+      const note=document.getElementById('tax-engine-notes');
+      if(note) note.textContent=missing.length ? `DATI DA VERIFICARE: ${missing.join('; ')}. Il totale mostrato è lordo e parziale: non sottrae acconti/crediti non confermati. L'IRPEF usa gli scaglioni 2026 (23% fino a €28.000; 33% da €28.000 a €50.000; 43% oltre). L'INPS applica minimale e massimale secondo la posizione selezionata; il massimale di €122.295 è provvisorio se l'anzianità pre-1996 non è verificata.` : `Dati fiscali compilati. Il saldo resta una simulazione: verificare imponibile, detrazioni, acconti, eventuali crediti e scadenze con il commercialista.`;
+      if(status){status.textContent=missing.length?'Parziale · '+missing.length+' verifiche':'Parametri compilati';status.className='text-[9px] uppercase font-black px-2.5 py-1 rounded-full '+(missing.length?'bg-amber-500/20 text-amber-200':'bg-emerald-500/20 text-emerald-200');}
+    }
+
     function renderCoachRagioniere(now, am, a7, p7) {
+      loadTaxEngineCfgUI();
+      renderTaxEngine();
       loadCoachCfgUI();
       const cfg = getCoachCfg();
 
@@ -1690,14 +1940,11 @@
       const avgActive = am.activeDays > 0 ? fix(am.lordo / am.activeDays) : 0;
       const runRate = fix(am.lordo + (avgActive * remainingDays * (am.activeDays / Math.max(1, elapsedDays))));
 
-      // Stima margine/imposte: usa spese reali se presenti, altrimenti coefficiente di redditività
-      const imponibileStimato = am.spese > 0
-        ? Math.max(0, fix(am.lordo - am.spese))
-        : fix(am.lordo * (cfg.coeff / 100));
-      const taxEst = fix(imponibileStimato * (cfg.tax / 100));
-      const inpsEst = fix(imponibileStimato * (cfg.inps / 100));
+      // Il motore fiscale V14.2 usa un reddito d'impresa annuo inserito e verificabile; non lo deduce da incassi meno fornitori.
+      const taxEst = null;
+      const inpsEst = null;
       const ivaDetraibileReale = fix(am.ivaA * (cfg.ivaDed / 100));
-      const totalFiscalEst = Math.max(0, fix((taxEst + inpsEst) - cfg.acconti));
+      const totalFiscalEst = 0;
       const ivaSaldo = fix(am.ivaD - ivaDetraibileReale);
 
       let dowWG = 0, dowWGc = 0, dowWE = 0, dowWEc = 0;
@@ -1722,7 +1969,7 @@
 
       renderTrendSVG(am.recs || []);
       renderChannelsSVG(am.payAgg || {});
-      const totalAccantonamento = fix(totalFiscalEst + Math.max(0, ivaSaldo));
+      const totalAccantonamento = fix(Math.max(0, ivaSaldo));
       const setAsideDay = am.activeDays > 0 ? fix(totalAccantonamento / am.activeDays) : 0;
 
       // Rincari fornitori vs mese precedente
@@ -1770,8 +2017,8 @@
         ? `Rilevate ${monthIssues.length} giornate con anomalie (ultima: ${escapeHtml(monthIssues[monthIssues.length - 1].data)} — ${escapeHtml(monthIssues[monthIssues.length - 1].iss.join(', '))}).`
         : (speseRatio > cfg.expCap ? `Spese/Incasso al ${speseRatio.toFixed(1)}% (sopra soglia ${cfg.expCap}%).` : 'Nessuna anomalia critica di quadratura cassa rilevata.');
       const azione = ivaSaldo > 0
-        ? `Accantona circa ${euro(setAsideDay)}/giorno attivo per coprire stima tasse (${euro(totalFiscalEst)}) e IVA a debito (${euro(ivaSaldo)}).`
-        : `Monitora il credito IVA (${euro(Math.abs(ivaSaldo))}) e verifica le fatture in ingresso prima della chiusura mensile.`;
+        ? `Indicatore gestionale: considera una riserva provvisoria di ${euro(setAsideDay)}/giorno attivo sul solo saldo IVA stimato (${euro(ivaSaldo)}). Imposte e INPS vanno calcolate separatamente dal commercialista.`
+        : `Monitora il saldo IVA gestionale (${euro(ivaSaldo)}) e verifica le fatture in ingresso prima della chiusura mensile. Imposte e INPS non sono stimate dall'app.`;
 
       const briefEl = document.getElementById('coach-briefing');
       if (briefEl) {
@@ -1785,13 +2032,13 @@
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
       setTxt('coach-avg-active', euro(avgActive));
       setTxt('coach-runrate', euro(runRate));
-      setTxt('coach-tax-est', euro(totalFiscalEst));
+      setTxt('coach-tax-est', 'Vedi motore');
       setTxt('coach-setaside-day', euro(setAsideDay));
-      setTxt('coach-iva-note', `Imposte: ${euro(taxEst)} • INPS: ${euro(inpsEst)} • Acconti: -${euro(cfg.acconti)} • IVA det. ${cfg.ivaDed}%`);
+      setTxt('coach-iva-note', `Imposte/INPS: non calcolate • Saldo IVA gestionale: ${euro(ivaSaldo)} • IVA acquisti considerata: ${cfg.ivaDed}% (da verificare)`);
       setTxt('coach-food-pct', `${foodPct.toFixed(1)}%`);
       setTxt('coach-food-status', `Target ${cfg.foodTarget}%`);
       setTxt('coach-cash-cum', euro(cashCum));
-      setTxt('coach-audit-missing', `${missingDays} gg manc.`);
+      setTxt('coach-audit-missing', `${missingDays} gg senza attività`);
       setTxt('coach-conc-note', supSorted.length ? `Top ${topShare.toFixed(0)}% (${supSorted[0][0].slice(0, 10)})` : 'Conc. 0%');
 
       const infEl = document.getElementById('coach-inflation');
@@ -1800,6 +2047,65 @@
           ? inflList.slice(0, 4).map(x => `• <strong>${escapeHtml(x.nome)}</strong>: +${x.pct.toFixed(1)}% (${euro(x.cur)})`).join('<br>')
           : 'Nessun rincaro ≥ 10% rispetto al mese scorso.';
       }
+      renderCoachIntelligence(now, am, cfg, avgActive, speseRatio, monthIssues);
+    }
+
+    function renderCoachIntelligence(now, am, cfg, avgActive, speseRatio, monthIssues) {
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      const contribution = fix(am.lordo - am.spese);
+      const spendPerActive = am.activeDays ? fix(am.spese / am.activeDays) : 0;
+      const cashGap = fix((am.lordo - am.ele) - am.uscCash);
+
+      // Confronto omogeneo: mese precedente, stesso numero di giorni di calendario.
+      const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevLastDay = new Date(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 0).getDate();
+      const compareDay = Math.min(now.getDate(), prevLastDay);
+      const prevFrom = toISODate(new Date(prevMonth.getFullYear(), prevMonth.getMonth(), 1));
+      const prevTo = toISODate(new Date(prevMonth.getFullYear(), prevMonth.getMonth(), compareDay));
+      const prev = getRangeAgg(prevFrom, prevTo);
+      const delta = prev.lordo > 0 ? ((am.lordo - prev.lordo) / prev.lordo) * 100 : null;
+
+      const records = am.recs || [];
+      const unnamedSuppliers = records.reduce((n, r) => n + (r.detFornitori || []).filter(f => !String(f.nome || '').trim() || String(f.nome).trim() === 'Senza Nome').length, 0);
+      const invalidDates = records.filter(r => !/^\d{4}-\d{2}-\d{2}$/.test(String(r.data || ''))).length;
+      const zeroSalesWithSpend = records.filter(r => fix(r.lordoZ || 0) <= 0 && (r.detFornitori || []).some(f => fix(f.lordo || 0) > 0)).length;
+      const anomalyCount = monthIssues.length;
+      const supSorted = Object.entries(am.supAgg || {}).sort((a,b) => b[1].lordo - a[1].lordo);
+      const topSupplierShare = am.spese > 0 && supSorted.length ? (supSorted[0][1].lordo / am.spese) * 100 : 0;
+      const dataPoints = records.length;
+      const qualityScore = Math.max(0, Math.min(100, 100 - unnamedSuppliers * 8 - invalidDates * 20 - zeroSalesWithSpend * 12 - anomalyCount * 5));
+
+      set('coach-contribution', euro(contribution));
+      set('coach-period-delta', delta === null ? 'N/D' : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`);
+      set('coach-period-base', `€ ${euro(prev.lordo)} nel periodo comparabile`);
+      set('coach-cash-gap', euro(cashGap));
+      set('coach-spend-day', euro(spendPerActive));
+      const confidence = document.getElementById('coach-confidence');
+      if (confidence) {
+        confidence.textContent = `Qualità dati: ${qualityScore}/100`;
+        confidence.className = `text-[9px] font-black uppercase rounded-full px-2.5 py-1 ${qualityScore >= 90 ? 'bg-emerald-500/20 text-emerald-200' : qualityScore >= 70 ? 'bg-amber-500/20 text-amber-200' : 'bg-red-500/20 text-red-200'}`;
+      }
+
+      const actions = [];
+      if (Math.abs(cashGap) > 1) actions.push({level:'ALTA', text:`Riconcilia la cassa: differenza registrata ${euro(cashGap)}. Controlla incassi elettronici e uscite contanti giorno per giorno.`});
+      if (speseRatio > cfg.foodTarget) actions.push({level:'ALTA', text:`Spese fornitori/incassi ${speseRatio.toFixed(1)}%, sopra il target gestionale ${cfg.foodTarget}%. Verifica fatture, periodo e classificazione delle spese.`});
+      if (delta !== null && delta <= -10) actions.push({level:'ALTA', text:`Incassi in calo del ${Math.abs(delta).toFixed(1)}% rispetto allo stesso tratto del mese precedente. Analizza giorni e canali, senza attribuire subito una causa.`});
+      if (topSupplierShare >= 35 && supSorted.length) actions.push({level:'MEDIA', text:`Concentrazione fornitori: ${supSorted[0][0]} pesa il ${topSupplierShare.toFixed(1)}% delle spese registrate. Controlla prezzi e alternative.`});
+      if (unnamedSuppliers) actions.push({level:'MEDIA', text:`Completa ${unnamedSuppliers} righe fornitore senza nome: i confronti e i report risultano meno affidabili.`});
+      if (anomalyCount) actions.push({level:'MEDIA', text:`Esamina ${anomalyCount} giornate con anomalie segnalate dal controllo automatico.`});
+      if (!actions.length) actions.push({level:'OK', text:'Nessuna priorità automatica rilevata sulle regole attive. Verifica comunque che tutte le fatture e le uscite siano state registrate.'});
+      const actionEl = document.getElementById('coach-actions');
+      if (actionEl) actionEl.innerHTML = actions.slice(0,5).map((a,i) => `<div class="flex gap-2"><span class="shrink-0 rounded px-1.5 py-0.5 text-[8px] font-black ${a.level==='ALTA'?'bg-red-500/20 text-red-200':a.level==='MEDIA'?'bg-amber-500/20 text-amber-200':'bg-emerald-500/20 text-emerald-200'}">${a.level}</span><span>${escapeHtml(a.text)}</span></div>`).join('');
+
+      const qualityEl = document.getElementById('coach-data-quality');
+      if (qualityEl) qualityEl.innerHTML = [
+        `<div>• Registrazioni giornaliere: <strong>${dataPoints}</strong> (giorni attivi: <strong>${am.activeDays}</strong>)</div>`,
+        `<div>• Righe fornitore senza nome: <strong>${unnamedSuppliers}</strong></div>`,
+        `<div>• Giornate con spese e incasso zero: <strong>${zeroSalesWithSpend}</strong></div>`,
+        `<div>• Giornate con anomalie: <strong>${anomalyCount}</strong></div>`,
+        `<div>• Fornitore principale: <strong>${supSorted.length ? escapeHtml(supSorted[0][0]) : 'N/D'}</strong> (${topSupplierShare.toFixed(1)}%)</div>`,
+        `<div>• Periodo comparabile: <strong>${compareDay} giorni</strong> del mese precedente</div>`
+      ].join('');
     }
 
     function cercaPeriodo() {
@@ -1912,7 +2218,7 @@
         <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-8">
           <div>
             <h1 class="font-black text-3xl italic tracking-tighter uppercase">Commander <span class="text-blue-600">Elite</span></h1>
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Sistemi di Controllo Fiscale v3.0</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Sistema Gestionale V14 • Report interno non fiscale</p>
           </div>
           <div class="text-right">
             <p class="font-black text-sm uppercase">${escapeHtml(titolo)}</p>
@@ -2009,6 +2315,13 @@
         <td class="border p-2"></td>
       </tr></tbody></table></div>`;
 
+      const salesVatMap = computeSalesVatBreakdownByRate(dataFil);
+      const salesVatRowsHtml = Object.keys(salesVatMap).map(Number).sort((a,b)=>b-a).map(rate => {
+        const o = salesVatMap[rate];
+        return `<tr><td class="border p-2 font-bold">${rate}%</td><td class="border p-2 text-right">€${o.imp.toFixed(2)}</td><td class="border p-2 text-right text-red-600">€${o.iva.toFixed(2)}</td><td class="border p-2 text-right font-bold">€${o.lordo.toFixed(2)}</td></tr>`;
+      }).join('') || `<tr><td class="border p-2" colspan="4">Nessun corrispettivo nel periodo</td></tr>`;
+      h += `<div class="mb-10"><h3 class="bg-slate-900 text-white text-[10px] px-3 py-1 font-black uppercase mb-3 inline-block">1A. Sintesi IVA Vendite per Aliquota</h3><table class="w-full text-[11px]"><thead class="bg-slate-100"><tr><th class="border p-2">Aliquota</th><th class="border p-2 text-right">Imponibile</th><th class="border p-2 text-right">IVA Debito</th><th class="border p-2 text-right">Totale Lordo</th></tr></thead><tbody>${salesVatRowsHtml}</tbody></table></div>`;
+
       const vatMap = computeVatBreakdownByRate(dataFil);
       const vatRows = Object.keys(vatMap).map(Number).sort((a, b) => b - a).map(perc => {
         const o = vatMap[perc];
@@ -2100,18 +2413,13 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
+<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `report_fiscale_commander_${f}_${t}.html`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      triggerDownload(url, `report_fiscale_commander_${f}_${t}.html`);
     }
 
     function buildFiscalPdfBlob(f, t) {
@@ -2165,7 +2473,7 @@
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 116, 139);
-      doc.text('Sistemi di Controllo Fiscale v3.0', 14, 23);
+      doc.text('Sistema Gestionale V14 • Report interno non fiscale', 14, 23);
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
@@ -2210,6 +2518,31 @@
             data.cell.styles.fillColor = [241, 245, 249];
           }
         }
+      });
+
+      y = doc.lastAutoTable.finalY + 8;
+
+      // 1A. Sintesi IVA Vendite per Aliquota
+      const salesVatMapPdf = computeSalesVatBreakdownByRate(dataFil);
+      const salesVatBodyPdf = Object.keys(salesVatMapPdf).map(Number).sort((a,b)=>b-a).map(rate => {
+        const v = salesVatMapPdf[rate];
+        return [`${rate}%`, fmtE(v.imp), fmtE(v.iva), fmtE(v.lordo)];
+      });
+      if (!salesVatBodyPdf.length) salesVatBodyPdf.push(['Nessun corrispettivo', fmtE(0), fmtE(0), fmtE(0)]);
+      if (y > 245) { doc.addPage(); y = 18; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text('1A. SINTESI IVA VENDITE PER ALIQUOTA', 14, y);
+      y += 3;
+      doc.autoTable({
+        startY: y,
+        head: [['Aliquota', 'Imponibile', 'IVA Debito', 'Totale Lordo']],
+        body: salesVatBodyPdf,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.2, textColor: [15, 23, 42], lineColor: [203, 213, 225] },
+        headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } }
       });
 
       y = doc.lastAutoTable.finalY + 9;
@@ -2427,6 +2760,7 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
+<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>`);
         win.document.close();
@@ -2491,7 +2825,7 @@
           csvCell('CORRISPETTIVO'),
           csvCell(r.data),
           csvCell('Chiusura Z'),
-          csvCell(`${r.ivaVperc || 10}%`),
+          csvCell(Array.isArray(r.venditeRighe) && r.venditeRighe.length ? r.venditeRighe.map(x => `${x.ivaPerc}%: ${numIt(x.lordo)}`).join(' | ') : `${r.ivaVperc || 10}% (storico)`),
           csvCell(numIt(lordo)),
           csvCell(numIt(r.ivaV || 0)),
           csvCell(numIt(ele)),
@@ -2526,13 +2860,7 @@
 
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `commander_elite_fiscale_${f}_${t}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      triggerDownload(url, `commander_elite_fiscale_${f}_${t}.csv`);
     }
 
     async function cancellaPeriodo() {
@@ -2579,6 +2907,9 @@
       if (!data) return alert("⚠️ Seleziona la data prima di salvare!");
       const dati = calcola();
 
+      if (dati.salesMismatch) {
+        return alert("⚠️ Le righe di composizione IVA non coincidono con il Totale Z. Correggi gli importi prima di salvare.");
+      }
       if (dati.totEle > dati.lordoZ) {
         const ok = confirm("⚠️ Il totale elettronico è maggiore del Lordo Z. Vuoi salvare comunque?");
         if (!ok) return;
@@ -2592,7 +2923,8 @@
 
       const rec = {
         data,
-        ivaVperc: Number(document.getElementById('iva-v-base').value || 10),
+        ivaVperc: dati.salesRows.length === 1 ? Number(dati.salesRows[0].ivaPerc) : null,
+        venditeRighe: (dati.salesRows || []).map(x => ({ ivaPerc: Number(x.ivaPerc), lordo: fix(x.lordo) })),
         lordoZ: fix(dati.lordoZ),
         ivaV: fix(dati.ivaV),
         impV: fix(dati.impV),
@@ -2636,17 +2968,18 @@
       }
     }
 
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
     function downloadJson(filename, obj) {
       const json = JSON.stringify(obj, null, 2);
       const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      triggerDownload(url, filename);
     }
 
     function exportBackupFile() {
@@ -2666,16 +2999,42 @@
     }
 
     function validateBackupPayload(payload) {
-      if (!payload || typeof payload !== "object") return { ok: false, msg: "File non valido." };
-      if (!payload.meta || payload.meta.schema !== "ce_backup_v1") {
-        return { ok: false, msg: "Schema backup non riconosciuto." };
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { ok: false, msg: "File non valido." };
+      if (!payload.meta || !['ce_backup_v1','ce_backup_v2'].includes(payload.meta.schema)) return { ok: false, msg: "Schema backup non riconosciuto." };
+      if (!payload.data || typeof payload.data !== "object" || !Array.isArray(payload.data.db)) return { ok: false, msg: "Archivio (db) non valido." };
+      if (payload.data.db.length > 100000) return { ok: false, msg: "Backup troppo grande: limite 100.000 giornate." };
+      const seen = new Set();
+      for (let i = 0; i < payload.data.db.length; i++) {
+        const r = payload.data.db[i];
+        if (!r || typeof r !== 'object' || Array.isArray(r)) return { ok: false, msg: `Record ${i + 1} non valido.` };
+        const dateObj = /^\d{4}-\d{2}-\d{2}$/.test(String(r.data || '')) ? new Date(r.data + 'T00:00:00') : null;
+        if (!dateObj || Number.isNaN(dateObj.getTime()) || dateObj.getFullYear() !== Number(r.data.slice(0,4)) || dateObj.getMonth()+1 !== Number(r.data.slice(5,7)) || dateObj.getDate() !== Number(r.data.slice(8,10))) return { ok: false, msg: `Data non valida nel record ${i + 1}.` };
+        if (seen.has(r.data)) return { ok: false, msg: `Data duplicata nel backup: ${r.data}.` };
+        seen.add(r.data);
+        for (const k of ['lordoZ','ivaV','impV','totEle','uscCash','totIvaA']) {
+          if (r[k] !== undefined && (!Number.isFinite(Number(r[k])) || Number(r[k]) < 0)) return { ok: false, msg: `Importo ${k} non valido nel record ${r.data}.` };
+        }
+        if (r.detFornitori !== undefined && !Array.isArray(r.detFornitori)) return { ok: false, msg: `Elenco fornitori non valido nel record ${r.data}.` };
+        if (r.payDet !== undefined && !Array.isArray(r.payDet)) return { ok: false, msg: `Pagamenti non validi nel record ${r.data}.` };
+        if (r.venditeRighe !== undefined && !Array.isArray(r.venditeRighe)) return { ok: false, msg: `Righe IVA vendite non valide nel record ${r.data}.` };
+        for (const v of (r.venditeRighe || [])) {
+          if (!v || ![0,4,5,10,22].includes(Number(v.ivaPerc)) || !Number.isFinite(Number(v.lordo)) || Number(v.lordo) < 0) return { ok: false, msg: `Riga IVA vendite non valida nel record ${r.data}.` };
+        }
+        if (Array.isArray(r.venditeRighe) && r.venditeRighe.length) {
+          const salesSum = r.venditeRighe.reduce((sum, v) => sum + Number(v.lordo || 0), 0);
+          if (Math.abs(salesSum - Number(r.lordoZ || 0)) > 0.01) return { ok: false, msg: `Totale righe IVA diverso dal Totale Z nel record ${r.data}.` };
+        }
+        for (const pay of (r.payDet || [])) {
+          if (!pay || typeof pay.nome !== 'string' || !Number.isFinite(Number(pay.valore)) || Number(pay.valore) < 0) return { ok: false, msg: `Pagamento non valido nel record ${r.data}.` };
+        }
+        for (const sup of (r.detFornitori || [])) {
+          if (!sup || typeof sup !== 'object' || !Number.isFinite(Number(sup.lordo || 0)) || Number(sup.lordo || 0) < 0 || !Number.isFinite(Number(sup.iva || 0)) || Number(sup.iva || 0) < 0 || (sup.righe !== undefined && !Array.isArray(sup.righe))) return { ok: false, msg: `Fornitore non valido nel record ${r.data}.` };
+          for (const rr of (sup.righe || [])) {
+            if (!rr || ![0,4,5,10,22].includes(Number(rr.ivaPerc)) || !Number.isFinite(Number(rr.valore)) || Number(rr.valore) < 0 || !['L','N'].includes(rr.tipo || 'L')) return { ok: false, msg: `Riga IVA acquisti non valida nel record ${r.data}.` };
+          }
+        }
       }
-      if (!payload.data || typeof payload.data !== "object") {
-        return { ok: false, msg: "Struttura dati mancante." };
-      }
-      if (!Array.isArray(payload.data.db)) {
-        return { ok: false, msg: "Archivio (db) non valido." };
-      }
+      for (const key of ['payments','suppliers']) if (payload.data[key] !== undefined && !Array.isArray(payload.data[key])) return { ok: false, msg: `Impostazione ${key} non valida.` };
       return { ok: true };
     }
 
@@ -2683,7 +3042,12 @@
       const v = validateBackupPayload(payload);
       if (!v.ok) return alert("⚠️ Import fallito: " + v.msg);
 
-      const incomingDB = Array.isArray(payload.data.db) ? payload.data.db : [];
+      const incomingDB = (Array.isArray(payload.data.db) ? payload.data.db : []).map(r => ({
+        ...r,
+        venditeRighe: Array.isArray(r.venditeRighe) ? r.venditeRighe.map(v => ({ ivaPerc: Number(v.ivaPerc), lordo: fix(Number(v.lordo) || 0) })) : (Number(r.lordoZ) > 0 ? [{ ivaPerc: Number(r.ivaVperc || 10), lordo: fix(Number(r.lordoZ) || 0) }] : []),
+        detFornitori: Array.isArray(r.detFornitori) ? r.detFornitori : [],
+        payDet: Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r)
+      }));
       const incomingPayments = Array.isArray(payload.data.payments) ? payload.data.payments : [];
       const incomingSuppliers = Array.isArray(payload.data.suppliers) ? payload.data.suppliers : [];
 
@@ -2782,5 +3146,6 @@
     })();
   </script>
 
+<!-- V14.2: Ultimate Coach con motore fiscale parametrico 2026, INPS Artigiani, scenari e controlli di attendibilità. -->
 </body>
 </html>
