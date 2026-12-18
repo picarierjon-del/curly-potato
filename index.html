@@ -243,6 +243,82 @@
         </div>
       </div>
 
+      <!-- COACH RAGIONIERE & STIMA FISCALE -->
+      <div id="coach-box" class="card border-t-4 border-indigo-600 bg-slate-900 text-white shadow-xl mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-user-tie text-indigo-400"></i>
+            <h3 class="font-black text-xs uppercase tracking-wider text-indigo-300">Coach Ragioniere &amp; Stima Fiscale</h3>
+          </div>
+          <span id="coach-health-pill" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Stato: Calcolo...</span>
+        </div>
+
+        <!-- Briefing 3 righe -->
+        <div id="coach-briefing" class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs leading-5 space-y-1.5 mb-4"></div>
+
+        <!-- Parametri fiscali configurabili -->
+        <details class="bg-white/5 border border-white/10 rounded-2xl p-4 mb-4">
+          <summary class="cursor-pointer text-[11px] font-black uppercase text-slate-200">
+            Parametri Stima Tasse &amp; Soglie (clicca per regolare)
+          </summary>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-slate-900">
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Coeff. Redd. %</label>
+              <input type="number" id="cfg-coeff" value="22" min="5" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Imp. Sost. / IRPEF %</label>
+              <input type="number" id="cfg-tax" value="23" min="0" max="50" step="0.5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">INPS / Contr. %</label>
+              <input type="number" id="cfg-inps" value="24" min="0" max="45" step="0.5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Soglia Spese %</label>
+              <input type="number" id="cfg-exp-cap" value="40" min="10" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+          </div>
+        </details>
+
+        <!-- KPI Stima Tasse & Proiezioni -->
+        <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Media / Giorno Attivo</p>
+            <p id="coach-avg-active" class="text-base font-black text-blue-300 mt-0.5">€ 0,00</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Run-Rate Fine Mese</p>
+            <p id="coach-runrate" class="text-base font-black text-cyan-300 mt-0.5">€ 0,00</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Stima Imposte + INPS (Mese)</p>
+            <p id="coach-tax-est" class="text-base font-black text-amber-300 mt-0.5">€ 0,00</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Accantonamento Consigliato/gg</p>
+            <p id="coach-setaside-day" class="text-base font-black text-emerald-300 mt-0.5">€ 0,00</p>
+          </div>
+        </div>
+
+        <!-- Inflazione Fornitori & Azioni -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-indigo-300 mb-1.5">Rincari Fornitori vs Mese Prec.</p>
+            <div id="coach-inflation" class="text-[11px] text-slate-200 leading-5">Nessun confronto disponibile</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <p class="text-[9px] font-black uppercase text-indigo-300 mb-1">Azioni Rapide Ragioniere</p>
+              <p id="coach-iva-note" class="text-[11px] text-slate-300 leading-4">Allinea il periodo analizzato alla scheda Fisco per PDF/CSV.</p>
+            </div>
+            <button type="button" onclick="syncPeriodToFisco()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-black uppercase text-[10px]">
+              Porta Periodo in Fisco
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h3 class="font-black text-xs uppercase mb-4 text-slate-500 border-b pb-2">Ricerca Storica Periodo</h3>
         <div class="grid grid-cols-2 gap-3 mb-4">
@@ -1377,6 +1453,155 @@
       document.getElementById('st-top-sup').innerHTML = topSup.length
         ? topSup.map(([n, v]) => `• ${escapeHtml(n)} — <span class="font-black">${euro(v.lordo)}</span>`).join("<br>")
         : `Nessun dato`;
+
+      renderCoachRagioniere(now, am, a7, p7);
+    }
+
+    const LS_COACH_CFG = 'ce_coach_cfg_v1';
+    function getCoachCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_COACH_CFG) || '{}');
+        return {
+          coeff: Number(raw.coeff) > 0 ? Number(raw.coeff) : 22,
+          tax: Number(raw.tax) >= 0 ? Number(raw.tax) : 23,
+          inps: Number(raw.inps) >= 0 ? Number(raw.inps) : 24,
+          expCap: Number(raw.expCap) > 0 ? Number(raw.expCap) : 40
+        };
+      } catch (e) {
+        return { coeff: 22, tax: 23, inps: 24, expCap: 40 };
+      }
+    }
+    function loadCoachCfgUI() {
+      const cfg = getCoachCfg();
+      const elC = document.getElementById('cfg-coeff');
+      const elT = document.getElementById('cfg-tax');
+      const elI = document.getElementById('cfg-inps');
+      const elE = document.getElementById('cfg-exp-cap');
+      if (elC) elC.value = cfg.coeff;
+      if (elT) elT.value = cfg.tax;
+      if (elI) elI.value = cfg.inps;
+      if (elE) elE.value = cfg.expCap;
+    }
+    function saveCoachCfg() {
+      const cfg = {
+        coeff: Math.max(5, Math.min(90, parseFloat(document.getElementById('cfg-coeff')?.value) || 22)),
+        tax: Math.max(0, Math.min(50, parseFloat(document.getElementById('cfg-tax')?.value) || 23)),
+        inps: Math.max(0, Math.min(45, parseFloat(document.getElementById('cfg-inps')?.value) || 24)),
+        expCap: Math.max(10, Math.min(90, parseFloat(document.getElementById('cfg-exp-cap')?.value) || 40))
+      };
+      localStorage.setItem(LS_COACH_CFG, JSON.stringify(cfg));
+      aggiornaStatsDash();
+    }
+    function openDayInCassa(isoDate) {
+      if (!isoDate) return;
+      showPage('oggi');
+      const inp = document.getElementById('data-lavoro');
+      if (inp) {
+        inp.value = isoDate;
+        onChangeData();
+      }
+    }
+    function syncPeriodToFisco() {
+      const f = document.getElementById('s-from')?.value || document.getElementById('p-from')?.value;
+      const t = document.getElementById('s-to')?.value || document.getElementById('p-to')?.value;
+      if (!f || !t) return alert('Imposta prima un periodo in Analisi.');
+      document.getElementById('p-from').value = f;
+      document.getElementById('p-to').value = t;
+      showPage('stampa');
+      generaReportProfessionale();
+    }
+    function renderCoachRagioniere(now, am, a7, p7) {
+      loadCoachCfgUI();
+      const cfg = getCoachCfg();
+
+      const totalDaysInMonth = endOfMonth(now).getDate();
+      const elapsedDays = now.getDate();
+      const remainingDays = Math.max(0, totalDaysInMonth - elapsedDays);
+
+      const avgActive = am.activeDays > 0 ? fix(am.lordo / am.activeDays) : 0;
+      const runRate = fix(am.lordo + (avgActive * remainingDays * (am.activeDays / Math.max(1, elapsedDays))));
+
+      // Stima margine/imposte: usa spese reali se presenti, altrimenti coefficiente di redditività
+      const imponibileStimato = am.spese > 0
+        ? Math.max(0, fix(am.lordo - am.spese))
+        : fix(am.lordo * (cfg.coeff / 100));
+      const taxEst = fix(imponibileStimato * (cfg.tax / 100));
+      const inpsEst = fix(imponibileStimato * (cfg.inps / 100));
+      const totalFiscalEst = fix(taxEst + inpsEst);
+      const ivaSaldo = fix(am.ivaD - am.ivaA);
+      const totalAccantonamento = fix(totalFiscalEst + Math.max(0, ivaSaldo));
+      const setAsideDay = am.activeDays > 0 ? fix(totalAccantonamento / am.activeDays) : 0;
+
+      // Rincari fornitori vs mese precedente
+      const prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevAgg = getRangeAgg(toISODate(startOfMonth(prevD)), toISODate(endOfMonth(prevD)));
+      const inflList = [];
+      Object.entries(am.supAgg || {}).forEach(([nome, curObj]) => {
+        const prevObj = (prevAgg.supAgg || {})[nome];
+        if (prevObj && prevObj.lordo > 0 && curObj.lordo > 0) {
+          const pct = ((curObj.lordo - prevObj.lordo) / prevObj.lordo) * 100;
+          if (pct >= 10) inflList.push({ nome, pct, cur: curObj.lordo });
+        }
+      });
+      inflList.sort((a, b) => b.pct - a.pct);
+
+      // Anomalie mese
+      const monthIssues = [];
+      (am.recs || []).forEach(r => {
+        const iss = recordAnomalies(r, avgActive || null);
+        if (iss.length) monthIssues.push({ data: r.data, iss });
+      });
+
+      const speseRatio = am.lordo > 0 ? (am.spese / am.lordo) * 100 : 0;
+
+      // Pill stato
+      const pill = document.getElementById('coach-health-pill');
+      if (pill) {
+        if (monthIssues.length >= 3 || speseRatio > cfg.expCap + 10) {
+          pill.className = 'text-[10px] font-black uppercase px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-400/30';
+          pill.innerText = `Stato: Critico (${monthIssues.length} alert)`;
+        } else if (monthIssues.length > 0 || speseRatio > cfg.expCap) {
+          pill.className = 'text-[10px] font-black uppercase px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+          pill.innerText = `Stato: Attenzione (${monthIssues.length} alert)`;
+        } else {
+          pill.className = 'text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+          pill.innerText = 'Stato: Sotto controllo';
+        }
+      }
+
+      // Briefing 3 righe
+      const forza = p7.lordo > 0
+        ? `Trend 7gg ${a7.lordo >= p7.lordo ? 'in crescita' : 'in calo'} (${(((a7.lordo - p7.lordo) / p7.lordo) * 100).toFixed(1)}%) con media ${euro(avgActive)}/giorno attivo.`
+        : `Raccolti ${euro(am.lordo)} su ${am.activeDays} giornate attive nel mese.`;
+      const rischio = monthIssues.length
+        ? `Rilevate ${monthIssues.length} giornate con anomalie (ultima: ${escapeHtml(monthIssues[monthIssues.length - 1].data)} — ${escapeHtml(monthIssues[monthIssues.length - 1].iss.join(', '))}).`
+        : (speseRatio > cfg.expCap ? `Spese/Incasso al ${speseRatio.toFixed(1)}% (sopra soglia ${cfg.expCap}%).` : 'Nessuna anomalia critica di quadratura cassa rilevata.');
+      const azione = ivaSaldo > 0
+        ? `Accantona circa ${euro(setAsideDay)}/giorno attivo per coprire stima tasse (${euro(totalFiscalEst)}) e IVA a debito (${euro(ivaSaldo)}).`
+        : `Monitora il credito IVA (${euro(Math.abs(ivaSaldo))}) e verifica le fatture in ingresso prima della chiusura mensile.`;
+
+      const briefEl = document.getElementById('coach-briefing');
+      if (briefEl) {
+        briefEl.innerHTML = `
+          <div><strong class="text-emerald-300">Punto di forza:</strong> ${escapeHtml(forza)}</div>
+          <div><strong class="text-amber-300">Rischio / scostamento:</strong> ${rischio}</div>
+          <div><strong class="text-indigo-300">Azione ragioniere:</strong> ${escapeHtml(azione)}</div>
+        `;
+      }
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('coach-avg-active', euro(avgActive));
+      setTxt('coach-runrate', euro(runRate));
+      setTxt('coach-tax-est', euro(totalFiscalEst));
+      setTxt('coach-setaside-day', euro(setAsideDay));
+      setTxt('coach-iva-note', `Imposte stimate: ${euro(taxEst)} • INPS: ${euro(inpsEst)} • Saldo IVA: ${euro(ivaSaldo)}`);
+
+      const infEl = document.getElementById('coach-inflation');
+      if (infEl) {
+        infEl.innerHTML = inflList.length
+          ? inflList.slice(0, 4).map(x => `• <strong>${escapeHtml(x.nome)}</strong>: +${x.pct.toFixed(1)}% (${euro(x.cur)})`).join('<br>')
+          : 'Nessun rincaro ≥ 10% rispetto al mese scorso.';
+      }
     }
 
     function cercaPeriodo() {
@@ -1410,7 +1635,7 @@
 
       const anomalies = [];
       fil.forEach(r => { const issues = recordAnomalies(r, avgLordoDay || null); if (issues.length) anomalies.push({ data: r.data, issues }); });
-      const anomaliesHtml = anomalies.length ? anomalies.slice(0, 10).map(a => `• <span class="font-bold">${escapeHtml(a.data)}</span> — ${escapeHtml(a.issues.join(", "))}`).join("<br>") : `<span class="text-slate-300">Nessuna anomalia rilevata</span>`;
+      const anomaliesHtml = anomalies.length ? anomalies.slice(0, 10).map(a => `<button type="button" onclick="openDayInCassa('${escapeHtml(a.data)}')" class="block w-full text-left hover:bg-white/10 rounded-lg px-2 py-1 transition">• <span class="font-bold text-amber-300 underline">${escapeHtml(a.data)}</span> — ${escapeHtml(a.issues.join(", "))}</button>`).join("") : `<span class="text-slate-300">Nessuna anomalia rilevata</span>`;
 
       const dayBlocks = fil.map(r => {
         const pd = Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r);
