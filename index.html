@@ -1865,8 +1865,7 @@
       doc.text('DICHIARAZIONE LIQUIDAZIONE IVA', 14, y + 6);
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(8);
-      doc.text('Si dichiara che i dati sopra esposti corrispondono alle chiusure
-dei registratori di cassa e ai documenti di spesa archiviati.', 14, y + 12);
+      doc.text(['Si dichiara che i dati sopra esposti corrispondono alle chiusure', 'dei registratori di cassa e ai documenti di spesa archiviati.'], 14, y + 12);
 
       return doc.output('blob');
     }
