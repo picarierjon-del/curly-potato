@@ -6,6 +6,7 @@
   <title>Commander Elite Pro - Top Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <style>
     body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     .page { display: none; padding-bottom: 120px; }
@@ -1581,12 +1582,15 @@
         </div>
       </div>
 
-      <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-3 mt-12">
-        <button type="button" onclick="printAccountantReport()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest shadow-xl">
-          Invia alla Stampa / PDF
+      <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 mt-12">
+        <button type="button" onclick="shareOrDownloadReportPDF(this)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
+          Condividi / Scarica PDF
         </button>
-        <button type="button" onclick="downloadReportHTML()" class="w-full bg-blue-700 text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest shadow-xl">
-          Scarica Report HTML (Safari)
+        <button type="button" onclick="printAccountantReport()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
+          Stampa Diretta
+        </button>
+        <button type="button" onclick="downloadReportHTML()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 py-4 rounded-2xl font-black uppercase text-xs tracking-wider">
+          Scarica HTML
         </button>
       </div>
       </div>`;
@@ -1640,6 +1644,74 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }
+
+    async function shareOrDownloadReportPDF(btnEl) {
+      if (!document.querySelector('#area-stampa .printable-content')) {
+        generaReportProfessionale();
+      }
+      const reportEl = document.querySelector('#area-stampa .printable-content');
+      if (!reportEl) return;
+
+      const f = document.getElementById('p-from')?.value || 'inizio';
+      const t = document.getElementById('p-to')?.value || 'fine';
+      const filename = `report_fiscale_commander_${f}_${t}.pdf`;
+      const oldLabel = btnEl ? btnEl.innerText : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Generazione PDF...'; }
+
+      try {
+        if (typeof window.html2pdf === 'function') {
+          const clone = reportEl.cloneNode(true);
+          clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+          const wrapper = document.createElement('div');
+          wrapper.style.position = 'fixed';
+          wrapper.style.left = '-99999px';
+          wrapper.style.top = '0';
+          wrapper.style.width = '190mm';
+          wrapper.style.background = '#ffffff';
+          wrapper.appendChild(clone);
+          document.body.appendChild(wrapper);
+
+          const worker = window.html2pdf().set({
+            margin: 8,
+            filename,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(clone);
+
+          const pdfBlob = await worker.outputPdf('blob');
+          wrapper.remove();
+
+          const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: 'Report Fiscale Commander Elite Pro',
+              text: `Report fiscale dal ${f} al ${t}`
+            });
+          } else {
+            const url = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }
+          return;
+        }
+        // Fallback offline se la libreria PDF non è raggiungibile
+        printAccountantReport();
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn('Condivisione/generazione PDF fallita, uso fallback stampa:', err);
+        printAccountantReport();
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel || 'Condividi / Scarica PDF'; }
+      }
     }
 
     function isStandalonePWA() {
