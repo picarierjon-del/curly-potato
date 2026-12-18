@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.8.9 - Definitiva – Integrità Dati</title>
+  <title>Commander Elite Pro V14.9.0 – Final Integrity & Offline Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
@@ -80,19 +78,19 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.8.9 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.9.0 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
       <input type="password" id="pin-input" class="text-center text-3xl tracking-[0.5em] text-slate-900 mb-4 font-bold" maxlength="4" inputmode="numeric" placeholder="****">
-      <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button><p class="text-[10px] text-amber-300 text-center mt-3">PIN iniziale: 1234 · Modificalo subito nelle impostazioni.</p>
+      <button type="button" onclick="checkPin()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black uppercase transition-all shadow-lg active:scale-95">Sblocca Sistema</button><p class="text-[10px] text-amber-300 text-center mt-3">PIN iniziale: 1234 · Modificalo subito. Blocco locale: non sostituisce un’autenticazione server.</p>
     </div>
   </div>
 
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.8.9</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.9.0</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -2074,6 +2072,8 @@
           alert(`📊 Variazioni prezzo rilevate nella fattura ${inv.number}:\n• Aumenti: ${rises}\n• Ribassi: ${drops}\nControlla il dettaglio sotto Import CSV e nello Storico Prezzi del Magazzino.`);
         }
       } catch (e) {
+        let rollbackIdbError = '';
+        let rollbackOk = true;
         if (importSnapshot) {
           try {
             db = importSnapshot.db;
@@ -2081,22 +2081,56 @@
             purchaseInvoices = importSnapshot.invoices;
             warehouseState = importSnapshot.warehouse;
             setSupplierNames(importSnapshot.suppliers);
-            persistDB(); savePurchaseCatalog(); savePurchaseInvoices(); saveWarehouseState();
-            let rollbackIdbError = ''; if (_idbAvailable) { try { await idbClearAndBulkPut(db); } catch(idbRollbackError) { rollbackIdbError = idbRollbackError.message || 'errore IndexedDB'; storageWarning('Rollback CSV: IndexedDB non riallineato. Non continuare a inserire dati; esporta il backup e riapri il gestionale.'); } }
-            // Riallinea subito la UI alla fotografia ripristinata: la giornata aperta,
-            // il magazzino, i fornitori e i riepiloghi non devono restare nello stato parziale.
-            try { const setupSupEl = document.getElementById('setup-suppliers'); if (setupSupEl) setupSupEl.value = getSupplierNames().join('\n'); } catch(_) {}
-            try { if (typeof refreshDatalistSuppliers === 'function') refreshDatalistSuppliers(); } catch(_) {}
-            try { if (typeof onChangeData === 'function') onChangeData(); } catch(uiErr) { console.warn('Refresh giornata dopo rollback:', uiErr); }
-            try { if (typeof calcola === 'function') calcola(); } catch(_) {}
-            try { if (typeof renderWarehouse === 'function') renderWarehouse(); } catch(_) {}
-            try { if (typeof renderPurchaseCatalogStatus === 'function') renderPurchaseCatalogStatus(); } catch(_) {}
-            try { if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash(); } catch(_) {}
-            try { if (typeof updateBackupBadge === 'function') updateBackupBadge(); } catch(_) {}
-          } catch (rollbackError) { console.error('Rollback import fattura non completato:', rollbackError); }
+
+            // Ripristino sincrono degli archivi locali: gli esiti vengono controllati.
+            const localWrites = [
+              [LS_PURCHASE_CATALOG, purchaseCatalog],
+              [LS_PURCHASE_INVOICES, purchaseInvoices],
+              [LS_WAREHOUSE, warehouseState]
+            ];
+            for (const [key, value] of localWrites) {
+              localStorage.setItem(key, JSON.stringify(value));
+              const check = JSON.parse(localStorage.getItem(key) || 'null');
+              if (JSON.stringify(check) !== JSON.stringify(value)) throw new Error('Verifica LocalStorage fallita: ' + key);
+            }
+            // Il database principale contiene le registrazioni giornaliere.
+            if (_idbAvailable) await idbClearAndBulkPut(db);
+            // Gli archivi KV sono distinti: riallineamento e rilettura espliciti.
+            if (typeof idbKvPut === 'function' && _idbAvailable) {
+              await Promise.all([
+                idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog),
+                idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices),
+                idbKvPut(LS_WAREHOUSE, warehouseState)
+              ]);
+              const checks = await Promise.all([
+                idbKvGet(LS_PURCHASE_CATALOG),
+                idbKvGet(LS_PURCHASE_INVOICES),
+                idbKvGet(LS_WAREHOUSE)
+              ]);
+              const expected = [purchaseCatalog, purchaseInvoices, warehouseState];
+              if (checks.some((value, i) => JSON.stringify(value) !== JSON.stringify(expected[i]))) {
+                throw new Error('Rilettura degli archivi KV IndexedDB diversa dallo snapshot.');
+              }
+            }
+          } catch (rollbackError) {
+            rollbackOk = false;
+            rollbackIdbError = rollbackError?.message || 'errore durante il ripristino degli archivi';
+            storageWarning('Rollback fattura incompleto: LocalStorage/IndexedDB non riallineati. Esporta un backup e interrompi le registrazioni. ' + rollbackIdbError);
+            console.error('Rollback import fattura non completato:', rollbackError);
+          }
+          // Aggiorna la UI soltanto dopo aver ripristinato lo snapshot in memoria.
+          try { const setupSupEl = document.getElementById('setup-suppliers'); if (setupSupEl) setupSupEl.value = getSupplierNames().join('\n'); } catch(_) {}
+          try { if (typeof refreshDatalistSuppliers === 'function') refreshDatalistSuppliers(); } catch(_) {}
+          try { if (typeof onChangeData === 'function') onChangeData(); } catch(uiErr) { console.warn('Refresh giornata dopo rollback:', uiErr); }
+          try { if (typeof calcola === 'function') calcola(); } catch(_) {}
+          try { if (typeof renderWarehouse === 'function') renderWarehouse(); } catch(_) {}
+          try { if (typeof renderPurchaseCatalogStatus === 'function') renderPurchaseCatalogStatus(); } catch(_) {}
+          try { if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash(); } catch(_) {}
+          try { if (typeof updateBackupBadge === 'function') updateBackupBadge(); } catch(_) {}
         }
-        if (status) status.textContent = 'Import non riuscito: ' + e.message + (importSnapshot ? ' Archivi ripristinati allo stato precedente.' : '');
-        alert('Import CSV non riuscito: ' + e.message + (importSnapshot ? '\nDati locali ripristinati allo stato precedente.' : '') + (typeof rollbackIdbError !== 'undefined' && rollbackIdbError ? '\nATTENZIONE: IndexedDB non è stato riallineato (' + rollbackIdbError + '). Esporta il backup e non continuare a usare questa sessione.' : ''));
+        const suffix = importSnapshot ? (rollbackOk ? ' Archivi ripristinati e verificati.' : ' ATTENZIONE: ripristino NON verificato.') : '';
+        if (status) status.textContent = 'Import non riuscito: ' + e.message + suffix;
+        alert('Import CSV non riuscito: ' + e.message + suffix + (rollbackIdbError ? '\nDettaglio ripristino: ' + rollbackIdbError + '\nEsporta il backup e non continuare a usare questa sessione.' : ''));
       } finally {
         const inp = document.getElementById('invoice-csv-file');
         if (inp) inp.value = '';
@@ -3724,7 +3758,7 @@
 
     function buildFiscalPdfBlob(f, t) {
       const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPDFCtor) { console.warn('Libreria PDF non disponibile: verrà usato il report HTML stampabile. Per esportare PDF offline, usare Stampa > Salva come PDF del browser.'); return null; }
+      if (!jsPDFCtor) { console.info('Modalità offline: jsPDF non è incluso. Usa Stampa > Salva come PDF del browser per generare il documento.'); return null; }
 
       if ((!db || db.length === 0)) {
         try {
@@ -4412,7 +4446,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.8.9 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.9.0 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
