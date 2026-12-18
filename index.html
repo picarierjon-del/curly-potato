@@ -281,6 +281,22 @@
               <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Soglia Spese %</label>
               <input type="number" id="cfg-exp-cap" value="40" min="10" max="90" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
             </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Detraibilità IVA %</label>
+              <input type="number" id="cfg-iva-ded" value="100" min="0" max="100" step="5" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Acconti Versati €</label>
+              <input type="number" id="cfg-acconti" value="0" min="0" step="50" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Fondo Cassa €</label>
+              <input type="number" id="cfg-fondo-cassa" value="0" min="0" step="50" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
+            <div>
+              <label class="text-[9px] font-bold text-slate-300 uppercase block mb-1">Target Food Cost %</label>
+              <input type="number" id="cfg-food-target" value="28" min="5" max="70" step="1" class="!p-2 text-sm font-bold" onchange="saveCoachCfg()">
+            </div>
           </div>
         </details>
 
@@ -301,6 +317,40 @@
           <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
             <p class="text-[9px] font-black uppercase text-slate-400">Accantonamento Consigliato/gg</p>
             <p id="coach-setaside-day" class="text-base font-black text-emerald-300 mt-0.5">€ 0,00</p>
+          </div>
+        </div>
+
+        <!-- Controller KPIs: Food Cost, Quadratura Cumulativa, Audit -->
+        <div class="grid grid-cols-3 gap-2.5 text-xs mb-4">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Food / Spese %</p>
+            <p id="coach-food-pct" class="text-sm font-black text-pink-300 mt-0.5">0,0%</p>
+            <p id="coach-food-status" class="text-[9px] text-slate-400 mt-0.5">Target 28%</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Cassa Cumulata</p>
+            <p id="coach-cash-cum" class="text-sm font-black text-emerald-300 mt-0.5">€ 0,00</p>
+            <p id="coach-cash-note" class="text-[9px] text-slate-400 mt-0.5">Incl. fondo</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-slate-400">Audit Mese</p>
+            <p id="coach-audit-missing" class="text-sm font-black text-amber-300 mt-0.5">0 gg manc.</p>
+            <p id="coach-conc-note" class="text-[9px] text-slate-400 mt-0.5">Conc. 0%</p>
+          </div>
+        </div>
+
+        <!-- Grafici SVG Nativi (Zero dipendenze) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <div class="flex justify-between items-center mb-1.5">
+              <p class="text-[9px] font-black uppercase text-indigo-300">Trend Incassi (Mese)</p>
+              <span id="coach-dow-split" class="text-[9px] text-slate-400">Lun-Gio vs Ven-Dom</span>
+            </div>
+            <div id="coach-svg-trend" class="w-full h-24 flex items-center justify-center text-[10px] text-slate-400">Nessun dato</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+            <p class="text-[9px] font-black uppercase text-indigo-300 mb-1.5">Mix Canali Elettronici</p>
+            <div id="coach-svg-channels" class="w-full h-24 flex items-center justify-center text-[10px] text-slate-400">Nessun dato</div>
           </div>
         </div>
 
@@ -1536,7 +1586,7 @@
       renderCoachRagioniere(now, am, a7, p7);
     }
 
-    const LS_COACH_CFG = 'ce_coach_cfg_v1';
+    const LS_COACH_CFG = 'ce_coach_cfg_v2';
     function getCoachCfg() {
       try {
         const raw = JSON.parse(localStorage.getItem(LS_COACH_CFG) || '{}');
@@ -1544,32 +1594,72 @@
           coeff: Number(raw.coeff) > 0 ? Number(raw.coeff) : 22,
           tax: Number(raw.tax) >= 0 ? Number(raw.tax) : 23,
           inps: Number(raw.inps) >= 0 ? Number(raw.inps) : 24,
-          expCap: Number(raw.expCap) > 0 ? Number(raw.expCap) : 40
+          expCap: Number(raw.expCap) > 0 ? Number(raw.expCap) : 40,
+          ivaDed: (raw.ivaDed !== undefined && raw.ivaDed !== null) ? Math.max(0, Math.min(100, Number(raw.ivaDed))) : 100,
+          acconti: Math.max(0, Number(raw.acconti) || 0),
+          fondoCassa: Math.max(0, Number(raw.fondoCassa) || 0),
+          foodTarget: Number(raw.foodTarget) > 0 ? Number(raw.foodTarget) : 28
         };
       } catch (e) {
-        return { coeff: 22, tax: 23, inps: 24, expCap: 40 };
+        return { coeff: 22, tax: 23, inps: 24, expCap: 40, ivaDed: 100, acconti: 0, fondoCassa: 0, foodTarget: 28 };
       }
     }
     function loadCoachCfgUI() {
       const cfg = getCoachCfg();
-      const elC = document.getElementById('cfg-coeff');
-      const elT = document.getElementById('cfg-tax');
-      const elI = document.getElementById('cfg-inps');
-      const elE = document.getElementById('cfg-exp-cap');
-      if (elC) elC.value = cfg.coeff;
-      if (elT) elT.value = cfg.tax;
-      if (elI) elI.value = cfg.inps;
-      if (elE) elE.value = cfg.expCap;
+      const map = {
+        'cfg-coeff': cfg.coeff,
+        'cfg-tax': cfg.tax,
+        'cfg-inps': cfg.inps,
+        'cfg-exp-cap': cfg.expCap,
+        'cfg-iva-ded': cfg.ivaDed,
+        'cfg-acconti': cfg.acconti,
+        'cfg-fondo-cassa': cfg.fondoCassa,
+        'cfg-food-target': cfg.foodTarget
+      };
+      Object.entries(map).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     }
     function saveCoachCfg() {
       const cfg = {
         coeff: Math.max(5, Math.min(90, parseFloat(document.getElementById('cfg-coeff')?.value) || 22)),
         tax: Math.max(0, Math.min(50, parseFloat(document.getElementById('cfg-tax')?.value) || 23)),
         inps: Math.max(0, Math.min(45, parseFloat(document.getElementById('cfg-inps')?.value) || 24)),
-        expCap: Math.max(10, Math.min(90, parseFloat(document.getElementById('cfg-exp-cap')?.value) || 40))
+        expCap: Math.max(10, Math.min(90, parseFloat(document.getElementById('cfg-exp-cap')?.value) || 40)),
+        ivaDed: Math.max(0, Math.min(100, parseFloat(document.getElementById('cfg-iva-ded') ? document.getElementById('cfg-iva-ded').value : 100) || 0)),
+        acconti: Math.max(0, parseFloat(document.getElementById('cfg-acconti')?.value) || 0),
+        fondoCassa: Math.max(0, parseFloat(document.getElementById('cfg-fondo-cassa')?.value) || 0),
+        foodTarget: Math.max(5, Math.min(70, parseFloat(document.getElementById('cfg-food-target')?.value) || 28))
       };
       localStorage.setItem(LS_COACH_CFG, JSON.stringify(cfg));
       aggiornaStatsDash();
+    }
+    function renderTrendSVG(recs) {
+      const el = document.getElementById('coach-svg-trend');
+      if (!el) return;
+      const valid = (recs || []).filter(r => r && r.data).slice(-20);
+      if (valid.length < 2) { el.innerHTML = 'Servono almeno 2 giornate'; return; }
+      const vals = valid.map(r => fix(r.lordoZ || 0));
+      const maxV = Math.max(...vals, 1);
+      const w = 260, h = 84, pad = 6;
+      const pts = vals.map((v, i) => {
+        const x = pad + (i / (valid.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v / maxV) * (h - pad * 2));
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const areaPts = `${pad},${h - pad} ${pts} ${w - pad},${h - pad}`;
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-full"><polygon points="${areaPts}" fill="rgba(99,102,241,0.22)"/><polyline fill="none" stroke="#818cf8" stroke-width="2.2" points="${pts}"/></svg>`;
+    }
+    function renderChannelsSVG(payAgg) {
+      const el = document.getElementById('coach-svg-channels');
+      if (!el) return;
+      const entries = Object.entries(payAgg || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const tot = entries.reduce((s, [, v]) => s + fix(v || 0), 0);
+      if (!entries.length || tot <= 0) { el.innerHTML = 'Nessun pagamento elettronico'; return; }
+      const colors = ['#60a5fa', '#34d399', '#fbbf24', '#c084fc'];
+      const bars = entries.map(([name, val], i) => {
+        const pct = Math.max(4, (val / tot) * 100);
+        return `<div class="space-y-0.5"><div class="flex justify-between text-[9px]"><span class="truncate max-w-[110px]">${escapeHtml(name)}</span><span class="font-bold">${pct.toFixed(0)}%</span></div><div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${pct.toFixed(1)}%;background:${colors[i % colors.length]}"></div></div></div>`;
+      }).join('');
+      el.innerHTML = `<div class="w-full space-y-1.5">${bars}</div>`;
     }
     function openDayInCassa(isoDate) {
       if (!isoDate) return;
@@ -1606,8 +1696,32 @@
         : fix(am.lordo * (cfg.coeff / 100));
       const taxEst = fix(imponibileStimato * (cfg.tax / 100));
       const inpsEst = fix(imponibileStimato * (cfg.inps / 100));
-      const totalFiscalEst = fix(taxEst + inpsEst);
-      const ivaSaldo = fix(am.ivaD - am.ivaA);
+      const ivaDetraibileReale = fix(am.ivaA * (cfg.ivaDed / 100));
+      const totalFiscalEst = Math.max(0, fix((taxEst + inpsEst) - cfg.acconti));
+      const ivaSaldo = fix(am.ivaD - ivaDetraibileReale);
+
+      let dowWG = 0, dowWGc = 0, dowWE = 0, dowWEc = 0;
+      (am.recs || []).forEach(r => {
+        const [yy, mm, dd] = String(r.data || '').split('-').map(Number);
+        if (!yy) return;
+        const day = new Date(yy, mm - 1, dd).getDay();
+        const l = fix(r.lordoZ || 0);
+        if (day === 0 || day === 5 || day === 6) { dowWE += l; dowWEc++; }
+        else { dowWG += l; dowWGc++; }
+      });
+      const avgWG = dowWGc ? fix(dowWG / dowWGc) : 0;
+      const avgWE = dowWEc ? fix(dowWE / dowWEc) : 0;
+      const dowEl = document.getElementById('coach-dow-split');
+      if (dowEl) dowEl.innerText = `LG ${euro(avgWG)} / WD ${euro(avgWE)}`;
+
+      const foodPct = am.lordo > 0 ? (am.spese / am.lordo) * 100 : 0;
+      const supSorted = Object.entries(am.supAgg || {}).sort((a, b) => b[1].lordo - a[1].lordo);
+      const topShare = (am.spese > 0 && supSorted.length) ? (supSorted[0][1].lordo / am.spese) * 100 : 0;
+      const cashCum = fix(cfg.fondoCassa + (am.lordo - am.ele - am.uscCash));
+      const missingDays = Math.max(0, elapsedDays - am.activeDays);
+
+      renderTrendSVG(am.recs || []);
+      renderChannelsSVG(am.payAgg || {});
       const totalAccantonamento = fix(totalFiscalEst + Math.max(0, ivaSaldo));
       const setAsideDay = am.activeDays > 0 ? fix(totalAccantonamento / am.activeDays) : 0;
 
@@ -1673,7 +1787,12 @@
       setTxt('coach-runrate', euro(runRate));
       setTxt('coach-tax-est', euro(totalFiscalEst));
       setTxt('coach-setaside-day', euro(setAsideDay));
-      setTxt('coach-iva-note', `Imposte stimate: ${euro(taxEst)} • INPS: ${euro(inpsEst)} • Saldo IVA: ${euro(ivaSaldo)}`);
+      setTxt('coach-iva-note', `Imposte: ${euro(taxEst)} • INPS: ${euro(inpsEst)} • Acconti: -${euro(cfg.acconti)} • IVA det. ${cfg.ivaDed}%`);
+      setTxt('coach-food-pct', `${foodPct.toFixed(1)}%`);
+      setTxt('coach-food-status', `Target ${cfg.foodTarget}%`);
+      setTxt('coach-cash-cum', euro(cashCum));
+      setTxt('coach-audit-missing', `${missingDays} gg manc.`);
+      setTxt('coach-conc-note', supSorted.length ? `Top ${topShare.toFixed(0)}% (${supSorted[0][0].slice(0, 10)})` : 'Conc. 0%');
 
       const infEl = document.getElementById('coach-inflation');
       if (infEl) {
@@ -2494,7 +2613,8 @@
         })).filter(f => (f.lordo || 0) > 0 || (f.iva || 0) > 0)
       };
 
-      db = db.filter(r => r.data !== data);
+      rec.updatedAt = new Date().toISOString();
+            db = db.filter(r => r.data !== data);
       db.push(rec);
       persistDB();
 
