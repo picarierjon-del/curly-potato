@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.2.4 - Ultimate Coach & Fiscal Engine</title>
+  <title>Commander Elite Pro V14.2.5 - Ultimate Coach & Fiscal Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -80,7 +80,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.4 ULTIMATE EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.2.5 ULTIMATE EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -92,7 +92,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.4</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.2.5</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -124,10 +124,21 @@
 
           <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
             <div class="flex justify-between items-center gap-2 mb-2">
-              <div><label class="text-[10px] font-black text-blue-800 uppercase block">Composizione IVA vendite</label><p class="text-[10px] text-slate-500 mt-1">Inserisci il lordo per ciascuna aliquota risultante dai dati fiscali.</p></div>
-              <button type="button" onclick="addSalesVatRow()" class="shrink-0 bg-blue-700 text-white px-3 py-2 rounded-xl text-[10px] font-black">+ RIGA</button>
+              <div><label class="text-[10px] font-black text-blue-800 uppercase block">IVA vendite</label><p class="text-[10px] text-slate-500 mt-1">Se tutta la chiusura ha una sola aliquota, inserisci il totale Z e seleziona l'aliquota. Per aliquote diverse usa la composizione.</p></div>
             </div>
-            <div id="sales-vat-list" class="space-y-2"></div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <select id="sales-vat-mode" class="!p-2 text-xs font-bold bg-white" onchange="setSalesVatMode(this.value)" aria-label="Modalità IVA vendite">
+                <option value="single">Unica aliquota</option>
+                <option value="multiple">Più aliquote</option>
+              </select>
+              <select id="sales-single-rate" class="!p-2 text-xs font-bold bg-white" onchange="calcola()" aria-label="Aliquota IVA unica">
+                <option value="22">IVA 22%</option><option value="10" selected>IVA 10%</option><option value="5">IVA 5%</option><option value="4">IVA 4%</option><option value="0">IVA 0%</option>
+              </select>
+            </div>
+            <div id="sales-vat-multiple-tools" class="hidden">
+              <div class="flex justify-end mb-2"><button type="button" onclick="addSalesVatRow()" class="shrink-0 bg-blue-700 text-white px-3 py-2 rounded-xl text-[10px] font-black">+ RIGA</button></div>
+              <div id="sales-vat-list" class="space-y-2"></div>
+            </div>
             <div class="flex justify-between border-t border-blue-200 mt-3 pt-2 text-[10px] font-black uppercase"><span>Totale righe IVA</span><span id="sales-vat-total">€ 0,00</span></div>
             <p id="sales-vat-alert" class="hidden text-[11px] font-bold text-red-700 mt-2"></p>
           </div>
@@ -1391,7 +1402,24 @@
       calcola();
     }
 
+    function setSalesVatMode(mode, recalculate = true) {
+      const safeMode = mode === 'multiple' ? 'multiple' : 'single';
+      const modeEl = document.getElementById('sales-vat-mode');
+      const tools = document.getElementById('sales-vat-multiple-tools');
+      const rateEl = document.getElementById('sales-single-rate');
+      if (modeEl) modeEl.value = safeMode;
+      if (tools) tools.classList.toggle('hidden', safeMode !== 'multiple');
+      if (rateEl) rateEl.classList.toggle('hidden', safeMode !== 'single');
+      if (recalculate && typeof calcola === 'function') calcola();
+    }
+
     function readSalesVatRows() {
+      const mode = document.getElementById('sales-vat-mode')?.value || 'single';
+      if (mode !== 'multiple') {
+        const gross = fix(parseFloat(document.getElementById('inp-tot')?.value) || 0);
+        const rate = Number(document.getElementById('sales-single-rate')?.value ?? 10);
+        return gross > 0 ? [{ ivaPerc: rate, lordo: gross }] : [];
+      }
       return Array.from(document.querySelectorAll('.sales-vat-row')).map(row => ({
         ivaPerc: Number(row.querySelector('.sv-rate')?.value || 0),
         lordo: fix(parseFloat(row.querySelector('.sv-gross')?.value) || 0)
@@ -1683,6 +1711,8 @@
     function clearDayUI() {
       document.getElementById('inp-tot').value = "";
       document.getElementById('sales-vat-list').innerHTML = "";
+      document.getElementById('sales-single-rate').value = '10';
+      setSalesVatMode('single', false);
       addSalesVatRow(10, "");
       document.getElementById('fornitori-list').innerHTML = "";
       document.getElementById('pay-list').innerHTML = "";
@@ -1704,6 +1734,8 @@
       document.getElementById('pay-list').innerHTML = "";
       document.getElementById('inp-tot').value = "";
       document.getElementById('sales-vat-list').innerHTML = "";
+      document.getElementById('sales-single-rate').value = '10';
+      setSalesVatMode('single', false);
       addSalesVatRow(10, "");
       document.getElementById('badge-loaded').classList.add('hidden');
 
@@ -1715,10 +1747,15 @@
       document.getElementById('badge-loaded').classList.remove('hidden');
       document.getElementById('inp-tot').value = rec.lordoZ ?? "";
       document.getElementById('sales-vat-list').innerHTML = "";
-      if (Array.isArray(rec.venditeRighe) && rec.venditeRighe.length) {
-        rec.venditeRighe.forEach(v => addSalesVatRow(Number(v.ivaPerc ?? 10), v.lordo ?? 0));
+      const savedSalesRows = Array.isArray(rec.venditeRighe) && rec.venditeRighe.length
+        ? rec.venditeRighe : [{ ivaPerc: Number(rec.ivaVperc || 10), lordo: rec.lordoZ ?? 0 }];
+      if (savedSalesRows.length > 1) {
+        setSalesVatMode('multiple', false);
+        savedSalesRows.forEach(v => addSalesVatRow(Number(v.ivaPerc ?? 10), v.lordo ?? 0));
       } else {
-        addSalesVatRow(Number(rec.ivaVperc || 10), rec.lordoZ ?? 0);
+        document.getElementById('sales-single-rate').value = String(Number(savedSalesRows[0]?.ivaPerc ?? 10));
+        setSalesVatMode('single', false);
+        addSalesVatRow(Number(savedSalesRows[0]?.ivaPerc ?? 10), "");
       }
 
       const pd = Array.isArray(rec.payDet) ? rec.payDet : legacyPayDet(rec);
@@ -2613,8 +2650,8 @@
     <button type="button" class="btn-print" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${reportEl.outerHTML}
-<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`;
 
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8;' });
@@ -2977,8 +3014,8 @@
     <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
   </div>
   ${htmlReport}
-<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>`);
         win.document.close();
         return true;
@@ -3297,7 +3334,7 @@
 
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2 restano compatibili; V14.2.4 ripristina anche le impostazioni quando presenti.
+      // I backup V1/V2 restano compatibili; V14.2.5 ripristina anche le impostazioni quando presenti.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
@@ -3386,6 +3423,6 @@
     })();
   </script>
 
-<!-- V14.2.4 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
-<!-- V14.2.4: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
+<!-- V14.2.5 Ultimate: intestazioni documenti personalizzabili e output senza branding software. -->
+<!-- V14.2.5: intestazione PDF personalizzabile, export senza marchio software e report contabili neutri. -->\n</body>
 </html>
