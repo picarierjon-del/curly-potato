@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V17.2 – Generalissimo Chromium Tested</title>
+  <title>Commander Elite Pro V17.4 – Generalissimo Edition (Definitivo)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -76,6 +76,22 @@
         text-align: left;
       }
     }
+    /* iOS Safari numeric fields: explicit contrast and decimal keyboard. */
+    #gen-fixed-costs, #gen-contribution {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      caret-color: #f8fafc !important;
+      color-scheme: dark;
+      opacity: 1 !important;
+      appearance: auto;
+      -webkit-appearance: none;
+    }
+    #gen-fixed-costs::placeholder, #gen-contribution::placeholder {
+      color: #94a3b8 !important;
+      -webkit-text-fill-color: #94a3b8 !important;
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -87,7 +103,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.1 GENERALISSIMO EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.4 GENERALISSIMO EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -99,7 +115,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.1 GENERALISSIMO EDITION</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.4 GENERALISSIMO EDITION</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -513,6 +529,11 @@
             Ripristina da Backup Automatico (dispositivo)
           </button>
 
+          <input type="file" id="verify-backup-file" accept=".json,application/json" class="hidden" onchange="handleVerifyBackupFile(this.files && this.files[0])">
+          <button type="button" onclick="document.getElementById('verify-backup-file').click()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 py-3.5 rounded-xl font-black uppercase text-xs transition-all border border-indigo-200">
+            Verifica Integrità File Backup (Dry-Run)
+          </button>
+
           <p class="text-[11px] text-slate-500 leading-4">
             Suggerimento: esporta spesso un backup JSON e salvalo su Drive/PC. L’import sovrascrive l’archivio sul dispositivo.
           </p>
@@ -549,8 +570,30 @@
           <select id="warehouse-filter" class="text-xs" onchange="renderWarehouse()"><option value="all">Tutti gli articoli</option><option value="low">Solo sotto scorta</option><option value="stock">Con giacenza</option></select>
         </div>
         <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="openManualWarehouseProduct()" class="bg-emerald-700 text-white px-3 py-2 rounded-xl text-[10px] font-black">+ NUOVO ARTICOLO</button>
           <button type="button" onclick="openWarehouseAdjustment()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-[10px] font-black">RETTIFICA / INVENTARIO</button>
           <button type="button" onclick="exportWarehouseCsv()" class="bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-[10px] font-black border">ESPORTA MAGAZZINO CSV</button>
+        </div>
+        <div id="warehouse-product-form" class="hidden rounded-xl bg-slate-50 border border-slate-300 p-3 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <strong id="warehouse-product-form-title" class="text-xs font-black uppercase text-slate-800">Nuovo articolo</strong>
+            <span class="text-[9px] text-slate-500">Catalogo manuale</span>
+          </div>
+          <input type="hidden" id="warehouse-edit-key">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="warehouse-edit-description" type="text" maxlength="160" placeholder="Descrizione articolo *" class="text-xs">
+            <input id="warehouse-edit-supplier" type="text" maxlength="120" placeholder="Fornitore (facoltativo)" class="text-xs">
+            <input id="warehouse-edit-code" type="text" maxlength="80" placeholder="Codice articolo / SKU" class="text-xs">
+            <input id="warehouse-edit-unit" type="text" maxlength="24" placeholder="Unità (kg, pz, L...)" class="text-xs">
+            <input id="warehouse-edit-price" type="number" inputmode="decimal" min="0" step="0.0001" placeholder="Ultimo prezzo netto unitario (€)" class="text-xs">
+            <input id="warehouse-edit-qty" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Giacenza iniziale" class="text-xs">
+            <input id="warehouse-edit-min" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Scorta minima" class="text-xs">
+          </div>
+          <p class="text-[9px] text-slate-500 mt-2">Gli articoli manuali non sono fatture e non generano IVA o costi fiscali. Il prezzo inserito è un riferimento gestionale netto.</p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="saveManualWarehouseProduct()" class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-[10px] font-black">SALVA ARTICOLO</button>
+            <button type="button" onclick="closeManualWarehouseProduct()" class="bg-white border px-4 py-2 rounded-lg text-[10px] font-bold">ANNULLA</button>
+          </div>
         </div>
         <div id="warehouse-adjust-form" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 mb-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -584,7 +627,7 @@
       <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.1 Generalissimo Edition · Commander Intelligence</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.4 Generalissimo Edition · Commander Intelligence</p>
             <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
           </div>
           <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
@@ -612,7 +655,7 @@
             <div class="flex flex-wrap justify-between items-center gap-2"><div><p class="text-[9px] font-black uppercase tracking-widest text-amber-300">Generalissimo Intelligence</p><b class="text-sm text-white">Radar strategico e controllo generale</b></div><button type="button" onclick="generalissimoRunIntegrity()" class="rounded-lg bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-black">VERIFICA INTEGRITÀ GENERALE</button></div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Break-even stimato</div><b id="gen-break-even" class="text-sm text-white">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Incidenza acquisti</div><b id="gen-cost-ratio" class="text-sm text-amber-200">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Scadenze 30 giorni</div><b id="gen-due-30" class="text-sm text-white">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Eventi audit</div><b id="gen-audit-count" class="text-sm text-white">0</b></div></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"><div class="rounded-lg bg-white/5 p-2"><b class="text-[10px] text-indigo-200 uppercase">Previsione liquidità 30 / 60 / 90 giorni</b><div id="gen-cash-forecast" class="mt-2 space-y-1 text-[10px] text-slate-200"></div></div><div class="rounded-lg bg-white/5 p-2"><b class="text-[10px] text-indigo-200 uppercase">Radar anomalie prioritarie</b><div id="gen-radar" class="mt-2 space-y-1 text-[10px] text-slate-200">Esecuzione in corso…</div></div></div>
-            <div class="rounded-lg bg-white/5 p-2 mt-3"><div class="flex justify-between gap-2 items-center"><b class="text-[10px] text-indigo-200 uppercase">Break-even gestionale</b><span class="text-[9px] text-slate-400">Valori mensili inseriti manualmente</span></div><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-[9px] text-slate-300">Costi fissi mensili (€)<input id="gen-fixed-costs" type="number" min="0" step="0.01" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="es. 12000"></label><label class="text-[9px] text-slate-300">Margine di contribuzione (%)<input id="gen-contribution" type="number" min="1" max="100" step="0.1" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="es. 65"></label></div><button type="button" onclick="generalissimoSaveBreakEven()" class="mt-2 rounded-lg bg-slate-700 px-3 py-2 text-[10px] font-black text-white">SALVA PARAMETRI E CALCOLA</button><p class="text-[9px] text-slate-400 mt-2">Stima gestionale, non utile netto né contabilità civilistica/fiscale. Inserire costi fissi completi e margine realistico; escludere l'IVA dal calcolo se i dati sono al netto.</p></div>
+            <div class="rounded-lg bg-white/5 p-2 mt-3"><div class="flex justify-between gap-2 items-center"><b class="text-[10px] text-indigo-200 uppercase">Break-even gestionale</b><span class="text-[9px] text-slate-400">Valori mensili inseriti manualmente</span></div><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-[9px] text-slate-300">Costi fissi mensili (€)<input id="gen-fixed-costs" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" class="w-full mt-1 rounded border border-slate-600 p-2" style="background-color:#0f172a!important;color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important;caret-color:#f8fafc; color-scheme:dark" placeholder="es. 12000"></label><label class="text-[9px] text-slate-300">Margine di contribuzione (%)<input id="gen-contribution" type="number" min="1" max="100" step="0.1" inputmode="decimal" autocomplete="off" class="w-full mt-1 rounded border border-slate-600 p-2" style="background-color:#0f172a!important;color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important;caret-color:#f8fafc; color-scheme:dark" placeholder="es. 65"></label></div><button type="button" onclick="generalissimoSaveBreakEven()" class="mt-2 rounded-lg bg-slate-700 px-3 py-2 text-[10px] font-black text-white">SALVA PARAMETRI E CALCOLA</button><p class="text-[9px] text-slate-400 mt-2">Stima gestionale, non utile netto né contabilità civilistica/fiscale. Inserire costi fissi completi e margine realistico; escludere l'IVA dal calcolo se i dati sono al netto.</p></div>
             <div class="flex flex-wrap gap-2 mt-3"><button type="button" onclick="generalissimoExportReport()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-black text-white">ESPORTA RAPPORTO DIREZIONALE</button><button type="button" onclick="generalissimoShowAudit()" class="rounded-lg bg-slate-700 px-3 py-2 text-[10px] font-black text-white">MOSTRA AUDIT TRAIL</button></div><div id="gen-audit-view" class="hidden mt-2 max-h-48 overflow-auto space-y-1 text-[9px] text-slate-300"></div><div id="gen-integrity-result" class="mt-2 text-[10px] text-slate-300">Integrità non ancora verificata.</div>
           </div>
           <div class="rounded-xl bg-indigo-950/80 border border-indigo-400/25 p-3">
@@ -976,7 +1019,7 @@
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '17.2-GENERALISSIMO-CHROMIUM-TESTED';
+    const MASTER_EDITION = '17.4-GENERALISSIMO-DEFINITIVO';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -1934,7 +1977,7 @@
       try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog).then(ok => { if (!ok) console.warn('KV IDB catalogo non confermato'); }).catch(err => console.warn('KV IDB catalogo:', err)); } renderPurchaseCatalogStatus(); return true; }
       catch (e) { console.error('Salvataggio catalogo acquisti:', e); alert('Spazio dispositivo insufficiente: esporta un backup e libera memoria.'); return false; }
     }
-    function csvCell(v) { const x=String(v ?? ''); return /[;",\n\r]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
+    function csvCell(v) { const raw=String(v ?? ''); const safe=/^[=+\-@\t\r]/.test(raw) ? "'"+raw : raw; return /[;",\n\r]/.test(safe) ? '"'+safe.replace(/"/g,'""')+'"' : safe; }
     function downloadInvoiceCsvTemplate() {
       const rows=[['fornitore','data','numero_fattura','codice_articolo','descrizione','quantita','unita_misura','prezzo_unitario_netto','iva_percento','imponibile_riga','iva_riga','totale_lordo_riga'],['Esempio Fornitore','2026-12-18','FT-001','MOZ001','Mozzarella fiordilatte',10,'kg',6.50,4,65,2.60,67.60]];
       const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
@@ -1952,6 +1995,25 @@
     }
     function numCsv(v) { if(typeof v==='number')return v; let s=String(v??'').trim().replace(/\s/g,'').replace(/€/g,''); if(s.includes(',')&&s.includes('.')) s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,''); else s=s.replace(',','.'); const n=Number(s); return Number.isFinite(n)?n:NaN; }
     function normProductKey(supplier,code,description,unit) { return [supplier,code||description,unit||''].map(x=>String(x||'').trim().toLocaleLowerCase('it-IT')).join('|'); }
+    function findCatalogProductForPurchase(supplier, code, description, unit){
+      const exactKey=normProductKey(supplier,code,description,unit);
+      const exact=purchaseCatalog.find(x=>x.key===exactKey);
+      if(exact)return exact;
+      const norm=v=>String(v||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,'');
+      const c=norm(code), u=norm(unit), sup=norm(supplier);
+      if(c){
+        const byCode=purchaseCatalog.filter(x=>!x.archived&&norm(x.code)===c&&norm(x.unit)===u&&
+          (x.manual===true||norm(x.supplier)===sup||norm(x.supplier)==='manuale'));
+        if(byCode.length===1)return byCode[0];
+      }
+      const d=norm(description);
+      if(d){
+        const byDescription=purchaseCatalog.filter(x=>!x.archived&&!x.code&&norm(x.description)===d&&norm(x.unit)===u&&
+          (x.manual===true||norm(x.supplier)===sup||norm(x.supplier)==='manuale'));
+        if(byDescription.length===1)return byDescription[0];
+      }
+      return null;
+    }
     async function handlePurchaseDocumentCsv(file) {
       if (!file) return;
       const choice = prompt('Come vuoi registrare questo documento?\n\n1 = DDT provvisorio (non fiscale)\n2 = Fattura (solo se il documento è una vera fattura)\n\nInserisci 1 oppure 2:');
@@ -1974,9 +2036,9 @@
           await handleDdtCsv(file);
         } else if(hasDdtHeader && !hasInvoiceHeader) {
           const force = confirm(
-            'ATTENZIONE: il documento selezionato risulta essere un DDT, non una fattura.\\n\\n' +
-            'Se confermi, il gestionale lo registrerà nel registro acquisti come FATTURA CLASSIFICATA MANUALMENTE, calcolando imponibile e IVA a credito secondo le aliquote del CSV.\\n\\n' +
-            'La classificazione manuale non trasforma il DDT in una fattura fiscale e non certifica il diritto alla detrazione IVA. Il documento resterà marcato per verifica contabile.\\n\\n' +
+            'ATTENZIONE: il documento selezionato risulta essere un DDT, non una fattura.\n\n' +
+            'Se confermi, il gestionale lo registrerà nel registro acquisti come FATTURA CLASSIFICATA MANUALMENTE, calcolando imponibile e IVA a credito secondo le aliquote del CSV.\n\n' +
+            'La classificazione manuale non trasforma il DDT in una fattura fiscale e non certifica il diritto alla detrazione IVA. Il documento resterà marcato per verifica contabile.\n\n' +
             'Vuoi procedere comunque?'
           );
           if(!force) return;
@@ -2119,7 +2181,7 @@
         }
 
         const manualDdtNotice = options.forcedDdtAsInvoice
-          ? '\\n⚠️ CLASSIFICAZIONE MANUALE: il file originale è un DDT. Verrà registrato nel gestionale come fattura ai fini del calcolo gestionale di imponibile e IVA, ma resterà segnalato come DDT classificato manualmente e da verificare con il commercialista. Questa scelta non attribuisce al DDT validità fiscale né diritto automatico alla detrazione IVA.\\n'
+          ? '\n⚠️ CLASSIFICAZIONE MANUALE: il file originale è un DDT. Verrà registrato nel gestionale come fattura ai fini del calcolo gestionale di imponibile e IVA, ma resterà segnalato come DDT classificato manualmente e da verificare con il commercialista. Questa scelta non attribuisce al DDT validità fiscale né diritto automatico alla detrazione IVA.\n'
           : '';
         const previewMsg = `${isOverwrite ? 'AGGIORNAMENTO (SOVRASCRITTURA)' : 'Anteprima importazione'}\n` +
           `${manualDdtNotice}` +
@@ -2138,8 +2200,7 @@
           const oldInv = purchaseInvoices[existingInvIdx];
           // Storna movimenti magazzino della vecchia fattura
           (oldInv.lines || []).forEach(ol => {
-            const oKey = normProductKey(oldInv.supplier, ol.code, ol.description, ol.unit);
-            const oProd = purchaseCatalog.find(x => x.key === oKey);
+            const oProd = findCatalogProductForPurchase(oldInv.supplier, ol.code, ol.description, ol.unit);
             if (oProd) {
               oProd.qtyPurchased = Math.max(0, fix((oProd.qtyPurchased || 0) - (Number(ol.qty) || 0)));
               oProd.history = (oProd.history || []).filter(h =>
@@ -2160,10 +2221,18 @@
         let added = 0;
         for (const item of parsed) {
           const key = normProductKey(item.supplier, item.code, item.description, item.unit);
-          let product = purchaseCatalog.find(x => x.key === key);
+          let product = findCatalogProductForPurchase(item.supplier, item.code, item.description, item.unit);
           if (!product) {
-            product = { key, supplier: item.supplier, code: item.code, description: item.description, unit: item.unit, qtyPurchased: 0, history: [] };
+            product = { key, supplier: item.supplier, code: item.code, description: item.description, unit: item.unit, qtyPurchased: 0, history: [], manual: false };
             purchaseCatalog.push(product);
+          } else {
+            // Link imported invoice line to the existing manual catalog item without changing its stable key.
+            product.supplier = item.supplier || product.supplier;
+            if (item.code) product.code = item.code;
+            if (item.description) product.description = item.description;
+            if (item.unit) product.unit = item.unit;
+            product.manual = product.manual === true;
+            product.linkedToInvoice = true;
           }
           const prevHist = (product.history || []).filter(h => h.unitPriceNet > 0).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
           if (prevHist) {
@@ -2182,7 +2251,7 @@
           product.qtyPurchased = fix((product.qtyPurchased || 0) + item.qty);
           product.lastPurchaseDate = item.date;
           product.lastUnitPriceNet = item.unitPriceNet;
-          product.history.push({ ...item, importedAt: new Date().toISOString() });
+          product.history.push({ ...item, source: 'fattura-importata', importedAt: new Date().toISOString() });
           added++;
         }
         savePurchaseCatalog();
@@ -2221,9 +2290,9 @@
 
         // 6. CARICO AUTOMATICO QUANTITÀ IN MAGAZZINO COME ACQUISTI
         for (const item of parsed) {
-          const key = normProductKey(item.supplier, item.code, item.description, item.unit);
-          const prod = purchaseCatalog.find(x => x.key === key);
+          const prod = findCatalogProductForPurchase(item.supplier, item.code, item.description, item.unit);
           if (prod) {
+            const key = prod.key;
             const wItem = warehouseItemFor(prod);
             const before = Number(wItem.qty) || 0;
             const after = Number((before + item.qty).toFixed(3));
@@ -2490,7 +2559,7 @@
           try { renderWarehouse(); renderPurchaseCatalogStatus(); renderDdtArchive(); } catch(uiErr) { console.warn('Aggiornamento UI dopo rollback DDT:',uiErr); }
         }
         if(status) status.textContent='Import DDT non riuscito: '+e.message+(rollbackOk?' Archivi ripristinati.':' ATTENZIONE: ripristino storage non verificato.');
-        alert('Import DDT non riuscito: '+e.message+'\\n'+(rollbackOk?'Archivi ripristinati allo stato precedente.':'ATTENZIONE: ripristino storage non verificato. Esporta un backup e verifica gli archivi.'));
+        alert('Import DDT non riuscito: '+e.message+'\n'+(rollbackOk?'Archivi ripristinati allo stato precedente.':'ATTENZIONE: ripristino storage non verificato. Esporta un backup e verifica gli archivi.'));
       } finally {const inp=document.getElementById('purchase-document-csv-file');if(inp)inp.value='';}
     }
 
@@ -2539,11 +2608,87 @@
       if (!warehouseState.items[p.key]) warehouseState.items[p.key] = {key:p.key,qty:0,min:0,updatedAt:null};
       return warehouseState.items[p.key];
     }
+    function warehouseSafeKey(value){
+      return String(value||'').trim().toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
+    }
+    function openManualWarehouseProduct(key){
+      const form=document.getElementById('warehouse-product-form');
+      const p=key?purchaseCatalog.find(x=>x.key===key):null;
+      if(key&&!p){alert('Articolo non trovato. Aggiorna il magazzino e riprova.');return;}
+      document.getElementById('warehouse-product-form-title').textContent=p?'Modifica articolo':'Nuovo articolo';
+      document.getElementById('warehouse-edit-key').value=p?p.key:'';
+      document.getElementById('warehouse-edit-description').value=p?.description||'';
+      document.getElementById('warehouse-edit-supplier').value=p?.supplier||'';
+      document.getElementById('warehouse-edit-code').value=p?.code||'';
+      document.getElementById('warehouse-edit-unit').value=p?.unit||'pz';
+      document.getElementById('warehouse-edit-price').value=p&&Number(p.lastUnitPriceNet)>0?p.lastUnitPriceNet:'';
+      const w=p?warehouseItemFor(p):null;
+      document.getElementById('warehouse-edit-qty').value=w?Number(w.qty)||0:0;
+      document.getElementById('warehouse-edit-min').value=w?Number(w.min)||0:0;
+      form.classList.remove('hidden');
+      form.scrollIntoView({behavior:'smooth',block:'nearest'});
+      document.getElementById('warehouse-edit-description').focus();
+    }
+    function closeManualWarehouseProduct(){
+      document.getElementById('warehouse-product-form')?.classList.add('hidden');
+    }
+    function saveManualWarehouseProduct(){
+      const get=id=>document.getElementById(id);
+      const oldKey=get('warehouse-edit-key').value;
+      const description=get('warehouse-edit-description').value.trim();
+      const supplier=get('warehouse-edit-supplier').value.trim()||'Manuale';
+      const code=get('warehouse-edit-code').value.trim();
+      const unit=get('warehouse-edit-unit').value.trim()||'pz';
+      const priceRaw=get('warehouse-edit-price').value;
+      const qtyRaw=get('warehouse-edit-qty').value;
+      const minRaw=get('warehouse-edit-min').value;
+      const price=priceRaw===''?null:Number(priceRaw), qty=qtyRaw===''?0:Number(qtyRaw), min=minRaw===''?0:Number(minRaw);
+      if(!description){alert('Inserisci la descrizione dell’articolo.');return;}
+      if((price!==null&&(!Number.isFinite(price)||price<0))||!Number.isFinite(qty)||qty<0||!Number.isFinite(min)||min<0){alert('Prezzo, giacenza e scorta minima devono essere numeri validi e non negativi.');return;}
+      let p=oldKey?purchaseCatalog.find(x=>x.key===oldKey):null;
+      if(!p){
+        const base=warehouseSafeKey(code||description)||('articolo-'+Date.now());
+        let key='manual-'+base, n=1;
+        while(purchaseCatalog.some(x=>x.key===key)) key='manual-'+base+'-'+(++n);
+        p={key,supplier,code,description,unit,qtyPurchased:0,history:[],manual:true,createdAt:new Date().toISOString()};
+        purchaseCatalog.push(p);
+        warehouseState.items[key]={key,qty:Number(qty.toFixed(3)),min:Number(min.toFixed(3)),updatedAt:new Date().toISOString()};
+        warehouseState.movements.push({key,date:new Date().toISOString().slice(0,10),type:'carico-iniziale-manuale',delta:Number(qty.toFixed(3)),before:0,after:Number(qty.toFixed(3))});
+      } else {
+        const oldQty=Number(warehouseItemFor(p).qty)||0;
+        const oldPrice=Number(p.lastUnitPriceNet)||0;
+        p.description=description;p.supplier=supplier;p.code=code;p.unit=unit;p.manual=p.manual===true;
+        const w=warehouseItemFor(p);
+        w.qty=Number(qty.toFixed(3));w.min=Number(min.toFixed(3));w.updatedAt=new Date().toISOString();
+        if(oldQty!==w.qty) warehouseState.movements.push({key:p.key,date:new Date().toISOString().slice(0,10),type:'modifica-giacenza-manuale',delta:Number((w.qty-oldQty).toFixed(3)),before:oldQty,after:w.qty});
+        if(price!==null&&price!==oldPrice){
+          if(!Array.isArray(p.history))p.history=[];
+          p.history.push({date:new Date().toISOString().slice(0,10),supplier,unitPriceNet:price,source:'modifica-manuale'});
+          p.lastUnitPriceNet=price;
+        }
+      }
+      if(price!==null&&!oldKey){
+        p.lastUnitPriceNet=price;
+        p.history=[{date:new Date().toISOString().slice(0,10),supplier,unitPriceNet:price,source:'inserimento-manuale'}];
+      }
+      if(!savePurchaseCatalog())return;
+      if(!saveWarehouseState())return;
+      closeManualWarehouseProduct();
+      renderWarehouse();
+      alert(oldKey?'Articolo aggiornato.':'Articolo inserito nel magazzino.');
+    }
+    function deleteWarehouseProduct(key){
+      const p=purchaseCatalog.find(x=>x.key===key);if(!p)return;
+      if(!confirm('Archiviare “'+p.description+'”? L’articolo verrà nascosto dal magazzino ma lo storico prezzi e i movimenti saranno conservati.'))return;
+      p.archived=true;p.archivedAt=new Date().toISOString();
+      if(!savePurchaseCatalog())return;
+      renderWarehouse();
+    }
     function openWarehouseAdjustment(){
       const form=document.getElementById('warehouse-adjust-form');
       const sel=document.getElementById('warehouse-product');
-      sel.innerHTML=purchaseCatalog.map(p=>`<option value="${escapeHtml(p.key)}">${escapeHtml(p.description)} · ${escapeHtml(p.supplier)} (${escapeHtml(p.unit)})</option>`).join('');
-      if(!purchaseCatalog.length){alert('Importa prima una fattura con gli articoli.');return;}
+      sel.innerHTML=purchaseCatalog.filter(p=>!p.archived).map(p=>`<option value="${escapeHtml(p.key)}">${escapeHtml(p.description)} · ${escapeHtml(p.supplier)} (${escapeHtml(p.unit)})</option>`).join('');
+      if(!purchaseCatalog.some(p=>!p.archived)){alert('Inserisci prima un articolo manualmente oppure importa una fattura.');return;}
       form.classList.remove('hidden');
     }
     function saveWarehouseAdjustment(){
@@ -2562,15 +2707,16 @@
       const list=document.getElementById('warehouse-list'); if(!list)return;
       const q=(document.getElementById('warehouse-search')?.value||'').toLocaleLowerCase('it-IT');
       const filter=document.getElementById('warehouse-filter')?.value||'all';
-      const rows=purchaseCatalog.map(p=>({p,w:warehouseItemFor(p)})).filter(({p,w})=>{
+      const activeCatalog=purchaseCatalog.filter(p=>!p.archived);
+      const rows=activeCatalog.map(p=>({p,w:warehouseItemFor(p)})).filter(({p,w})=>{
         const match=[p.description,p.code,p.supplier].join(' ').toLocaleLowerCase('it-IT').includes(q);
         return match&&(filter==='all'||(filter==='low'&&w.min>0&&w.qty<=w.min)||(filter==='stock'&&w.qty>0));
       });
-      const low=purchaseCatalog.filter(p=>{const w=warehouseItemFor(p);return w.min>0&&w.qty<=w.min;}).length;
-      const value=purchaseCatalog.reduce((s,p)=>s+(Number(warehouseItemFor(p).qty)||0)*(Number(p.lastUnitPriceNet)||0),0);
-      const rises=purchaseCatalog.reduce((s,p)=>s+(p.history||[]).filter((h,i,a)=>i>0&&h.unitPriceNet>a[i-1].unitPriceNet).length,0);
-      document.getElementById('warehouse-count').textContent=purchaseCatalog.length+' articoli';
-      document.getElementById('warehouse-kpi-items').textContent=purchaseCatalog.length;
+      const low=activeCatalog.filter(p=>{const w=warehouseItemFor(p);return w.min>0&&w.qty<=w.min;}).length;
+      const value=activeCatalog.reduce((s,p)=>s+(Number(warehouseItemFor(p).qty)||0)*(Number(p.lastUnitPriceNet)||0),0);
+      const rises=activeCatalog.reduce((s,p)=>{const fh=(p.history||[]).filter(h=>Number(h.unitPriceNet)>0&&h.source!=='modifica-manuale'&&h.source!=='inserimento-manuale');return s+fh.filter((h,i,a)=>i>0&&h.unitPriceNet>a[i-1].unitPriceNet).length;},0);
+      document.getElementById('warehouse-count').textContent=activeCatalog.length+' articoli';
+      document.getElementById('warehouse-kpi-items').textContent=activeCatalog.length;
       document.getElementById('warehouse-kpi-low').textContent=low;
       document.getElementById('warehouse-kpi-value').textContent=euro(value);
       document.getElementById('warehouse-kpi-rises').textContent=rises;
@@ -2578,8 +2724,13 @@
         const price=Number(p.lastUnitPriceNet)||0, lowStock=w.min>0&&w.qty<=w.min;
         return `<div class="rounded-xl border ${lowStock?'border-amber-300 bg-amber-50':'border-slate-200 bg-white'} p-3">
           <div class="flex justify-between gap-2"><strong class="text-[11px]">${escapeHtml(p.description)}</strong><span class="text-[10px] font-black ${lowStock?'text-amber-700':'text-slate-600'}">${lowStock?'SCORTA BASSA':'MAGAZZINO'}</span></div>
-          <div class="text-[10px] text-slate-500 mt-1">${escapeHtml(p.supplier)} · ${escapeHtml(p.unit)} ${p.code?'· '+escapeHtml(p.code):''}</div>
+          <div class="text-[10px] text-slate-500 mt-1">${escapeHtml(p.supplier)} · ${escapeHtml(p.unit)} ${p.code?'· '+escapeHtml(p.code):''} · ${p.manual?'ARTICOLO MANUALE':'CATALOGO ACQUISTI'}</div>
           <div class="grid grid-cols-3 gap-2 mt-2 text-[10px]"><div>Giacenza<br><b>${Number(w.qty||0).toLocaleString('it-IT')} ${escapeHtml(p.unit)}</b></div><div>Scorta min.<br><b>${Number(w.min||0).toLocaleString('it-IT')} ${escapeHtml(p.unit)}</b></div><div>Ultimo prezzo netto<br><b>${euro(price)}/${escapeHtml(p.unit)}</b></div></div>
+          <div class="mt-2 text-[9px] text-slate-500">${(p.history||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3).map(h=>`${escapeHtml(h.date||'—')} · ${euro(Number(h.unitPriceNet)||0)}/${escapeHtml(h.unit||p.unit)} · ${h.source==='fattura-importata'?'FATTURA':h.source==='modifica-manuale'||h.source==='inserimento-manuale'?'MANUALE':'STORICO'}`).join('<br>')}</div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="openManualWarehouseProduct('${escapeHtml(p.key)}')" class="bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-[9px] font-black border">MODIFICA / PREZZO</button>
+            <button type="button" onclick="deleteWarehouseProduct('${escapeHtml(p.key)}')" class="bg-red-50 text-red-700 px-3 py-2 rounded-lg text-[9px] font-black border border-red-200">ARCHIVIA</button>
+          </div>
         </div>`;
       }).join(''):'<p class="text-[10px] text-slate-500">Nessun articolo corrisponde al filtro. Importa una fattura per creare il catalogo.</p>';
       renderWarehouseHistory();
@@ -5172,12 +5323,49 @@
       const fixedInput=document.getElementById('gen-fixed-costs'),contribInput=document.getElementById('gen-contribution');if(fixedInput&&document.activeElement!==fixedInput)fixedInput.value=cfg.fixedCosts??'';if(contribInput&&document.activeElement!==contribInput)contribInput.value=cfg.contribution??'';
     }
     function generalissimoRunIntegrity(){const checks=[];try{const health=masterDataHealth();checks.push({name:'Diagnostica archivio',ok:health.problems===0,detail:`${health.problems} anomalie`});const doc=masterDocumentReconciliation();checks.push({name:'Riconciliazione documenti',ok:doc.ambiguous===0,detail:`${doc.linked} collegate · ${doc.unlinked} da verificare · ${doc.ambiguous} ambigue`});const plan=masterReadPlan(),badDue=plan.dueItems.filter(x=>!x.id||!x.supplier||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.dueDate||''))||!Number.isFinite(x.amount)||x.amount<=0||x.paidAmount>x.amount+0.01).length;checks.push({name:'Scadenzario e pagamenti parziali',ok:badDue===0,detail:`${plan.dueItems.length} scadenze · ${badDue} record non validi`});const payload=buildBackupPayload();const saved=payload?.data?.settings?.masterFinancialPlan,config=payload?.data?.settings?.generalissimoConfig,audit=payload?.data?.settings?.generalissimoAudit;checks.push({name:'Backup completo',ok:!!payload?.data&&!!saved&&Array.isArray(saved.dueItems)&&!!config&&Array.isArray(audit),detail:'Budget, scadenze, parametri e audit presenti nel payload'});const json=JSON.stringify(payload),parsed=JSON.parse(json);checks.push({name:'Serializzazione e rilettura JSON',ok:!!parsed?.data?.settings?.masterFinancialPlan,detail:`${json.length} caratteri; round-trip JSON eseguito`});const result=document.getElementById('gen-integrity-result');if(result)result.innerHTML=checks.map(c=>`<div class="${c.ok?'text-emerald-300':'text-amber-200'}">${c.ok?'✓':'⚠'} ${escapeHtml(c.name)}: ${escapeHtml(c.detail)}</div>`).join('')+'<p class="text-slate-400 mt-1">Controllo locale non distruttivo. Le fatture non collegate sono evidenze da verificare, non errori automaticamente bloccanti. Non sostituisce il test di ripristino su una copia e il collaudo browser completo.</p>';genAuditAdd('INTEGRITY_SCAN',checks.map(c=>c.name+':'+c.detail).join('; '));generalissimoRender();return checks;}catch(e){const result=document.getElementById('gen-integrity-result');if(result)result.textContent='Errore durante il controllo: '+e.message;return [{ok:false,error:String(e)}];}}
-    function generalissimoExportReport(){const now=new Date(),plan=masterReadPlan(),cfg=genCfg(),health=masterDataHealth(),docs=masterDocumentReconciliation(),report={app:'Commander Elite PRO',version:'17.2-GENERALISSIMO-CHROMIUM-TESTED',generatedAt:now.toISOString(),period:{from:toISODate(new Date(now.getFullYear(),now.getMonth(),1)),to:toISODate(now)},integrity:health,documents:docs,financialPlan:plan,breakEven:cfg,audit:genAudit().slice(-100),note:'Report gestionale non sostitutivo di contabilità e dichiarazioni fiscali.'};genAuditAdd('EXPORT_REPORT','Generato rapporto direzionale');downloadJson(`Commander_Generalissimo_Report_${toISODate(now)}.json`,report);}
+    function generalissimoExportReport(){const now=new Date(),plan=masterReadPlan(),cfg=genCfg(),health=masterDataHealth(),docs=masterDocumentReconciliation(),report={app:'Commander Elite PRO',version:'17.4-GENERALISSIMO-DEFINITIVO',generatedAt:now.toISOString(),period:{from:toISODate(new Date(now.getFullYear(),now.getMonth(),1)),to:toISODate(now)},integrity:health,documents:docs,financialPlan:plan,breakEven:cfg,audit:genAudit().slice(-100),note:'Report gestionale non sostitutivo di contabilità e dichiarazioni fiscali.'};genAuditAdd('EXPORT_REPORT','Generato rapporto direzionale');downloadJson(`Commander_Generalissimo_Report_${toISODate(now)}.json`,report);}
     function generalissimoShowAudit(){const el=document.getElementById('gen-audit-view');if(!el)return;el.classList.toggle('hidden');el.innerHTML=genAudit().slice().reverse().slice(0,100).map(x=>`<div class="border-b border-white/10 py-1"><b>${escapeHtml(new Date(x.at).toLocaleString('it-IT'))}</b> · ${escapeHtml(x.type)} · ${escapeHtml(x.detail)}</div>`).join('')||'Nessun evento registrato.';}
     const _genSaveDay=salvaData;salvaData=async function(btn){const before=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);const result=await _genSaveDay(btn);const after=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);if(after&&after.updatedAt!==before?.updatedAt)genAuditAdd('DAILY_RECORD',`Registrazione giornata ${after.data} · incasso ${euro(after.lordoZ||0)}`);return result;};
     const _genBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_genBuildBackup();p.meta.version=MASTER_EDITION;p.data.settings=p.data.settings||{};p.data.settings.generalissimoConfig=genCfg();p.data.settings.generalissimoAudit=genAudit().slice(-1000);return p;};
     const _genApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _genApplyBackup(payload);const cfg=payload?.data?.settings?.generalissimoConfig,a=payload?.data?.settings?.generalissimoAudit;if(cfg&&typeof cfg==='object')localStorage.setItem(GEN_CFG_KEY,JSON.stringify(cfg));if(Array.isArray(a))localStorage.setItem(GEN_AUDIT_KEY,JSON.stringify(a.slice(-1000)));genAuditAdd('BACKUP_RESTORE','Ripristino backup completato');return result;};
     // Generalissimo UI is refreshed by the shared aggiornaStatsDash lifecycle.
+
+    function handleVerifyBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const payload = JSON.parse(String(e.target.result || ''));
+          const v = validateBackupPayload(payload);
+          if (!v.ok) {
+            alert('❌ Backup NON valido: ' + v.msg);
+            return;
+          }
+          const d = payload.data || {};
+          const days = Array.isArray(d.db) ? d.db.length : 0;
+          const invs = Array.isArray(d.purchaseInvoices) ? d.purchaseInvoices.length : 0;
+          const ddts = Array.isArray(d.purchaseDdts) ? d.purchaseDdts.length : 0;
+          const cat = Array.isArray(d.purchaseCatalog) ? d.purchaseCatalog.length : 0;
+          const dues = Array.isArray(d.settings?.masterFinancialPlan?.dueItems) ? d.settings.masterFinancialPlan.dueItems.length : 0;
+          const audit = Array.isArray(d.settings?.generalissimoAudit) ? d.settings.generalissimoAudit.length : 0;
+          alert(
+            '✅ Backup INTEGRO e ripristinabile (dry-run senza modifiche):\n' +
+            `• Schema: ${payload.meta?.schema || 'n/d'} · Versione: ${payload.meta?.version || 'n/d'}\n` +
+            `• Giornate: ${days} · Articoli catalogo: ${cat}\n` +
+            `• Fatture: ${invs} · DDT: ${ddts}\n` +
+            `• Scadenze: ${dues} · Eventi audit: ${audit}`
+          );
+          if (typeof genAuditAdd === 'function') genAuditAdd('BACKUP_DRY_RUN', `Verificato ${file.name} (${days}g, ${invs} fatture)`);
+        } catch (err) {
+          alert('❌ File JSON corrotto o non leggibile: ' + (err?.message || err));
+        } finally {
+          const inp = document.getElementById('verify-backup-file');
+          if (inp) inp.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
     window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,addPayment:masterRegisterDuePayment};
 
 </script>
