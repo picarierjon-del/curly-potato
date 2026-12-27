@@ -5235,21 +5235,47 @@
     }
     function masterToggleDue(id){const p=masterReadPlan(),x=p.dueItems.find(z=>z.id===id);if(!x)return;if(masterNormalizeDueItem(x).remaining>0.009){masterRegisterDuePayment(id);return;}alert("La scadenza risulta già saldata. Per correggere un pagamento, modifica lo scadenzario e l'audit con attenzione.");}
     function masterDeleteDue(id){const p=masterReadPlan(),x=p.dueItems.find(z=>z.id===id);if(!x)return;if(!confirm(`Eliminare la scadenza di ${x.supplier} per ${euro(x.amount)}? L'operazione non elimina la fattura collegata.`))return;p.dueItems=p.dueItems.filter(z=>z.id!==id);masterWritePlan(p);genAuditAdd('DUE_DELETE',`${x.supplier} · ${euro(x.amount)} · ${x.invoiceNumber||'senza fattura collegata'}`);masterRenderCashflow();}
+    function masterInvoiceDueDate(inv){
+      const explicit=String(inv?.dueDate||inv?.paymentDueDate||inv?.scadenza||inv?.dataScadenza||'').slice(0,10);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(explicit)&&!Number.isNaN(Date.parse(explicit)))return {date:explicit,estimated:false};
+      const base=String(inv?.date||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(base)||Number.isNaN(Date.parse(base)))return {date:'',estimated:true};
+      const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+30);
+      return {date:toISODate(d),estimated:true};
+    }
+    function masterAutoInvoiceCommitments(){
+      const plan=masterReadPlan(),manualByInvoice=new Map();
+      plan.dueItems.forEach(x=>{if(x.invoiceId)manualByInvoice.set(String(x.invoiceId),masterNormalizeDueItem(x));});
+      return (purchaseInvoices||[]).filter(inv=>inv&&inv.id&&Number(inv.grossTotal)>0).map(inv=>{
+        const linked=manualByInvoice.get(String(inv.id));
+        const due=masterInvoiceDueDate(inv);
+        const gross=fix(Number(inv.grossTotal)||0);
+        const paidFromInvoice=Math.max(0,Math.min(gross,fix(Number(inv.paidAmount)||0)));
+        const paidFromStatus=inv.paid===true||inv.status==='paid'?gross:paidFromInvoice;
+        const manualPaid=linked?linked.paidAmount:0;
+        const paid=Math.max(paidFromStatus,manualPaid);
+        const remaining=fix(Math.max(0,gross-paid));
+        return {id:'auto_'+String(inv.id),invoiceId:String(inv.id),supplier:inv.supplier||'Fornitore non specificato',invoiceNumber:inv.number||'',amount:gross,paidAmount:paid,remaining,dueDate:linked?.dueDate||due.date,estimated:due.estimated&&!linked,source:'fattura-archivio',linkedManual:!!linked};
+      }).filter(x=>x.remaining>0.009&&x.dueDate);
+    }
     function masterCashProjection(days){
       const p=masterReadPlan(),now=new Date(),today=toISODate(now),from=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()-89)),agg=getRangeAgg(from,today);
       const records=getRangeRecords(from,today);let cashOut=0;records.forEach(r=>{cashOut+=Math.max(0,Number(r.uscCash)||0);});
       const calendarDays=90,dailyIn=Number(agg.lordo||0)/calendarDays,dailyCashOut=cashOut/calendarDays,cut=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()+days));
-      const commitments=p.dueItems.map(masterNormalizeDueItem).filter(x=>x.dueDate&&x.dueDate<=cut).reduce((a,x)=>a+x.remaining,0);
+      const manual=p.dueItems.map(masterNormalizeDueItem);
+      const auto=masterAutoInvoiceCommitments().filter(x=>!manual.some(m=>String(m.invoiceId||'')===String(x.invoiceId)));
+      const all=[...manual,...auto];
+      const commitments=all.filter(x=>x.dueDate&&x.dueDate<=cut).reduce((a,x)=>a+Math.max(0,Number(x.remaining)||0),0);
       const opening=p.openingCash===null||p.openingCash===undefined?null:Number(p.openingCash);
       const operating=fix((dailyIn-dailyCashOut)*days),balance=opening===null?null:fix(opening+operating-commitments);
-      return {days,opening,dailyIn,dailyCashOut,operating,commitments,balance,activeDays:agg.activeDays||0,from,to:today,cut};
+      return {days,opening,dailyIn,dailyCashOut,operating,commitments,balance,activeDays:agg.activeDays||0,from,to:today,cut,autoCommitments:auto.length,estimatedCommitments:all.filter(x=>x.estimated&&x.dueDate<=cut).length};
     }
     function masterRenderCashflow(){
       const p=masterReadPlan(),op=document.getElementById('master-opening-cash');if(op&&document.activeElement!==op)op.value=p.openingCash??'';
       const invoiceSelect=document.getElementById('master-due-invoice');if(invoiceSelect){const selected=invoiceSelect.value;invoiceSelect.innerHTML='<option value="">Nessun collegamento documentale</option>'+(purchaseInvoices||[]).map(i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.supplier)} · ${escapeHtml(i.number)} · ${escapeHtml(i.date)} · ${euro(i.grossTotal||0)}</option>`).join('');invoiceSelect.value=selected;}
       const projections=[30,60,90].map(masterCashProjection),forecast=document.getElementById('master-cashflow-forecast');
-      if(forecast)forecast.innerHTML=projections.map(x=>`<div class="flex justify-between gap-2"><span><b>${x.days} giorni</b> · impegni residui ${euro(x.commitments)}</span><b class="${x.balance!==null&&x.balance<0?'text-red-300':'text-emerald-300'}">${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`).join('')+`<p class="text-slate-400 mt-2">Stima prudenziale: media per giorno di calendario degli incassi meno uscite di cassa registrate negli ultimi 90 giorni, meno scadenze residue inserite (incluse quelle scadute). Non include incassi futuri certi, pagamenti non inseriti, ritardi POS o movimenti bancari non registrati. I pagamenti segnati qui sono solo stato scadenzario: registra il movimento anche nella prima nota.</p>`;
-      const list=document.getElementById('master-due-list');if(list){const rows=p.dueItems.slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));list.innerHTML=rows.length?rows.map(raw=>{const x=masterNormalizeDueItem(raw),link=x.invoiceId?` · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}`:' · non collegata';const history=x.payments.length?`<div class="text-slate-400 mt-1">Pagamenti: ${x.payments.map(v=>`${escapeHtml(v.date)} ${euro(v.amount)}`).join(' · ')}</div>`:'';return `<div class="rounded-lg bg-white/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)}${link}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="${x.remaining>0?'text-amber-300':'text-emerald-300'}">residuo ${euro(x.remaining)}</b></span><span class="flex gap-2"><button type="button" onclick="masterRegisterDuePayment('${escapeHtml(x.id)}')" class="underline" ${x.remaining<=0?'disabled':''}>Registra pagamento</button><button type="button" onclick="masterDeleteDue('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>${history}</div>`;}).join(''):'<p class="text-slate-400">Nessuna scadenza inserita.</p>';}
+      if(forecast)forecast.innerHTML=projections.map(x=>`<div class="flex justify-between gap-2"><span><b>${x.days} giorni</b> · impegni automatici/manuali ${euro(x.commitments)}${x.estimatedCommitments?` · ${x.estimatedCommitments} stime`:''}</span><b class="${x.balance!==null&&x.balance<0?'text-red-300':'text-emerald-300'}">${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`).join('')+`<p class="text-slate-400 mt-2">Stima automatica: media per giorno di calendario degli incassi meno uscite registrate negli ultimi 90 giorni, meno scadenze manuali e fatture d'acquisto aperte presenti in archivio. Per le fatture senza scadenza esplicita viene stimata una scadenza a 30 giorni dalla data fattura (indicata come stimata). Le fatture collegate a scadenze manuali non vengono conteggiate due volte. I pagamenti registrati nello scadenzario non creano movimenti di prima nota; per la cassa effettiva registra anche il pagamento reale.</p>`;
+      const list=document.getElementById('master-due-list');if(list){const rows=p.dueItems.slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const autoRows=masterAutoInvoiceCommitments().filter(x=>!rows.some(m=>String(m.invoiceId||'')===String(x.invoiceId))).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const manualHtml=rows.map(raw=>{const x=masterNormalizeDueItem(raw),link=x.invoiceId?` · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}`:' · non collegata';const history=x.payments.length?`<div class="text-slate-400 mt-1">Pagamenti: ${x.payments.map(v=>`${escapeHtml(v.date)} ${euro(v.amount)}`).join(' · ')}</div>`:'';return `<div class="rounded-lg bg-white/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)}${link}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="${x.remaining>0?'text-amber-300':'text-emerald-300'}">residuo ${euro(x.remaining)}</b></span><span class="flex gap-2"><button type="button" onclick="masterRegisterDuePayment('${escapeHtml(x.id)}')" class="underline" ${x.remaining<=0?'disabled':''}>Registra pagamento</button><button type="button" onclick="masterDeleteDue('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>${history}</div>`;}).join('');const autoHtml=autoRows.map(x=>`<div class="rounded-lg border border-amber-400/20 bg-amber-500/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)} · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="text-amber-300">residuo ${euro(x.remaining)}</b><br><span class="text-amber-200">${x.estimated?'Scadenza stimata a 30 giorni':'Scadenza da fattura'}</span></span><span class="text-[9px] text-amber-200 font-black">AUTOMATICA</span></div></div>`).join('');list.innerHTML=(manualHtml+autoHtml)||'<p class="text-slate-400">Nessuna scadenza manuale o fattura aperta in archivio.</p>';}
       const bal=document.getElementById('master-cashflow-balance');if(bal){const x=masterCashProjection(30);bal.textContent=x.balance===null?'Liquidità iniziale da inserire':`30 gg: ${euro(x.balance)}`;bal.className='text-sm font-black '+(x.balance!==null&&x.balance<0?'text-red-300':'text-white');}
     }
     function masterRenderMonthly(){
