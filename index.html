@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V17.5 – Generalissimo Validation Edition</title>
+  <title>Commander Elite Pro V17.8 – Generalissimo Master</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -26,6 +26,13 @@
     .nav-item.active { color: #2563eb; }
 
     .nav-item { position: relative; }
+    #warehouse-product-form { scroll-margin-top: 18px; }
+    #warehouse-product-form input { min-height: 46px; font-size: 16px; }
+    #warehouse-product-form label { line-height: 1.35; }
+    @media (max-width: 640px) {
+      #warehouse-product-form { padding: 14px; }
+      #warehouse-product-form .form-actions { position: sticky; bottom: 8px; z-index: 20; background: rgba(248,250,252,.96); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+    }
     .nav-badge { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
     .nav-badge.hidden { display: none; }
     .cmd-tab { white-space: nowrap; transition: all .15s; }
@@ -105,7 +112,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.5 GENERALISSIMO EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.8 GENERALISSIMO EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -117,7 +124,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.5 GENERALISSIMO EDITION</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.8 GENERALISSIMO EDITION</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -577,15 +584,16 @@
             <span class="text-[9px] text-slate-500">Catalogo manuale</span>
           </div>
           <input type="hidden" id="warehouse-edit-key">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="warehouse-edit-description" type="text" maxlength="160" placeholder="Descrizione articolo *" class="text-xs">
-            <input id="warehouse-edit-supplier" type="text" maxlength="120" placeholder="Fornitore (facoltativo)" class="text-xs">
-            <input id="warehouse-edit-code" type="text" maxlength="80" placeholder="Codice articolo / SKU" class="text-xs">
-            <input id="warehouse-edit-unit" type="text" maxlength="24" placeholder="Unità (kg, pz, L...)" class="text-xs">
-            <input id="warehouse-edit-price" type="number" inputmode="decimal" min="0" step="0.0001" placeholder="Ultimo prezzo netto unitario (€)" class="text-xs">
-            <input id="warehouse-edit-qty" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Giacenza iniziale" class="text-xs">
-            <input id="warehouse-edit-min" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Scorta minima" class="text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-[11px] font-bold text-slate-600 sm:col-span-2">Descrizione articolo <span class="text-red-600">*</span><input id="warehouse-edit-description" aria-label="Descrizione articolo obbligatoria" type="text" maxlength="160" autocomplete="off" placeholder="Es. Mozzarella fiordilatte" class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Fornitore <span class="font-normal">(facoltativo)</span><input id="warehouse-edit-supplier" aria-label="Fornitore" type="text" maxlength="120" autocomplete="organization" placeholder="Es. Caseificio..." class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Codice articolo / SKU<input id="warehouse-edit-code" aria-label="Codice articolo o SKU" type="text" maxlength="80" autocomplete="off" placeholder="Codice interno" class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Unità di misura<input id="warehouse-edit-unit" aria-label="Unità di misura" type="text" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="kg, pz, L..." class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Ultimo prezzo netto unitario (€)<input id="warehouse-edit-price" aria-label="Ultimo prezzo netto unitario in euro" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 6,50" class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Giacenza attuale<input id="warehouse-edit-qty" aria-label="Giacenza attuale" type="text" inputmode="decimal" autocomplete="off" placeholder="0" class="mt-1 text-base"></label>
+            <label class="block text-[11px] font-bold text-slate-600">Scorta minima<input id="warehouse-edit-min" aria-label="Scorta minima" type="text" inputmode="decimal" autocomplete="off" placeholder="0" class="mt-1 text-base"></label>
           </div>
+          <p class="text-[10px] text-slate-500 mt-2">Suggerimento: puoi usare la virgola o il punto nei valori numerici. Il prezzo è netto e solo gestionale.</p>
           <p class="text-[9px] text-slate-500 mt-2">Gli articoli manuali non sono fatture e non generano IVA o costi fiscali. Il prezzo inserito è un riferimento gestionale netto.</p>
           <div class="flex flex-wrap gap-2 mt-3">
             <button type="button" onclick="saveManualWarehouseProduct()" class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-[10px] font-black">SALVA ARTICOLO</button>
@@ -1016,7 +1024,7 @@
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '17.5-GENERALISSIMO-VALIDATION-EDITION';
+    const MASTER_EDITION = '17.8-GENERALISSIMO-MASTER';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -2626,11 +2634,12 @@
       document.getElementById('warehouse-edit-qty').value=w?Number(w.qty)||0:0;
       document.getElementById('warehouse-edit-min').value=w?Number(w.min)||0:0;
       form.classList.remove('hidden');
-      form.scrollIntoView({behavior:'smooth',block:'nearest'});
-      document.getElementById('warehouse-edit-description').focus();
+      form.scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(()=>{const el=document.getElementById('warehouse-edit-description');el?.focus({preventScroll:true});el?.scrollIntoView({behavior:'smooth',block:'center'});},120);
     }
     function closeManualWarehouseProduct(){
       document.getElementById('warehouse-product-form')?.classList.add('hidden');
+      const form=document.getElementById('warehouse-product-form'); if(form) form.querySelectorAll('input:not([type=hidden])').forEach(el=>{el.setCustomValidity('');});
     }
     function saveManualWarehouseProduct(){
       const get=id=>document.getElementById(id);
@@ -2642,9 +2651,16 @@
       const priceRaw=get('warehouse-edit-price').value;
       const qtyRaw=get('warehouse-edit-qty').value;
       const minRaw=get('warehouse-edit-min').value;
-      const price=priceRaw===''?null:Number(priceRaw), qty=qtyRaw===''?0:Number(qtyRaw), min=minRaw===''?0:Number(minRaw);
-      if(!description){alert('Inserisci la descrizione dell’articolo.');return;}
-      if((price!==null&&(!Number.isFinite(price)||price<0))||!Number.isFinite(qty)||qty<0||!Number.isFinite(min)||min<0){alert('Prezzo, giacenza e scorta minima devono essere numeri validi e non negativi.');return;}
+      const parseLocal=(v)=>{if(String(v??'').trim()==='')return 0;let z=String(v).trim().replace(/\s/g,'');if(z.includes(',')&&z.includes('.'))z=z.lastIndexOf(',')>z.lastIndexOf('.')?z.replace(/\./g,'').replace(',','.'):z.replace(/,/g,'');else z=z.replace(',','.');return Number(z);};
+      const price=priceRaw===''?null:parseLocal(priceRaw), qty=parseLocal(qtyRaw), min=parseLocal(minRaw);
+      if(!description){alert('Inserisci la descrizione dell’articolo.');get('warehouse-edit-description').focus();return;}
+      if((price!==null&&(!Number.isFinite(price)||price<0))||!Number.isFinite(qty)||qty<0||!Number.isFinite(min)||min<0){alert('Prezzo, giacenza e scorta minima devono essere numeri validi e non negativi. Usa valori come 6,50 oppure 6.50.');return;}
+      if(price!==null&&price>1000000||qty>100000000||min>100000000){alert('Uno dei valori inseriti supera il limite consentito: verifica i decimali.');return;}
+      const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' ');
+      const duplicate=purchaseCatalog.find(x=>x.key!==oldKey&&!x.archived&&norm(x.description)===norm(description)&&norm(x.supplier||'Manuale')===norm(supplier)&&norm(x.unit||'pz')===norm(unit));
+      if(duplicate){alert('Esiste già un articolo con la stessa descrizione, fornitore e unità. Apri quello esistente e usa MODIFICA / PREZZO per evitare duplicati.');return;}
+      const duplicateCode=code?purchaseCatalog.find(x=>x.key!==oldKey&&!x.archived&&norm(x.code)===norm(code)&&norm(x.supplier||'')===norm(supplier)):null;
+      if(duplicateCode){alert('Questo codice articolo è già assegnato a un altro prodotto dello stesso fornitore.');return;}
       let p=oldKey?purchaseCatalog.find(x=>x.key===oldKey):null;
       if(!p){
         const base=warehouseSafeKey(code||description)||('articolo-'+Date.now());
@@ -2657,7 +2673,7 @@
       } else {
         const oldQty=Number(warehouseItemFor(p).qty)||0;
         const oldPrice=Number(p.lastUnitPriceNet)||0;
-        p.description=description;p.supplier=supplier;p.code=code;p.unit=unit;p.manual=p.manual===true;
+        p.description=description;p.supplier=supplier;p.code=code;p.unit=unit;p.manual=p.manual===true;p.archived=false;p.archivedAt=null;
         const w=warehouseItemFor(p);
         w.qty=Number(qty.toFixed(3));w.min=Number(min.toFixed(3));w.updatedAt=new Date().toISOString();
         if(oldQty!==w.qty) warehouseState.movements.push({key:p.key,date:new Date().toISOString().slice(0,10),type:'modifica-giacenza-manuale',delta:Number((w.qty-oldQty).toFixed(3)),before:oldQty,after:w.qty});
@@ -2714,7 +2730,7 @@
       });
       const low=activeCatalog.filter(p=>{const w=warehouseItemFor(p);return w.min>0&&w.qty<=w.min;}).length;
       const value=activeCatalog.reduce((s,p)=>s+(Number(warehouseItemFor(p).qty)||0)*(Number(p.lastUnitPriceNet)||0),0);
-      const rises=activeCatalog.reduce((s,p)=>s+(p.history||[]).filter((h,i,a)=>i>0&&h.unitPriceNet>a[i-1].unitPriceNet).length,0);
+      const rises=activeCatalog.reduce((s,p)=>{const h=(p.history||[]).filter(x=>x.source==='fattura-importata'&&Number(x.unitPriceNet)>0).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));return s+h.filter((x,i)=>i>0&&Number(x.unitPriceNet)>Number(h[i-1].unitPriceNet)).length;},0);
       document.getElementById('warehouse-count').textContent=activeCatalog.length+' articoli';
       document.getElementById('warehouse-kpi-items').textContent=activeCatalog.length;
       document.getElementById('warehouse-kpi-low').textContent=low;
@@ -5245,17 +5261,17 @@
     }
     function masterAutoInvoiceCommitments(){
       const plan=masterReadPlan(),manualByInvoice=new Map();
-      plan.dueItems.forEach(x=>{if(x.invoiceId)manualByInvoice.set(String(x.invoiceId),masterNormalizeDueItem(x));});
+      plan.dueItems.forEach(raw=>{if(raw.invoiceId){const key=String(raw.invoiceId);const arr=manualByInvoice.get(key)||[];arr.push(masterNormalizeDueItem(raw));manualByInvoice.set(key,arr);}});
       return (purchaseInvoices||[]).filter(inv=>inv&&inv.id&&Number(inv.grossTotal)>0).map(inv=>{
-        const linked=manualByInvoice.get(String(inv.id));
-        const due=masterInvoiceDueDate(inv);
-        const gross=fix(Number(inv.grossTotal)||0);
-        const paidFromInvoice=Math.max(0,Math.min(gross,fix(Number(inv.paidAmount)||0)));
-        const paidFromStatus=inv.paid===true||inv.status==='paid'?gross:paidFromInvoice;
-        const manualPaid=linked?linked.paidAmount:0;
-        const paid=Math.max(paidFromStatus,manualPaid);
+        const linked=manualByInvoice.get(String(inv.id))||[];
+        const due=masterInvoiceDueDate(inv),gross=fix(Number(inv.grossTotal)||0);
+        const invoicePaid=Math.max(0,Math.min(gross,fix(Number(inv.paidAmount)||0)));
+        const statusPaid=inv.paid===true||String(inv.status||'').toLowerCase()==='paid'?gross:invoicePaid;
+        const manualPaid=linked.reduce((a,x)=>a+x.paidAmount,0);
+        const paid=Math.min(gross,Math.max(statusPaid,manualPaid));
         const remaining=fix(Math.max(0,gross-paid));
-        return {id:'auto_'+String(inv.id),invoiceId:String(inv.id),supplier:inv.supplier||'Fornitore non specificato',invoiceNumber:inv.number||'',amount:gross,paidAmount:paid,remaining,dueDate:linked?.dueDate||due.date,estimated:due.estimated&&!linked,source:'fattura-archivio',linkedManual:!!linked};
+        const dueDate=linked.length?linked.map(x=>x.dueDate).sort()[0]:due.date;
+        return {id:'auto_'+String(inv.id),invoiceId:String(inv.id),supplier:inv.supplier||'Fornitore non specificato',invoiceNumber:inv.number||'',amount:gross,paidAmount:paid,remaining,dueDate,estimated:!linked.length&&due.estimated,source:'fattura-archivio',linkedManual:linked.length>0,manualDueMismatch:linked.some(x=>Math.abs(x.amount-gross)>0.01),manualDueCount:linked.length,manualPaid};
       }).filter(x=>x.remaining>0.009&&x.dueDate);
     }
     function masterCashProjection(days){
@@ -5263,8 +5279,9 @@
       const records=getRangeRecords(from,today);let cashOut=0;records.forEach(r=>{cashOut+=Math.max(0,Number(r.uscCash)||0);});
       const calendarDays=90,dailyIn=Number(agg.lordo||0)/calendarDays,dailyCashOut=cashOut/calendarDays,cut=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()+days));
       const manual=p.dueItems.map(masterNormalizeDueItem);
-      const auto=masterAutoInvoiceCommitments().filter(x=>!manual.some(m=>String(m.invoiceId||'')===String(x.invoiceId)));
-      const all=[...manual,...auto];
+      const unlinkedManual=manual.filter(m=>!m.invoiceId);
+      const auto=masterAutoInvoiceCommitments();
+      const all=[...unlinkedManual,...auto];
       const commitments=all.filter(x=>x.dueDate&&x.dueDate<=cut).reduce((a,x)=>a+Math.max(0,Number(x.remaining)||0),0);
       const opening=p.openingCash===null||p.openingCash===undefined?null:Number(p.openingCash);
       const operating=fix((dailyIn-dailyCashOut)*days),balance=opening===null?null:fix(opening+operating-commitments);
@@ -5274,8 +5291,8 @@
       const p=masterReadPlan(),op=document.getElementById('master-opening-cash');if(op&&document.activeElement!==op)op.value=p.openingCash??'';
       const invoiceSelect=document.getElementById('master-due-invoice');if(invoiceSelect){const selected=invoiceSelect.value;invoiceSelect.innerHTML='<option value="">Nessun collegamento documentale</option>'+(purchaseInvoices||[]).map(i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.supplier)} · ${escapeHtml(i.number)} · ${escapeHtml(i.date)} · ${euro(i.grossTotal||0)}</option>`).join('');invoiceSelect.value=selected;}
       const projections=[30,60,90].map(masterCashProjection),forecast=document.getElementById('master-cashflow-forecast');
-      if(forecast)forecast.innerHTML=projections.map(x=>`<div class="flex justify-between gap-2"><span><b>${x.days} giorni</b> · impegni automatici/manuali ${euro(x.commitments)}${x.estimatedCommitments?` · ${x.estimatedCommitments} stime`:''}</span><b class="${x.balance!==null&&x.balance<0?'text-red-300':'text-emerald-300'}">${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`).join('')+`<p class="text-slate-400 mt-2">Stima automatica: media per giorno di calendario degli incassi meno uscite registrate negli ultimi 90 giorni, meno scadenze manuali e fatture d'acquisto aperte presenti in archivio. Per le fatture senza scadenza esplicita viene stimata una scadenza a 30 giorni dalla data fattura (indicata come stimata). Le fatture collegate a scadenze manuali non vengono conteggiate due volte. I pagamenti registrati nello scadenzario non creano movimenti di prima nota; per la cassa effettiva registra anche il pagamento reale.</p>`;
-      const list=document.getElementById('master-due-list');if(list){const rows=p.dueItems.slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const autoRows=masterAutoInvoiceCommitments().filter(x=>!rows.some(m=>String(m.invoiceId||'')===String(x.invoiceId))).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const manualHtml=rows.map(raw=>{const x=masterNormalizeDueItem(raw),link=x.invoiceId?` · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}`:' · non collegata';const history=x.payments.length?`<div class="text-slate-400 mt-1">Pagamenti: ${x.payments.map(v=>`${escapeHtml(v.date)} ${euro(v.amount)}`).join(' · ')}</div>`:'';return `<div class="rounded-lg bg-white/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)}${link}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="${x.remaining>0?'text-amber-300':'text-emerald-300'}">residuo ${euro(x.remaining)}</b></span><span class="flex gap-2"><button type="button" onclick="masterRegisterDuePayment('${escapeHtml(x.id)}')" class="underline" ${x.remaining<=0?'disabled':''}>Registra pagamento</button><button type="button" onclick="masterDeleteDue('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>${history}</div>`;}).join('');const autoHtml=autoRows.map(x=>`<div class="rounded-lg border border-amber-400/20 bg-amber-500/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)} · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="text-amber-300">residuo ${euro(x.remaining)}</b><br><span class="text-amber-200">${x.estimated?'Scadenza stimata a 30 giorni':'Scadenza da fattura'}</span></span><span class="text-[9px] text-amber-200 font-black">AUTOMATICA</span></div></div>`).join('');list.innerHTML=(manualHtml+autoHtml)||'<p class="text-slate-400">Nessuna scadenza manuale o fattura aperta in archivio.</p>';}
+      if(forecast)forecast.innerHTML=projections.map(x=>`<div class="flex justify-between gap-2"><span><b>${x.days} giorni</b> · impegni automatici/manuali ${euro(x.commitments)}${x.estimatedCommitments?` · ${x.estimatedCommitments} stime`:''}</span><b class="${x.balance!==null&&x.balance<0?'text-red-300':'text-emerald-300'}">${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`).join('')+`<p class="text-slate-400 mt-2">Stima automatica: media per giorno di calendario degli incassi meno uscite registrate negli ultimi 90 giorni, meno scadenze manuali e fatture d'acquisto aperte presenti in archivio. Per le fatture senza scadenza esplicita viene stimata una scadenza a 30 giorni dalla data fattura (indicata come stimata). Le fatture collegate a scadenze manuali sono riconciliate sul totale lordo fattura e i pagamenti collegati vengono sottratti una sola volta; se gli importi non coincidono viene mostrato un avviso. I pagamenti registrati nello scadenzario non creano movimenti di prima nota; per la cassa effettiva registra anche il pagamento reale.</p>`;
+      const list=document.getElementById('master-due-list');if(list){const rows=p.dueItems.filter(x=>!x.invoiceId).slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const autoRows=masterAutoInvoiceCommitments().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));const manualHtml=rows.map(raw=>{const x=masterNormalizeDueItem(raw),link=x.invoiceId?` · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}`:' · non collegata';const history=x.payments.length?`<div class="text-slate-400 mt-1">Pagamenti: ${x.payments.map(v=>`${escapeHtml(v.date)} ${euro(v.amount)}`).join(' · ')}</div>`:'';return `<div class="rounded-lg bg-white/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)}${link}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="${x.remaining>0?'text-amber-300':'text-emerald-300'}">residuo ${euro(x.remaining)}</b></span><span class="flex gap-2"><button type="button" onclick="masterRegisterDuePayment('${escapeHtml(x.id)}')" class="underline" ${x.remaining<=0?'disabled':''}>Registra pagamento</button><button type="button" onclick="masterDeleteDue('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>${history}</div>`;}).join('');const autoHtml=autoRows.map(x=>`<div class="rounded-lg border border-amber-400/20 bg-amber-500/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)} · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="text-amber-300">residuo ${euro(x.remaining)}</b><br><span class="text-amber-200">${x.estimated?'Scadenza stimata a 30 giorni':x.linkedManual?'Scadenza collegata manualmente':'Scadenza da fattura'}${x.manualDueMismatch?' · ATTENZIONE: importo scadenza manuale diverso dal totale fattura':''}</span></span><span class="text-[9px] text-amber-200 font-black">AUTOMATICA</span></div></div>`).join('');list.innerHTML=(manualHtml+autoHtml)||'<p class="text-slate-400">Nessuna scadenza manuale o fattura aperta in archivio.</p>';}
       const bal=document.getElementById('master-cashflow-balance');if(bal){const x=masterCashProjection(30);bal.textContent=x.balance===null?'Liquidità iniziale da inserire':`30 gg: ${euro(x.balance)}`;bal.className='text-sm font-black '+(x.balance!==null&&x.balance<0?'text-red-300':'text-white');}
     }
     function masterRenderMonthly(){
@@ -5351,7 +5368,7 @@
     const _genBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_genBuildBackup();p.meta.version=MASTER_EDITION;p.data.settings=p.data.settings||{};p.data.settings.generalissimoConfig=genCfg();p.data.settings.generalissimoAudit=genAudit().slice(-1000);return p;};
     const _genApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _genApplyBackup(payload);const cfg=payload?.data?.settings?.generalissimoConfig,a=payload?.data?.settings?.generalissimoAudit;if(cfg&&typeof cfg==='object')localStorage.setItem(GEN_CFG_KEY,JSON.stringify(cfg));if(Array.isArray(a))localStorage.setItem(GEN_AUDIT_KEY,JSON.stringify(a.slice(-1000)));genAuditAdd('BACKUP_RESTORE','Ripristino backup completato');return result;};
     // Generalissimo UI is refreshed by the shared aggiornaStatsDash lifecycle.
-    window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,addPayment:masterRegisterDuePayment};
+    window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,autoCommitments:masterAutoInvoiceCommitments,addPayment:masterRegisterDuePayment};
 
 </script>
 
