@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V14.9.2 – Definitiva Document Classification</title>
+  <title>Commander Elite Pro V14.9.3 – Final Supplier Payment Reconciliation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -78,7 +78,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.9.2 FINAL EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V14.9.3 FINAL EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -90,7 +90,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.9.2</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V14.9.3</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -174,6 +174,15 @@
           </div>
         </div>
         <div id="fornitori-list" class="space-y-4"></div>
+        <div class="mt-4 rounded-2xl border-2 border-slate-200 bg-slate-900 text-white p-4 space-y-2" id="supplier-grand-summary">
+          <div class="font-black uppercase text-[10px] tracking-wide text-slate-300">Riepilogo pagamenti fornitori · sempre visibile</div>
+          <div class="flex justify-between text-sm"><span>Totale fatture fornitori</span><strong id="sup-total-invoices">€ 0,00</strong></div>
+          <div class="flex justify-between text-sm"><span>Totale contanti</span><strong id="sup-total-cash">€ 0,00</strong></div>
+          <div class="flex justify-between text-sm"><span>Totale POS / tracciabile</span><strong id="sup-total-pos">€ 0,00</strong></div>
+          <div class="flex justify-between border-t border-white/20 pt-2 text-sm"><span>Totale pagamenti</span><strong id="sup-total-paid">€ 0,00</strong></div>
+          <div class="flex justify-between font-black text-base"><span>Differenza da riconciliare</span><strong id="sup-total-diff">€ 0,00</strong></div>
+          <p id="sup-total-alert" class="hidden text-[11px] font-bold text-amber-200" role="alert"></p>
+        </div>
       </div>
 
       <!-- IMPORT FATTURE E CATALOGO ARTICOLI -->
@@ -1310,6 +1319,8 @@
       prevRec.detFornitori.forEach(f => addFornitore({
         nome: f.nome || '',
         cash: !!f.cash,
+        cashAmount: f.cashAmount,
+        posAmount: f.posAmount,
         righe: Array.isArray(f.righe) && f.righe.length ? f.righe : [{ valore: f.lordo || 0, ivaPerc: 10, tipo: 'L' }]
       }));
       calcola();
@@ -2496,13 +2507,25 @@
           </div>
         </div>
 
-        <div class="mt-3 flex justify-between items-center border-t border-slate-200 pt-3">
-          <button type="button" onclick="addRowIVA(this)" class="text-[10px] font-black text-blue-600 hover:underline uppercase tracking-tighter">
-            + Aggiungi Riga IVA
-          </button>
-          <label class="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase">
-            Contanti? <input type="checkbox" class="f-cash w-5 h-5 accent-red-600" onchange="calcola()">
-          </label>
+        <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3 space-y-3">
+          <div class="flex justify-between items-center gap-2">
+            <button type="button" onclick="addRowIVA(this)" class="text-[10px] font-black text-blue-600 hover:underline uppercase tracking-tighter">+ Aggiungi Riga IVA</button>
+            <div class="text-right"><div class="text-[9px] uppercase font-black text-slate-400">Totale fattura fornitore</div><strong class="f-total text-base text-slate-900">€ 0,00</strong></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-lg bg-rose-50 border border-rose-100 p-2">
+              <label class="flex items-center gap-2 text-[10px] font-black uppercase text-rose-800"><input type="checkbox" class="f-cash w-5 h-5 accent-red-600" onchange="updateSupplierPayment(this)"> Contanti</label>
+              <label class="block text-[9px] font-bold text-rose-700 mt-2">Importo contanti</label>
+              <input type="number" class="f-cash-amount !p-2 mt-1 text-sm font-bold" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="calcola()">
+            </div>
+            <div class="rounded-lg bg-blue-50 border border-blue-100 p-2">
+              <label class="flex items-center gap-2 text-[10px] font-black uppercase text-blue-800"><input type="checkbox" class="f-pos w-5 h-5 accent-blue-600" onchange="updateSupplierPayment(this)"> POS / Tracciabile</label>
+              <label class="block text-[9px] font-bold text-blue-700 mt-2">Importo POS / tracciabile</label>
+              <input type="number" class="f-pos-amount !p-2 mt-1 text-sm font-bold" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="calcola()">
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[10px] font-black border-t pt-2"><span class="text-slate-500">Pagato / totale fattura</span><span class="f-payment-check text-slate-700">Da assegnare</span></div>
+          <p class="f-payment-alert hidden text-[10px] font-bold text-red-700" role="alert"></p>
         </div>
       `;
       container.appendChild(div);
@@ -2511,7 +2534,11 @@
         const nameEl = div.querySelector('.f-name');
         const cashEl = div.querySelector('.f-cash');
         if (nameEl) nameEl.value = prefill.nome || "";
-        if (cashEl) cashEl.checked = !!prefill.cash;
+        if (cashEl) cashEl.checked = (prefill.cashAmount !== undefined) ? Number(prefill.cashAmount) > 0 : !!prefill.cash;
+        const posEl = div.querySelector('.f-pos');
+        if (posEl) posEl.checked = (prefill.posAmount !== undefined) ? Number(prefill.posAmount) > 0 : !prefill.cash;
+        if (div.querySelector('.f-cash-amount')) div.querySelector('.f-cash-amount').value = prefill.cashAmount !== undefined ? prefill.cashAmount : (prefill.cash ? Number(prefill.lordo || 0) : '');
+        if (div.querySelector('.f-pos-amount')) div.querySelector('.f-pos-amount').value = prefill.posAmount !== undefined ? prefill.posAmount : (!prefill.cash ? Number(prefill.lordo || 0) : '');
 
         const firstRow = div.querySelector('.r-item');
         if (firstRow && Array.isArray(prefill.righe) && prefill.righe.length) {
@@ -2533,7 +2560,37 @@
         }
       }
 
+      updateSupplierPayment(div.querySelector('.f-cash'), false);
       calcola();
+    }
+
+    function updateSupplierPayment(input, recalc = true) {
+      const block = input?.closest('.forn-block');
+      if (!block) return;
+      const cashOn = !!block.querySelector('.f-cash')?.checked;
+      const posOn = !!block.querySelector('.f-pos')?.checked;
+      const rows = [...block.querySelectorAll('.r-item')];
+      let gross = 0;
+      rows.forEach(r => {
+        const v = Number(r.querySelector('.r-val')?.value || 0);
+        const rate = Number(r.querySelector('.r-iva')?.value || 0);
+        const type = r.querySelector('.r-tipo')?.value || 'L';
+        gross += type === 'N' ? v * (1 + rate / 100) : v;
+      });
+      gross = Math.round((gross + Number.EPSILON) * 100) / 100;
+      const cashAmt = block.querySelector('.f-cash-amount');
+      const posAmt = block.querySelector('.f-pos-amount');
+      if (cashAmt) cashAmt.disabled = !cashOn;
+      if (posAmt) posAmt.disabled = !posOn;
+      if (cashOn && !posOn && cashAmt && !String(cashAmt.value).trim()) cashAmt.value = gross.toFixed(2);
+      if (posOn && !cashOn && posAmt && !String(posAmt.value).trim()) posAmt.value = gross.toFixed(2);
+      if (!cashOn && cashAmt) cashAmt.value = '';
+      if (!posOn && posAmt) posAmt.value = '';
+      if (cashOn && posOn) {
+        if (cashAmt && !String(cashAmt.value).trim()) cashAmt.value = '0.00';
+        if (posAmt && !String(posAmt.value).trim()) posAmt.value = gross.toFixed(2);
+      }
+      if (recalc) calcola();
     }
 
     function addRowIVA(btn) {
@@ -2602,6 +2659,8 @@
       let uscCash = 0;
       let totIvaA = 0;
       let detFornitori = [];
+      let supplierPaymentMismatch = false;
+      let supplierInvoiceTotal = 0, supplierCashTotal = 0, supplierPosTotal = 0;
 
       document.querySelectorAll('.forn-block').forEach(b => {
         let fLordo = 0;
@@ -2625,17 +2684,37 @@
           }
         });
 
-        const isCash = !!b.querySelector('.f-cash')?.checked;
+        const cashSelected = !!b.querySelector('.f-cash')?.checked;
+        const posSelected = !!b.querySelector('.f-pos')?.checked;
+        const cashInput = b.querySelector('.f-cash-amount');
+        const posInput = b.querySelector('.f-pos-amount');
+        // Se è selezionato un solo metodo, l'intera fattura viene assegnata automaticamente a quel metodo.
+        if (cashSelected && !posSelected && cashInput) cashInput.value = fLordo.toFixed(2);
+        if (posSelected && !cashSelected && posInput) posInput.value = fLordo.toFixed(2);
+        const cashAmount = fix(parseFloat(cashInput?.value) || 0);
+        const posAmount = fix(parseFloat(posInput?.value) || 0);
+        const paymentSum = fix(cashAmount + posAmount);
+        const paymentMismatch = fLordo > 0 && (!cashSelected && !posSelected || Math.abs(paymentSum - fix(fLordo)) > 0.01 || cashAmount > 0 && !cashSelected || posAmount > 0 && !posSelected);
+        if (paymentMismatch) supplierPaymentMismatch = true;
+        supplierInvoiceTotal = fix(supplierInvoiceTotal + fLordo);
+        supplierCashTotal = fix(supplierCashTotal + cashAmount);
+        supplierPosTotal = fix(supplierPosTotal + posAmount);
         const nome = String(b.querySelector('.f-name')?.value || "").trim();
+        const totalEl = b.querySelector('.f-total'); if (totalEl) totalEl.textContent = euro(fLordo);
+        const checkEl = b.querySelector('.f-payment-check'); if (checkEl) { checkEl.textContent = `${euro(paymentSum)} / ${euro(fLordo)}${paymentMismatch ? ' · NON QUADRATO' : ' · OK'}`; checkEl.className = `f-payment-check ${paymentMismatch ? 'text-red-700' : 'text-emerald-700'}`; }
+        const alertEl = b.querySelector('.f-payment-alert'); if (alertEl) { alertEl.textContent = paymentMismatch ? `I pagamenti (contanti ${euro(cashAmount)} + POS/tracciabile ${euro(posAmount)}) non coincidono con il totale fattura ${euro(fLordo)}.` : ''; alertEl.classList.toggle('hidden', !paymentMismatch); }
         if ((nome || fLordo > 0 || fIva > 0) && righe.some(x => (x.valore || 0) > 0)) {
           totIvaA += fix(fIva);
-          if (isCash) uscCash += fix(fLordo);
+          uscCash += cashAmount;
 
           detFornitori.push({
             nome: nome || "Senza Nome",
             lordo: fix(fLordo),
             iva: fix(fIva),
-            cash: isCash,
+            cash: cashAmount > 0 && posAmount <= 0,
+            cashAmount,
+            posAmount,
+            paymentMismatch,
             righe: righe
               .filter(x => (x.valore || 0) > 0)
               .map(x => ({
@@ -2649,6 +2728,16 @@
 
       totIvaA = fix(totIvaA);
       uscCash = fix(uscCash);
+      const supplierPaidTotal = fix(supplierCashTotal + supplierPosTotal);
+      const supplierDiff = fix(supplierInvoiceTotal - supplierPaidTotal);
+      const setSupplierText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = euro(value); };
+      setSupplierText('sup-total-invoices', supplierInvoiceTotal);
+      setSupplierText('sup-total-cash', supplierCashTotal);
+      setSupplierText('sup-total-pos', supplierPosTotal);
+      setSupplierText('sup-total-paid', supplierPaidTotal);
+      setSupplierText('sup-total-diff', supplierDiff);
+      const supAlert = document.getElementById('sup-total-alert');
+      if (supAlert) { supAlert.textContent = supplierPaymentMismatch ? 'ATTENZIONE: almeno una fattura fornitore non è stata completamente riconciliata. Il salvataggio è bloccato.' : 'Pagamenti e fatture fornitori quadrati.'; supAlert.classList.toggle('hidden', !supplierPaymentMismatch); }
 
       const entCash = fix(lordoZ - totEle);
       const netto = fix(entCash - uscCash);
@@ -2670,7 +2759,7 @@
 
       return {
         lordoZ, ivaV, impV, salesRows: salesVat.rows, salesMismatch, invalidAmounts,
-        totEle, uscCash, totIvaA,
+        totEle, uscCash, totIvaA, supplierPaymentMismatch,
         payDet, detFornitori
       };
     }
@@ -2737,6 +2826,8 @@
       fl.forEach(f => addFornitore({
         nome: f.nome,
         cash: !!f.cash,
+        cashAmount: f.cashAmount,
+        posAmount: f.posAmount,
         righe: Array.isArray(f.righe) && f.righe.length ? f.righe : [{
           valore: f.lordo || 0, ivaPerc: 10, tipo: 'L'
         }]
@@ -2824,8 +2915,10 @@
           if (!supAgg[n]) supAgg[n] = { lordo: 0, iva: 0, cash: 0, tr: 0 };
           supAgg[n].lordo = fix(supAgg[n].lordo + lfx);
           supAgg[n].iva = fix(supAgg[n].iva + ifx);
-          if (fx.cash) supAgg[n].cash = fix(supAgg[n].cash + lfx);
-          else supAgg[n].tr = fix(supAgg[n].tr + lfx);
+          const cashPart = fx.cashAmount !== undefined ? fix(fx.cashAmount || 0) : (fx.cash ? lfx : 0);
+          const trPart = fx.posAmount !== undefined ? fix(fx.posAmount || 0) : (fx.cash ? 0 : lfx);
+          supAgg[n].cash = fix(supAgg[n].cash + cashPart);
+          supAgg[n].tr = fix(supAgg[n].tr + trPart);
         });
       });
 
@@ -3528,7 +3621,7 @@
       const dayBlocks = fil.map(r => {
         const pd = Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r);
         const payTxt = pd.length ? pd.map(p => `• <span class="font-bold">${escapeHtml(p.nome || "Pagamento")}</span> — ${euro(p.valore || 0)}`).join("<br>") : `<span class="text-slate-300">Nessun pagamento elettronico</span>`;
-        const forn = (r.detFornitori || []).filter(x => (x.lordo || 0) > 0).map(x => `• <span class="font-bold">${escapeHtml(x.nome || "Senza Nome")}</span> — ${euro(x.lordo || 0)} <span class="text-[10px] ${x.cash ? 'text-red-300' : 'text-blue-200'}">(${x.cash ? 'CONTANTI' : 'TRACCIABILE'})</span>`).join("<br>") || `<span class="text-slate-300">Nessuna spesa fornitori</span>`;
+        const forn = (r.detFornitori || []).filter(x => (x.lordo || 0) > 0).map(x => `• <span class="font-bold">${escapeHtml(x.nome || "Senza Nome")}</span> — ${euro(x.lordo || 0)} <span class="text-[10px] ${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'text-amber-300' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'text-red-300' : 'text-blue-200')}">(${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'MISTO' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'CONTANTI' : 'POS / TRACCIABILE')})</span>`).join("<br>") || `<span class="text-slate-300">Nessuna spesa fornitori</span>`;
         const issues = recordAnomalies(r, avgLordoDay || null);
         const badge = issues.length ? `<div class="mt-2 text-[10px] font-black uppercase text-red-300">⚠ ${escapeHtml(issues.join(" • "))}</div>` : `<div class="mt-2 text-[10px] font-black uppercase text-green-300">OK</div>`;
         return `<div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3"><div class="flex justify-between items-center"><div class="font-black text-blue-200">${escapeHtml(r.data)}</div><div class="text-[10px] font-bold text-slate-300 uppercase">Lordo ${euro(r.lordoZ || 0)} • Elettr. ${euro(r.totEle || 0)} • Usc. Cash ${euro(r.uscCash || 0)}</div></div><div class="text-[11px] leading-5"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Pagamenti elettronici</div>${payTxt}</div><div class="text-[11px] leading-5"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Fornitori</div>${forn}</div>${badge}</div>`;
@@ -4241,7 +4334,7 @@
             csvCell(numIt(fx.lordo || 0)),
             csvCell(numIt(fx.iva || 0)),
             csvCell(numIt(0)),
-            csvCell(numIt(fx.cash ? -(fx.lordo || 0) : 0))
+            csvCell(numIt(-(fx.cashAmount !== undefined ? (fx.cashAmount || 0) : (fx.cash ? (fx.lordo || 0) : 0))))
           ].join(sep));
         });
       });
@@ -4313,6 +4406,9 @@
       if (dati.salesMismatch) {
         return alert("⚠️ Le righe di composizione IVA non coincidono con il Totale Z. Correggi gli importi prima di salvare.");
       }
+      if (dati.supplierPaymentMismatch) {
+        return alert("⚠️ I pagamenti di almeno un fornitore non coincidono con il totale della relativa fattura. Controlla le caselle Contanti e POS/tracciabile e correggi gli importi prima di salvare.");
+      }
       if (dati.totEle > dati.lordoZ) {
         const ok = confirm("⚠️ Il totale elettronico è maggiore del Lordo Z. Vuoi salvare comunque?");
         if (!ok) return;
@@ -4340,6 +4436,8 @@
           lordo: fix(x.lordo || 0),
           iva: fix(x.iva || 0),
           cash: !!x.cash,
+          cashAmount: fix(x.cashAmount || 0),
+          posAmount: fix(x.posAmount || 0),
           righe: Array.isArray(x.righe) ? x.righe.map(rr => ({
             valore: fix(rr.valore || 0),
             ivaPerc: Number(rr.ivaPerc || 0),
@@ -4497,7 +4595,7 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V14.9.2 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.9.3 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
