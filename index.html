@@ -6,6 +6,8 @@
   <title>Commander Elite Pro V17.5 – Generalissimo Validation Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body { background-color: #f1f5f9; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
@@ -4147,13 +4149,13 @@
 
       <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 mt-12">
         <button type="button" onclick="shareOrDownloadReportPDF(this, true)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
-          Condividi / Salva PDF
+          Condividi PDF
         </button>
         <button type="button" onclick="printAccountantReport()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
           Stampa Diretta
         </button>
         <button type="button" onclick="shareOrDownloadReportPDF(this, false)" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
-          Salva come PDF
+          Salva PDF su File
         </button>
       </div>
       </div>`;
@@ -4206,7 +4208,7 @@
 
     function buildFiscalPdfBlob(f, t) {
       const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPDFCtor) { console.info('Modalità offline: jsPDF non è incluso. Usa Stampa > Salva come PDF del browser per generare il documento.'); return null; }
+      if (!jsPDFCtor) { console.info('Modalità offline: jsPDF non è incluso. Usa Stampa > Salva PDF su File del browser per generare il documento.'); return null; }
 
       if ((!db || db.length === 0)) {
         try {
@@ -4480,42 +4482,38 @@
     }
 
     async function shareOrDownloadReportPDF(btnEl, tryShare = true) {
-      if (!document.querySelector('#area-stampa .printable-content')) {
-        generaReportProfessionale();
-      }
-      const f = document.getElementById('p-from')?.value || '';
-      const t = document.getElementById('p-to')?.value || '';
-      if (!f || !t) {
-        alert('Seleziona DATA INIZIO e DATA FINE prima di preparare il PDF.');
-        return false;
-      }
-      const reportEl = document.querySelector('#area-stampa .printable-content');
-      if (!reportEl) {
-        alert('Impossibile preparare il report: contenuto di stampa non trovato.');
-        return false;
-      }
-
-      const oldLabel = btnEl ? btnEl.innerText : '';
-      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Preparazione report...'; }
-      try {
-        // Offline-safe: use the operating system/browser print engine to create a real PDF.
-        // On iPhone/iPad: in the print preview, enlarge the preview with two fingers,
-        // then use Share > Save to Files / share the generated PDF.
-        const opened = openStandalonePrintPreview(reportEl.outerHTML, true);
-        if (!opened) {
-          alert('Il browser ha bloccato l’anteprima di stampa. Consenti i popup per Commander e riprova.');
-          return false;
+      if (!document.querySelector('#area-stampa .printable-content')) generaReportProfessionale();
+      const f=document.getElementById('p-from')?.value||'';
+      const t=document.getElementById('p-to')?.value||'';
+      if(!f||!t){alert('Seleziona DATA INIZIO e DATA FINE prima di preparare il PDF.');return false;}
+      if(!document.querySelector('#area-stampa .printable-content')){alert('Report non disponibile. Rigenera il registro.');return false;}
+      const oldLabel=btnEl?btnEl.innerText:'';
+      if(btnEl){btnEl.disabled=true;btnEl.innerText='Creazione PDF...';}
+      try{
+        const ready=!!(window.jspdf&&window.jspdf.jsPDF&&
+          typeof window.jspdf.jsPDF.API.autoTable==='function');
+        if(!ready)throw new Error('Libreria PDF non ancora pronta. Attendi il caricamento della pagina e riprova.');
+        const blob=buildFiscalPdfBlob(f,t);
+        if(!blob||blob.size<500||blob.type!=='application/pdf')throw new Error('Il generatore non ha prodotto un PDF valido.');
+        const filename=`Commander_Registro_${f}_${t}.pdf`;
+        const file=new File([blob],filename,{type:'application/pdf',lastModified:Date.now()});
+        if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+          const sharePromise=navigator.share({files:[file],title:'Registro corrispettivi e acquisti',text:`Report dal ${f} al ${t}`});
+          await sharePromise;
+          return true;
         }
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download=filename;
+        a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
         return true;
-      } catch (err) {
-        console.warn('Errore apertura anteprima PDF:', err);
-        alert('Impossibile aprire l’anteprima PDF: ' + (err.message || err));
+      }catch(err){
+        if(err&&err.name==='AbortError')return false;
+        console.error('PDF/share error:',err);
+        alert(err.message||'Errore durante la creazione o condivisione del PDF.');
         return false;
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.innerText = oldLabel || (tryShare ? 'Condividi / Salva PDF' : 'Salva come PDF');
-        }
+      }finally{
+        if(btnEl){btnEl.disabled=false;btnEl.innerText=oldLabel||(tryShare?'Condividi PDF':'Salva PDF su File');}
       }
     }
 
@@ -4559,7 +4557,7 @@
 </head>
 <body>
   <div class="print-toolbar">
-    <button type="button" onclick="window.print()">Stampa / Salva come PDF</button>
+    <button type="button" onclick="window.print()">Stampa / Salva PDF su File</button>
     <button type="button" class="secondary" onclick="window.close()">Torna a Commander</button>
   </div>
   ${htmlReport}
