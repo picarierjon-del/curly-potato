@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V15.0.0 – Coach Intelligence Pro</title>
+  <title>Commander Elite Pro V17.2 – Generalissimo Chromium Tested</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -22,6 +22,15 @@
     .nav-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 15px 0; z-index: 1000; }
     .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .nav-item.active { color: #2563eb; }
+
+    .nav-item { position: relative; }
+    .nav-badge { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .nav-badge.hidden { display: none; }
+    .cmd-tab { white-space: nowrap; transition: all .15s; }
+    .cmd-tab.active { background: #4f46e5; color: #fff; border-color: #6366f1; }
+    .cmd-pane { display: none; }
+    .cmd-pane.active { display: block; animation: fadeIn 0.15s ease-out; }
+
     #lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
 
     /* Stampa / PDF: mostra ESCLUSIVAMENTE il report generato in #print-only-root */
@@ -78,7 +87,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V15.0.0 FINAL EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.1 GENERALISSIMO EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -90,7 +99,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V15.0.0</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.1 GENERALISSIMO EDITION</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -571,6 +580,127 @@
         <i class="fa-solid fa-user-tie text-indigo-600"></i> Coach &amp; Fiscale 2026
       </h2>
       <!-- COACH RAGIONIERE & INTELLIGENCE GESTIONALE V14.1 -->
+            <!-- V15.1 - V16.0 COMMANDER INTELLIGENCE SUITE (FULL) -->
+      <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.1 Generalissimo Edition · Commander Intelligence</p>
+            <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
+          </div>
+          <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3 no-print">
+          <button type="button" onclick="switchCmdTab('center')" data-cmd-tab="center" class="cmd-tab active bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">1. Command Center</button>
+          <button type="button" onclick="switchCmdTab('supplier')" data-cmd-tab="supplier" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">2. Supplier Intel</button>
+          <button type="button" onclick="switchCmdTab('financial')" data-cmd-tab="financial" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">3. Financial Intel</button>
+          <button type="button" onclick="switchCmdTab('document')" data-cmd-tab="document" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">4. Document Intel</button>
+          <button type="button" onclick="switchCmdTab('alerts')" data-cmd-tab="alerts" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">5. Notifiche Reali</button>
+        </div>
+
+        <!-- V15.1 COMMAND CENTER -->
+        <div id="cmd-pane-center" class="cmd-pane active">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            <div class="rounded-xl bg-white/5 p-3"><div class="text-[9px] uppercase text-slate-400">Indice Commander</div><div id="cc-score" class="text-xl font-black text-emerald-400 mt-1">--</div></div>
+            <div class="rounded-xl bg-white/5 p-3"><div class="text-[9px] uppercase text-slate-400">Incasso Mese</div><div id="cc-rev" class="text-sm font-black text-white mt-1">€ 0,00</div></div>
+            <div class="rounded-xl bg-white/5 p-3"><div class="text-[9px] uppercase text-slate-400">Run-Rate</div><div id="cc-runrate" class="text-sm font-black text-cyan-300 mt-1">€ 0,00</div></div>
+            <div class="rounded-xl bg-white/5 p-3"><div class="text-[9px] uppercase text-slate-400">Saldo IVA</div><div id="cc-iva" class="text-sm font-black text-amber-300 mt-1">€ 0,00</div></div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 mb-3"><div class="flex justify-between items-center mb-2"><b class="text-[10px] uppercase text-indigo-200">Andamento mensile · ultimi 6 mesi</b><span class="text-[9px] text-slate-400">Incassi / acquisti lordi</span></div><div id="master-monthly-chart" class="space-y-2 text-[10px]"></div><div id="master-monthly-kpis" class="mt-2 text-[9px] text-slate-300"></div></div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 mt-3"><div class="flex justify-between items-center mb-2"><b class="text-[10px] uppercase text-amber-200">Diagnostica integrità dati</b><span id="master-data-health-status" class="text-[9px] font-black text-emerald-300">CONTROLLO</span></div><div id="master-data-health" class="space-y-1 text-[10px] text-slate-200">In attesa di controllo…</div></div>
+          <div class="rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border border-amber-400/30 p-3 mt-3" id="generalissimo-panel">
+            <div class="flex flex-wrap justify-between items-center gap-2"><div><p class="text-[9px] font-black uppercase tracking-widest text-amber-300">Generalissimo Intelligence</p><b class="text-sm text-white">Radar strategico e controllo generale</b></div><button type="button" onclick="generalissimoRunIntegrity()" class="rounded-lg bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-black">VERIFICA INTEGRITÀ GENERALE</button></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Break-even stimato</div><b id="gen-break-even" class="text-sm text-white">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Incidenza acquisti</div><b id="gen-cost-ratio" class="text-sm text-amber-200">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Scadenze 30 giorni</div><b id="gen-due-30" class="text-sm text-white">—</b></div><div class="bg-white/5 rounded-lg p-2"><div class="text-[9px] text-slate-400">Eventi audit</div><b id="gen-audit-count" class="text-sm text-white">0</b></div></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"><div class="rounded-lg bg-white/5 p-2"><b class="text-[10px] text-indigo-200 uppercase">Previsione liquidità 30 / 60 / 90 giorni</b><div id="gen-cash-forecast" class="mt-2 space-y-1 text-[10px] text-slate-200"></div></div><div class="rounded-lg bg-white/5 p-2"><b class="text-[10px] text-indigo-200 uppercase">Radar anomalie prioritarie</b><div id="gen-radar" class="mt-2 space-y-1 text-[10px] text-slate-200">Esecuzione in corso…</div></div></div>
+            <div class="rounded-lg bg-white/5 p-2 mt-3"><div class="flex justify-between gap-2 items-center"><b class="text-[10px] text-indigo-200 uppercase">Break-even gestionale</b><span class="text-[9px] text-slate-400">Valori mensili inseriti manualmente</span></div><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-[9px] text-slate-300">Costi fissi mensili (€)<input id="gen-fixed-costs" type="number" min="0" step="0.01" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="es. 12000"></label><label class="text-[9px] text-slate-300">Margine di contribuzione (%)<input id="gen-contribution" type="number" min="1" max="100" step="0.1" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="es. 65"></label></div><button type="button" onclick="generalissimoSaveBreakEven()" class="mt-2 rounded-lg bg-slate-700 px-3 py-2 text-[10px] font-black text-white">SALVA PARAMETRI E CALCOLA</button><p class="text-[9px] text-slate-400 mt-2">Stima gestionale, non utile netto né contabilità civilistica/fiscale. Inserire costi fissi completi e margine realistico; escludere l'IVA dal calcolo se i dati sono al netto.</p></div>
+            <div class="flex flex-wrap gap-2 mt-3"><button type="button" onclick="generalissimoExportReport()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-black text-white">ESPORTA RAPPORTO DIREZIONALE</button><button type="button" onclick="generalissimoShowAudit()" class="rounded-lg bg-slate-700 px-3 py-2 text-[10px] font-black text-white">MOSTRA AUDIT TRAIL</button></div><div id="gen-audit-view" class="hidden mt-2 max-h-48 overflow-auto space-y-1 text-[9px] text-slate-300"></div><div id="gen-integrity-result" class="mt-2 text-[10px] text-slate-300">Integrità non ancora verificata.</div>
+          </div>
+          <div class="rounded-xl bg-indigo-950/80 border border-indigo-400/25 p-3">
+            <p class="text-[10px] font-black uppercase text-indigo-200 mb-2">V16.0 · Priorità Decisionali Unificate</p>
+            <div id="cc-decisions" class="space-y-2 text-[11px] text-slate-100">In attesa di dati...</div>
+          </div>
+        </div>
+
+        <!-- V15.2 SUPPLIER INTELLIGENCE -->
+        <div id="cmd-pane-supplier" class="cmd-pane">
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Fornitori Mese</div><div id="si-count" class="text-lg font-black text-white">0</div></div>
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Top Quota</div><div id="si-top-share" class="text-lg font-black text-amber-300">0%</div></div>
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Rincari CSV</div><div id="si-rises" class="text-lg font-black text-red-300">0</div></div>
+          </div>
+          <div id="si-ranking" class="space-y-2 text-xs mb-3">Nessun fornitore registrato nel mese.</div>
+          <div class="mt-3 rounded-xl bg-white/5 border border-white/10 p-3"><b class="text-[10px] uppercase text-indigo-200">Confronto prezzi normalizzati</b><p class="text-[9px] text-slate-400 mt-1">Confronta solo righe con articolo e unità omogenei; conversioni limitate a kg/g, l/ml e pezzi. Formati confezione non deducibili restano esclusi.</p><div id="master-normalized-prices" class="mt-2 space-y-2 text-[10px]"></div></div>
+          <div id="si-negotiation" class="text-[11px] text-emerald-100 bg-emerald-500/15 border border-emerald-400/30 rounded-xl p-3">Registra una fattura nel mese per simulare risparmi (-1% / -3% / -5%).</div>
+        </div>
+
+        <!-- V15.3 FINANCIAL INTELLIGENCE -->
+        <div id="cmd-pane-financial" class="cmd-pane">
+          <div class="grid grid-cols-2 gap-2 mb-3 text-slate-900">
+            <label class="text-[9px] font-bold text-slate-300 uppercase">Target Incasso Mese (€)
+              <input id="fi-budget-rev" type="number" min="0" step="100" placeholder="Es. 25000" class="!p-2 mt-1 text-sm bg-white" oninput="saveFinancialBudget()">
+            </label>
+            <label class="text-[9px] font-bold text-slate-300 uppercase">Budget Spese Fornitori (€)
+              <input id="fi-budget-exp" type="number" min="0" step="100" placeholder="Es. 7000" class="!p-2 mt-1 text-sm bg-white" oninput="saveFinancialBudget()">
+            </label>
+          </div>
+          <div class="space-y-2.5 mb-3">
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <div class="flex justify-between text-[10px] font-bold mb-1"><span>Target Incasso</span><span id="fi-rev-pct">--</span></div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div id="fi-rev-bar" class="h-full bg-blue-500 rounded-full" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <div class="flex justify-between text-[10px] font-bold mb-1"><span>Budget Fornitori</span><span id="fi-exp-pct">--</span></div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div id="fi-exp-bar" class="h-full bg-amber-400 rounded-full" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="bg-white/5 rounded-xl p-3 space-y-1.5 text-[11px] mb-3">
+            <div class="flex justify-between"><span>Entrate Z (Lordo)</span><strong id="fi-cf-in">€ 0,00</strong></div>
+            <div class="flex justify-between"><span>Pagamenti Elettronici</span><strong id="fi-cf-ele">€ 0,00</strong></div>
+            <div class="flex justify-between"><span>Uscite Fornitori Contanti</span><strong id="fi-cf-cashout" class="text-red-300">€ 0,00</strong></div>
+            <div class="flex justify-between border-t border-white/15 pt-1.5 font-black"><span>Netto Contanti Generato</span><strong id="fi-cf-netcash" class="text-emerald-300">€ 0,00</strong></div>
+          </div>
+          <div id="master-cashflow-panel" class="mt-4 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div class="flex flex-wrap justify-between items-center gap-2"><b class="text-xs text-amber-200">Cash flow e scadenze fornitori</b><span id="master-cashflow-balance" class="text-sm font-black text-white">—</span></div>
+            <p class="text-[9px] text-slate-400 mt-1">Previsione gestionale: saldo iniziale + movimenti registrati − impegni non pagati con scadenza nel periodo. Non è un saldo bancario. I pagamenti segnati come effettuati non vengono sottratti una seconda volta: devono risultare anche nei movimenti registrati.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+              <label class="text-[9px] text-slate-300">Liquidità iniziale (€)<input id="master-opening-cash" type="number" step="0.01" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="0,00"></label>
+              <label class="text-[9px] text-slate-300">Fornitore<input id="master-due-supplier" type="text" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="Nome"></label>
+              <label class="text-[9px] text-slate-300">Importo (€)<input id="master-due-amount" type="number" min="0.01" step="0.01" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white" placeholder="0,00"></label>
+              <label class="text-[9px] text-slate-300">Scadenza<input id="master-due-date" type="date" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white"></label>
+              <label class="text-[9px] text-slate-300 col-span-2 sm:col-span-4">Collega a fattura (facoltativo)<select id="master-due-invoice" onchange="masterPrefillInvoiceDue()" class="w-full mt-1 rounded bg-slate-800 border border-slate-600 p-2 text-white"><option value="">Nessun collegamento documentale</option></select></label>
+            </div>
+            <div class="flex gap-2 mt-2"><button type="button" onclick="masterAddDueItem()" class="rounded-lg bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-black">AGGIUNGI SCADENZA</button><button type="button" onclick="masterSaveCashOpening()" class="rounded-lg bg-slate-700 text-white px-3 py-2 text-[10px] font-black">SALVA LIQUIDITÀ</button></div>
+            <div id="master-cashflow-forecast" class="mt-3 rounded-lg bg-slate-900/70 p-3 space-y-1 text-[10px]"></div>
+            <div id="master-due-list" class="mt-3 space-y-2 text-[10px]"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+            <div class="bg-amber-500/15 border border-amber-400/25 rounded-xl p-2"><div class="text-amber-200 font-bold">Prudente -10%</div><div id="fi-sc-low" class="font-black text-white mt-0.5">€ 0</div></div>
+            <div class="bg-blue-500/15 border border-blue-400/25 rounded-xl p-2"><div class="text-blue-200 font-bold">Base</div><div id="fi-sc-base" class="font-black text-white mt-0.5">€ 0</div></div>
+            <div class="bg-emerald-500/15 border border-emerald-400/25 rounded-xl p-2"><div class="text-emerald-200 font-bold">Crescita +10%</div><div id="fi-sc-high" class="font-black text-white mt-0.5">€ 0</div></div>
+          </div>
+        </div>
+
+        <!-- V15.4 DOCUMENT INTELLIGENCE -->
+        <div id="cmd-pane-document" class="cmd-pane">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Chiusure Z</div><div id="di-days" class="text-lg font-black">0</div></div>
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Fatture CSV</div><div id="di-inv" class="text-lg font-black">0</div></div>
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">DDT Provv.</div><div id="di-ddt" class="text-lg font-black text-amber-300">0</div></div>
+            <div class="rounded-xl bg-white/5 p-2.5"><div class="text-[9px] uppercase text-slate-400 font-bold">Anomalie</div><div id="di-issues" class="text-lg font-black text-red-300">0</div></div>
+          </div>
+          <div id="di-checks" class="space-y-2 text-[11px]">I controlli confrontano gli archivi originali senza auto-inserire le fatture importate.</div>
+        </div>
+
+        <!-- NOTIFICHE REALI -->
+        <div id="cmd-pane-alerts" class="cmd-pane">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="coach-alerts-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-white/10 text-indigo-200">0 attivi</span>
+            <button type="button" onclick="enableCoachBrowserNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">Attiva Avvisi Browser</button>
+          </div>
+          <div id="coach-alerts-list" class="space-y-2 text-[11px]">Nessun avviso attivo.</div>
+        </div>
+      </div>
+
       <div id="coach-box" class="card border-t-4 border-indigo-600 bg-slate-900 text-white shadow-xl mb-6">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
           <div class="flex items-center gap-2">
@@ -579,26 +709,6 @@
           </div>
           <span id="coach-health-pill" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Stato: Calcolo...</span>
         </div>
-
-        <!-- COACH INTELLIGENCE PRO: notifiche locali basate sugli archivi reali -->
-        <section id="coach-alert-center" class="rounded-2xl border border-indigo-300/25 bg-slate-800 p-4 mb-4" aria-live="polite">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div><p class="text-[10px] font-black uppercase tracking-wider text-indigo-200">Coach Intelligence Pro</p><h4 class="text-sm font-black text-white">Centro notifiche e controlli reali</h4></div>
-            <span id="coach-alert-count" class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-white">0 aperte</span>
-          </div>
-          <p class="text-[10px] leading-4 text-slate-300 mb-3">Sensibilità rigorosa: controlli dopo salvataggi/importazioni e all'apertura. Ogni avviso mostra fonte e regola; nessun dato viene inviato online.</p>
-          <div class="flex flex-wrap gap-2 mb-3">
-            <button type="button" onclick="coachRequestNotificationPermission()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-black text-white">ATTIVA NOTIFICHE BROWSER</button>
-            <button type="button" onclick="coachRunAlertScan(true)" class="rounded-lg bg-slate-600 px-3 py-2 text-[10px] font-black text-white">RICONTROLLA DATI</button>
-            <span id="coach-alert-permission" class="self-center text-[9px] text-slate-300">Notifiche browser: da verificare</span>
-          </div>
-          <div id="coach-alert-list" class="space-y-2 text-[11px] text-slate-100"><p class="text-slate-400">Controllo archivi in corso…</p></div>
-          <details class="mt-3 rounded-xl border border-white/10 bg-white/5 p-3">
-            <summary class="cursor-pointer text-[10px] font-black uppercase text-slate-200">Storico notifiche</summary>
-            <div id="coach-alert-history" class="mt-3 space-y-2 text-[10px] text-slate-300">Nessuna notifica registrata.</div>
-          </details>
-          <p class="text-[9px] text-slate-400 mt-3">Le notifiche native funzionano solo se il browser le supporta e concede il permesso. Su file locale/iOS possono non essere disponibili: il centro interno resta operativo mentre il gestionale è aperto.</p>
-        </section>
 
         <p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-xl p-3 mb-3">Le simulazioni sono indicatori gestionali, non calcoli fiscali ufficiali. Non sostituiscono contabilità, liquidazione IVA o dichiarazioni del commercialista.</p>
         <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="tax-engine-panel">
@@ -833,7 +943,7 @@
   <nav class="nav-bottom no-print">
     <button type="button" onclick="showPage('oggi')" class="nav-item active" id="btn-oggi"><i class="fa-solid fa-cash-register text-xl mb-1"></i>Cassa</button>
     <button type="button" onclick="showPage('magazzino')" class="nav-item" id="btn-magazzino"><i class="fa-solid fa-boxes-stacked text-xl mb-1"></i>Magazzino</button>
-    <button type="button" onclick="showPage('coach')" class="nav-item" id="btn-coach"><i class="fa-solid fa-user-tie text-xl mb-1"></i>Coach</button>
+    <button type="button" onclick="showPage('coach')" class="nav-item" id="btn-coach"><span id="nav-coach-badge" class="nav-badge hidden" aria-label="Avvisi critici">0</span><i class="fa-solid fa-brain text-xl mb-1"></i>Commander</button>
     <button type="button" onclick="showPage('riepilogo')" class="nav-item" id="btn-riepilogo"><i class="fa-solid fa-chart-line text-xl mb-1"></i>Analisi</button>
     <button type="button" onclick="showPage('stampa')" class="nav-item" id="btn-stampa"><i class="fa-solid fa-file-invoice-dollar text-xl mb-1"></i>Fisco</button>
   </nav>
@@ -863,9 +973,15 @@
     const LS_PURCHASE_INVOICES = 'ce_purchase_invoices_v1';
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
     const LS_PURCHASE_DDTS = 'ce_purchase_ddts_v1';
+    // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
+    const LS_FIN_BUDGET = 'ce_fin_budget_v16';
+    const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
+    const MASTER_EDITION = '17.2-GENERALISSIMO-CHROMIUM-TESTED';
+    const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
+    const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
-    function savePurchaseDdts(){ try { localStorage.setItem(LS_PURCHASE_DDTS,JSON.stringify(purchaseDdts)); coachScheduleAlertScan(true); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_DDTS,purchaseDdts).then(ok=>{if(!ok)console.warn('KV IDB DDT non confermato');}).catch(err=>console.warn('KV IDB DDT:',err)); } const el=document.getElementById('ddt-archive-count'); if(el)el.textContent='DDT provvisori archiviati: '+purchaseDdts.length; return true; } catch(e){ alert('Impossibile salvare archivio DDT: esporta un backup e libera memoria.'); return false; } }
-    function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); coachScheduleAlertScan(true); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
+    function savePurchaseDdts(){ try { localStorage.setItem(LS_PURCHASE_DDTS,JSON.stringify(purchaseDdts)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_DDTS,purchaseDdts).then(ok=>{if(!ok)console.warn('KV IDB DDT non confermato');}).catch(err=>console.warn('KV IDB DDT:',err)); } const el=document.getElementById('ddt-archive-count'); if(el)el.textContent='DDT provvisori archiviati: '+purchaseDdts.length; return true; } catch(e){ alert('Impossibile salvare archivio DDT: esporta un backup e libera memoria.'); return false; } }
+    function savePurchaseInvoices(){ try { localStorage.setItem(LS_PURCHASE_INVOICES,JSON.stringify(purchaseInvoices)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_INVOICES, purchaseInvoices).then(ok => { if (!ok) console.warn('KV IDB fatture non confermato'); }).catch(err => console.warn('KV IDB fatture:', err)); } return true; } catch(e){ alert('Impossibile salvare il registro fatture: esporta un backup e libera memoria.'); return false; } }
     const MONEY_QUADRATURE_TOLERANCE = 0.01; // stessa tolleranza in import e validazione backup
     function invoiceIdentity(supplier,date,number){ const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' '); return [norm(supplier),String(date||''),norm(number)].join('|'); }
     // Restituisce esclusivamente i movimenti del periodo richiesto. Questa è la fonte
@@ -886,16 +1002,15 @@
         const target = out.find(r => r.data === inv.date);
         if (target) {
           const already = (target.detFornitori || []).some(f => {
-            // Chiave primaria: se la fattura importata ha un ID, si confrontano solo gli ID.
-            // Il fallback numero+fornitore vale esclusivamente per vecchie righe senza ID.
-            if (inv.id) return Boolean(f.invoiceId && String(f.invoiceId) === String(inv.id));
-            if (f.invoiceId) return false;
+            // Se la registrazione possiede un ID fattura, l'ID è la chiave primaria.
+            // Se non lo possiede, deduplica solo con corrispondenza esatta di numero,
+            // fornitore, data (target già filtrato) e totale: evita doppio conteggio
+            // senza fondere righe che hanno soltanto il nome del fornitore in comune.
+            if (f.invoiceId) return Boolean(inv.id && String(f.invoiceId) === String(inv.id));
             const norm = x => String(x || '').trim().toLocaleLowerCase('it-IT').replace(/\s+/g, ' ');
             const sameNumber = norm(f.invoiceNumber || f.numero || '') === norm(inv.number);
             const sameSupplier = norm(f.nome || '') === norm(inv.supplier);
             const sameGross = Number.isFinite(Number(f.lordo)) && Math.abs(fix(f.lordo) - fix(inv.grossTotal)) <= 0.01;
-            // Il record è già stato filtrato per data (target.data === inv.date).
-            // Se la vecchia riga non ha numero fattura strutturato, non deduplicare automaticamente.
             return Boolean(sameNumber && sameSupplier && sameGross);
           });
           if (!already) target.detFornitori.push(row);
@@ -943,101 +1058,6 @@
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
     }
-
-    // Coach Intelligence Pro: motore deterministico, locale e spiegabile.
-    const LS_COACH_ALERTS_CFG = 'ce_coach_alerts_cfg_v1';
-    const LS_COACH_ALERTS_HISTORY = 'ce_coach_alerts_history_v1';
-    let coachAlertScanBusy = false;
-    function coachAlertConfig(){
-      const c=safeReadJson(LS_COACH_ALERTS_CFG,{browserNotifications:true,sensitivity:'strict',trigger:'event'});
-      return {browserNotifications:c.browserNotifications!==false,sensitivity:'strict',trigger:'event'};
-    }
-    function coachAlertHistory(){ const h=safeReadJson(LS_COACH_ALERTS_HISTORY,[]); return Array.isArray(h)?h:[]; }
-    function coachPersistAlertHistory(h){
-      const clean=(Array.isArray(h)?h:[]).slice(-500);
-      try{localStorage.setItem(LS_COACH_ALERTS_HISTORY,JSON.stringify(clean));}catch(e){console.warn('Coach alert history non salvato:',e);}
-      try{if(typeof idbKvPut==='function') idbKvPut(LS_COACH_ALERTS_HISTORY,clean).catch(e=>console.warn('Coach alert IDB:',e));}catch(_){}
-      try{if(typeof saveLocalLatestBackup==='function') saveLocalLatestBackup();}catch(e){console.warn('Backup storico Coach:',e);}
-      return clean;
-    }
-    function coachAlertKey(type,source){return type+'|'+String(source||'').trim().toLocaleLowerCase('it-IT');}
-    function coachBuildAlerts(){
-      const found=[]; const add=(severity,type,source,title,detail,formula)=>found.push({id:coachAlertKey(type,source),severity,type,source:String(source||''),title,detail,formula,createdAt:new Date().toISOString(),status:'open'});
-      const records=Array.isArray(db)?db:[];
-      // Pagamenti fornitori: verifica solo record con campi pagamento esplicitamente registrati.
-      for(const r of records){
-        for(const f of (Array.isArray(r.detFornitori)?r.detFornitori:[])){
-          if(f.cashAmount===undefined && f.posAmount===undefined) continue;
-          const cash=fix(Number(f.cashAmount)||0),pos=fix(Number(f.posAmount)||0),gross=fix(Number(f.lordo)||0),paid=fix(cash+pos),diff=fix(gross-paid);
-          if(Math.abs(diff)>0.01) add('critical','supplier-payment',`${r.data}|${f.nome}|${gross}`,`Pagamento fornitore non quadrato · ${f.nome||'Senza nome'}`,`${r.data}: fattura ${euro(gross)}, contanti ${euro(cash)}, POS ${euro(pos)}, differenza ${euro(diff)}.`, 'Differenza = totale fattura − contanti − POS; tolleranza € 0,01.');
-        }
-        const cashIn=fix((Number(r.lordoZ)||0)-(Number(r.totEle)||0)),cashOut=fix(Number(r.uscCash)||0),gap=fix(cashIn-cashOut);
-        if(cashOut>cashIn+0.01) add('critical','cash-gap',r.data,`Uscite contanti superiori agli incassi · ${r.data}`,`Entrate contanti registrate ${euro(cashIn)}, uscite contanti ${euro(cashOut)}, differenza ${euro(gap)}.`, 'Entrate contanti = Totale Z − pagamenti elettronici; differenza = entrate − uscite.');
-      }
-      // Fatture: controlla i totali solo quando tutte le righe hanno valori espliciti.
-      for(const inv of (Array.isArray(purchaseInvoices)?purchaseInvoices:[])){
-        const lines=Array.isArray(inv.lines)?inv.lines:[];
-        if(lines.length && lines.every(x=>Number.isFinite(Number(x.net)) && Number.isFinite(Number(x.vatAmount)))){
-          const net=fix(lines.reduce((a,x)=>a+Number(x.net||0),0)),vat=fix(lines.reduce((a,x)=>a+Number(x.vatAmount||0),0)),gross=fix(net+vat);
-          const diffs=[['imponibile',net,Number(inv.netTotal)],['IVA',vat,Number(inv.vatTotal)],['lordo',gross,Number(inv.grossTotal)]].filter(x=>Number.isFinite(x[2])&&Math.abs(fix(x[1])-fix(x[2]))>0.02);
-          if(diffs.length) add('critical','invoice-total',inv.id||invoiceIdentity(inv.supplier,inv.date,inv.number),`Quadratura fattura da verificare · ${inv.supplier||'Fornitore'}`,diffs.map(x=>`${x[0]} righe ${euro(x[1])} vs documento ${euro(x[2])}`).join('; '), 'Somma delle righe importate confrontata con i totali dichiarati; tolleranza € 0,02 per arrotondamenti.');
-        }
-      }
-      // DDT non ancora associati: associazione conservativa per fornitore + numero + data esatti.
-      for(const d of (Array.isArray(purchaseDdts)?purchaseDdts:[])){
-        const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' ');
-        const linked=(purchaseInvoices||[]).some(i=>norm(i.supplier)===norm(d.supplier)&&norm(i.number)===norm(d.number)&&String(i.date||'')===String(d.date||''));
-        if(!linked) add('warning','ddt-unlinked',d.id||`${d.supplier}|${d.date}|${d.number}`,`DDT provvisorio senza fattura collegata · ${d.supplier||'Fornitore'}`,`DDT ${d.number||'senza numero'} del ${d.date||'data non disponibile'}: non è stata trovata una fattura con stesso fornitore, numero e data.`, 'Confronto esatto fornitore + numero + data; un DDT non viene trattato come fattura né genera IVA a credito.');
-      }
-      // Documenti DDT classificati manualmente come fattura: richiedono verifica contabile.
-      for(const inv of (Array.isArray(purchaseInvoices)?purchaseInvoices:[])){
-        if(inv.manualClassificationFromDDT===true) add('critical','manual-ddt-invoice',inv.id||invoiceIdentity(inv.supplier,inv.date,inv.number),`DDT classificato manualmente come fattura · ${inv.supplier||'Fornitore'}`,`Documento ${inv.number||'senza numero'} del ${inv.date||'data n/d'}: imponibile e IVA sono presenti nel gestionale, ma la natura fiscale del documento deve essere verificata.`, 'Flag manualClassificationFromDDT=true registrato nel documento importato; il gestionale non certifica la detraibilità IVA.');
-      }
-      // Sottoscorta: avviso solo se esiste una soglia minima esplicitamente impostata.
-      for(const p of (Array.isArray(purchaseCatalog)?purchaseCatalog:[])){
-        const w=warehouseState&&warehouseState.items&&warehouseState.items[p.key];
-        if(w&&Number(w.min)>0&&Number(w.qty)<=Number(w.min)) add('warning','stock-minimum',p.key,`Scorta minima raggiunta · ${p.description||p.code||'Articolo'}`,`Disponibilità registrata ${Number(w.qty)||0} ${p.unit||'unità'}; soglia minima impostata ${Number(w.min)}.`, 'Avviso attivato solo quando quantità registrata ≤ soglia minima configurata.');
-      }
-      // Aumenti prezzi: ultimi due prezzi netti positivi dello stesso articolo/unità e fornitore.
-      for(const p of (Array.isArray(purchaseCatalog)?purchaseCatalog:[])){
-        const h=(Array.isArray(p.history)?p.history:[]).filter(x=>!x.pricePending&&Number(x.unitPriceNet)>0).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-        if(h.length<2) continue;
-        const prev=h[h.length-2],last=h[h.length-1],change=((Number(last.unitPriceNet)-Number(prev.unitPriceNet))/Number(prev.unitPriceNet))*100;
-        if(change>=2) add('warning','price-increase',`${p.key||p.supplier+'|'+p.code+'|'+p.description}|${last.date||''}|${fix(last.unitPriceNet)}`,`Aumento prezzo rilevato · ${p.description||p.code||'Articolo'}`,`${p.supplier||'Fornitore'}: da ${euro(prev.unitPriceNet)} (${prev.date||'data n/d'}) a ${euro(last.unitPriceNet)} (${last.date||'data n/d'}), aumento ${change.toFixed(1)}%.`, 'Variazione % = (ultimo prezzo netto − prezzo netto precedente) / prezzo netto precedente × 100. Confronto tra gli ultimi due prezzi registrati dello stesso articolo.');
-      }
-      return found;
-    }
-    function coachRenderAlerts(){
-      const h=coachAlertHistory(),open=h.filter(x=>x.status==='open'),list=document.getElementById('coach-alert-list'),count=document.getElementById('coach-alert-count'),history=document.getElementById('coach-alert-history');
-      if(count) count.textContent=open.length+' aperte';
-      if(list) list.innerHTML=open.length?open.slice(0,40).map(x=>`<article class="rounded-xl border ${x.severity==='critical'?'border-red-400/30 bg-red-500/10':'border-amber-400/25 bg-amber-500/10'} p-3"><div class="flex items-start justify-between gap-2"><div class="font-black">${escapeHtml(x.title)}</div><span class="text-[8px] font-black uppercase ${x.severity==='critical'?'text-red-200':'text-amber-200'}">${x.severity==='critical'?'Criticità':'Attenzione'}</span></div><p class="mt-1 text-slate-200">${escapeHtml(x.detail)}</p><p class="mt-2 text-[9px] text-slate-400">Fonte: archivio locale · Regola: ${escapeHtml(x.formula)}</p><button type="button" onclick="coachResolveAlert('${encodeURIComponent(x.id)}')" class="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[9px] font-black">Segna come verificata</button></article>`).join(''):'<p class="rounded-xl bg-emerald-500/10 p-3 text-emerald-200">Nessuna criticità aperta rilevata nei dati controllati.</p>';
-      if(history){const recent=h.slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,30);history.innerHTML=recent.length?recent.map(x=>`<div class="border-b border-white/10 pb-2"><strong>${escapeHtml(x.title)}</strong><div>${escapeHtml(x.detail)}</div><span class="text-slate-500">${escapeHtml(x.status==='open'?'Aperta':'Verificata')} · ${escapeHtml(new Date(x.createdAt).toLocaleString('it-IT'))}</span></div>`).join(''):'Nessuna notifica registrata.';}
-      const perm=document.getElementById('coach-alert-permission');if(perm){const supported=('Notification' in window);perm.textContent=!supported?'Notifiche native non supportate':Notification.permission==='granted'?'Notifiche browser attive':Notification.permission==='denied'?'Permesso notifiche negato':'Permesso notifiche non ancora concesso';}
-    }
-    function coachResolveAlert(encodedId){const id=decodeURIComponent(encodedId);const h=coachAlertHistory().map(x=>x.id===id?{...x,status:'resolved',resolvedAt:new Date().toISOString()}:x);coachPersistAlertHistory(h);coachRenderAlerts();}
-    async function coachRequestNotificationPermission(){
-      if(!('Notification' in window)){alert('Questo browser non supporta le notifiche native. Il centro notifiche interno resta disponibile.');coachRenderAlerts();return;}
-      try{const p=await Notification.requestPermission();coachRenderAlerts();if(p==='granted') alert('Notifiche browser abilitate. Riceverai avvisi quando Commander è aperto.');else alert('Permesso non concesso. Gli avvisi resteranno visibili nel gestionale.');}catch(e){console.warn('Permesso notifiche:',e);alert('Il browser non consente di attivare le notifiche in questo contesto.');}
-    }
-    function coachRunAlertScan(notify=true){
-      if(coachAlertScanBusy)return;coachAlertScanBusy=true;
-      try{
-        const prior=coachAlertHistory(),byId=new Map(prior.map(x=>[x.id,x])),found=coachBuildAlerts(),newItems=[],currentIds=new Set(found.map(x=>x.id));
-        for(const a of found){const old=byId.get(a.id);if(!old){byId.set(a.id,a);newItems.push(a);}else if(old.status==='open'){byId.set(a.id,{...old,...a,createdAt:old.createdAt});}}
-        // Quando la condizione non esiste più, chiude l'avviso aperto senza cancellarne lo storico.
-        for(const [id,old] of byId){if(old.status==='open'&&!currentIds.has(id))byId.set(id,{...old,status:'resolved',resolvedAt:new Date().toISOString(),resolution:'Condizione non più rilevata nei dati correnti'});}
-        // Le anomalie risolte non vengono riaperte automaticamente: una nuova chiave/documento genera un nuovo avviso.
-        const next=Array.from(byId.values()).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))).slice(-500);
-        coachPersistAlertHistory(next);coachRenderAlerts();
-        const cfg=coachAlertConfig();
-        if(notify&&cfg.browserNotifications&&'Notification' in window&&Notification.permission==='granted'){
-          newItems.filter(x=>x.severity==='critical'||x.severity==='warning').slice(0,5).forEach(x=>{try{new Notification('Commander · '+x.title,{body:x.detail,tag:'commander-'+x.id,renotify:false});}catch(e){console.warn('Notifica browser non disponibile:',e);}});
-        }
-        return {found:found.length,newItems:newItems.length};
-      }catch(e){console.error('Coach Intelligence Pro scan:',e);return {error:e.message};}
-      finally{coachAlertScanBusy=false;}
-    }
-    function coachScheduleAlertScan(notify=true){window.setTimeout(()=>coachRunAlertScan(notify),0);}
 
     function idbOpen() {
       return new Promise((resolve, reject) => {
@@ -1204,8 +1224,9 @@
             coach: safeReadJson(LS_COACH_CFG, {}),
             taxEngine: safeReadJson(LS_TAX_ENGINE, {}),
             coachAdvisor: safeReadJson(LS_COACH_ADVISOR, {}),
-            coachAlerts: safeReadJson(LS_COACH_ALERTS_CFG, { browserNotifications: true, sensitivity: 'strict', trigger: 'event' }),
-            coachAlertHistory: safeReadJson(LS_COACH_ALERTS_HISTORY, []),
+            masterFinancialPlan: safeReadJson(LS_FIN_BUDGET, { rev: 0, exp: 0, openingCash: null, dueItems: [] }),
+            generalissimoConfig: safeReadJson('ce_generalissimo_cfg_v1', { fixedCosts: null, contribution: null }),
+            generalissimoAudit: safeReadJson('ce_generalissimo_audit_v1', []),
             businessName: localStorage.getItem(LS_BUSINESS_NAME) || '',
             reportHeader: getReportHeaderConfig()
           }
@@ -1253,7 +1274,6 @@
       // (salvataggio/cancellazione) o in bulk solo per import/migrazione.
       const snapshotSaved = persistLocalSnapshot();
       saveLocalLatestBackup();
-      coachScheduleAlertScan(true);
       return snapshotSaved;
     }
 
@@ -1799,7 +1819,6 @@
       document.getElementById('page-' + p).classList.add('active-page');
       document.getElementById('btn-' + p).classList.add('active');
       if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
-      if (p === 'coach') coachRunAlertScan(false);
       if (p === 'stampa') loadSetupUI();
       if (p === 'magazzino') renderWarehouse();
     }
@@ -1912,7 +1931,7 @@
       catch (_) { return []; }
     }
     function savePurchaseCatalog() {
-      try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); coachScheduleAlertScan(true); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog).then(ok => { if (!ok) console.warn('KV IDB catalogo non confermato'); }).catch(err => console.warn('KV IDB catalogo:', err)); } renderPurchaseCatalogStatus(); return true; }
+      try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog).then(ok => { if (!ok) console.warn('KV IDB catalogo non confermato'); }).catch(err => console.warn('KV IDB catalogo:', err)); } renderPurchaseCatalogStatus(); return true; }
       catch (e) { console.error('Salvataggio catalogo acquisti:', e); alert('Spazio dispositivo insufficiente: esporta un backup e libera memoria.'); return false; }
     }
     function csvCell(v) { const x=String(v ?? ''); return /[;",\n\r]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
@@ -2313,7 +2332,7 @@
         if (status) status.textContent = 'Import non riuscito: ' + e.message + suffix;
         alert('Import CSV non riuscito: ' + e.message + suffix + (rollbackIdbError ? '\nDettaglio ripristino: ' + rollbackIdbError + '\nEsporta il backup e non continuare a usare questa sessione.' : ''));
       } finally {
-        const inp = document.getElementById('invoice-csv-file');
+        const inp = document.getElementById('purchase-document-csv-file');
         if (inp) inp.value = '';
       }
     }
@@ -2472,7 +2491,7 @@
         }
         if(status) status.textContent='Import DDT non riuscito: '+e.message+(rollbackOk?' Archivi ripristinati.':' ATTENZIONE: ripristino storage non verificato.');
         alert('Import DDT non riuscito: '+e.message+'\\n'+(rollbackOk?'Archivi ripristinati allo stato precedente.':'ATTENZIONE: ripristino storage non verificato. Esporta un backup e verifica gli archivi.'));
-      } finally {const inp=document.getElementById('ddt-csv-file');if(inp)inp.value='';}
+      } finally {const inp=document.getElementById('purchase-document-csv-file');if(inp)inp.value='';}
     }
 
 
@@ -2564,7 +2583,6 @@
         </div>`;
       }).join(''):'<p class="text-[10px] text-slate-500">Nessun articolo corrisponde al filtro. Importa una fattura per creare il catalogo.</p>';
       renderWarehouseHistory();
-      saveWarehouseState();
     }
     function renderWarehouseHistory(){
       const box=document.getElementById('warehouse-history'); if(!box)return;
@@ -2582,7 +2600,7 @@
     function exportWarehouseCsv(){
       const rows=[['fornitore','codice','descrizione','unita_misura','giacenza','scorta_minima','ultimo_prezzo_netto','data_ultimo_acquisto']];
       purchaseCatalog.forEach(p=>{const w=warehouseItemFor(p);rows.push([p.supplier,p.code,p.description,p.unit,w.qty,w.min,p.lastUnitPriceNet||'',p.lastPurchaseDate||'']);});
-      const csv='\\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\\r\\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob);
+      const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob);
       const a=document.createElement('a');a.href=url;a.download='magazzino_prodotti.csv';a.click();URL.revokeObjectURL(url);
     }
 
@@ -2713,14 +2731,14 @@
     }
 
     function addRowIVA(btn) {
-      // Risoluzione robusta: il pulsante si trova nel riepilogo, non accanto a .r-cont.
-      // Non usare previousElementSibling: nel markup il genitore del pulsante non ha quel fratello.
-      const block = btn?.closest('.forn-block');
-      const rowsContainer = block?.querySelector('.r-cont');
+      // Risoluzione robusta: il pulsante resta associato al proprio fornitore
+      // anche se cambiano wrapper, bottoni o elementi intermedi nel markup.
+      const fornBlock = btn?.closest('.forn-block');
+      const rowsContainer = fornBlock?.querySelector('.r-cont');
       if (!rowsContainer) {
-        console.error('Commander Elite: contenitore righe IVA del fornitore non trovato.');
-        alert('Impossibile aggiungere la riga IVA. Aggiorna la schermata e riprova.');
-        return false;
+        console.error('addRowIVA: contenitore IVA .r-cont non trovato nel fornitore.', btn);
+        alert('Impossibile aggiungere la riga IVA: contenitore del fornitore non trovato.');
+        return;
       }
       const lastRow = rowsContainer.querySelector('.r-item:last-child');
 
@@ -2752,7 +2770,6 @@
       row.querySelector('.r-tipo').value = (lastTipo === 'N') ? 'N' : 'L';
 
       calcola();
-      return true;
     }
 
     function calcola() {
@@ -3148,6 +3165,16 @@
         : `Nessun dato`;
 
       renderCoachRagioniere(now, am, a7, p7);
+      // Rendering indipendente dalla scheda Commander: aggiorna anche i widget
+      // Generalissimo quando si aggiorna la dashboard da qualsiasi sezione.
+      try {
+        if (typeof generalissimoRender === 'function') generalissimoRender();
+        if (typeof masterRenderMonthly === 'function') masterRenderMonthly();
+        if (typeof masterRenderCashflow === 'function') masterRenderCashflow();
+        if (typeof masterRenderNormalizedPrices === 'function') masterRenderNormalizedPrices();
+        if (typeof masterDataHealth === 'function') masterDataHealth();
+        if (typeof masterDocumentReconciliation === 'function') masterDocumentReconciliation();
+      } catch (e) { console.warn('Generalissimo refresh:', e); }
     }
 
     const LS_COACH_CFG = 'ce_coach_cfg_v2';
@@ -3898,7 +3925,7 @@
             <td class="border p-2 text-center">${escapeHtml(r.data)}</td>
             <td class="border p-2 text-green-600 text-right">€${fix(fx.iva || 0).toFixed(2)}</td>
             <td class="border p-2 text-right">€${fix(fx.lordo || 0).toFixed(2)}</td>
-            <td class="border p-2 text-center text-[9px] font-bold">${fx.source === 'imported_invoice' ? `FATTURA ${fx.invoiceNumber || ''} · ID ${fx.invoiceId || ''}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')}</td>
+            <td class="border p-2 text-center text-[9px] font-bold">${fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')}</td>
           </tr>`;
 
           if (Array.isArray(fx.righe) && fx.righe.length) {
@@ -4197,7 +4224,7 @@
             r.data,
             fmtE(fx.iva || 0),
             fmtE(fx.lordo || 0),
-            fx.source === 'imported_invoice' ? `FATTURA ${fx.invoiceNumber || ''} · ID ${fx.invoiceId || ''}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')
+            fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')
           ]);
           if (Array.isArray(fx.righe) && fx.righe.length) {
             const detStr = fx.righe
@@ -4458,7 +4485,7 @@
             csvCell('ACQUISTO'),
             csvCell(r.data),
             csvCell(fx.nome || 'Senza Nome'),
-            csvCell(fx.source === 'imported_invoice' ? `FATTURA ${fx.invoiceNumber || ''} · ID ${fx.invoiceId || ''}` : (fx.source === 'imported_invoice' ? `FATTURA ${fx.invoiceNumber || ''} · ID ${fx.invoiceId || ''}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE'))),
+            csvCell((fx.invoiceNumber || fx.numero) ? `FATTURA ${fx.invoiceNumber || fx.numero}${fx.invoiceId ? ` · ID ${fx.invoiceId}` : ''}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')),
             csvCell(numIt(fx.lordo || 0)),
             csvCell(numIt(fx.iva || 0)),
             csvCell(numIt(0)),
@@ -4723,13 +4750,14 @@
       savePurchaseCatalog();
       setPaymentNames(incomingPayments);
       setSupplierNames(incomingSuppliers);
-      // I backup V1/V2/V2.1 restano compatibili; V15.0.0 ripristina catalogo, fatture, magazzino e impostazioni.
+      // I backup V1/V2/V2.1 restano compatibili; V14.9.3 ripristina catalogo, fatture, magazzino e impostazioni.
       const settings = payload.data.settings || {};
       if (settings.coach && typeof settings.coach === 'object' && !Array.isArray(settings.coach)) localStorage.setItem(LS_COACH_CFG, JSON.stringify(settings.coach));
       if (settings.taxEngine && typeof settings.taxEngine === 'object' && !Array.isArray(settings.taxEngine)) localStorage.setItem(LS_TAX_ENGINE, JSON.stringify(settings.taxEngine));
       if (settings.coachAdvisor && typeof settings.coachAdvisor === 'object' && !Array.isArray(settings.coachAdvisor)) localStorage.setItem(LS_COACH_ADVISOR, JSON.stringify(settings.coachAdvisor));
-      if (settings.coachAlerts && typeof settings.coachAlerts === 'object' && !Array.isArray(settings.coachAlerts)) localStorage.setItem(LS_COACH_ALERTS_CFG, JSON.stringify(settings.coachAlerts));
-      if (Array.isArray(settings.coachAlertHistory)) localStorage.setItem(LS_COACH_ALERTS_HISTORY, JSON.stringify(settings.coachAlertHistory.slice(-500)));
+      if (settings.masterFinancialPlan && typeof settings.masterFinancialPlan === 'object' && !Array.isArray(settings.masterFinancialPlan)) localStorage.setItem(LS_FIN_BUDGET, JSON.stringify(settings.masterFinancialPlan));
+      if (settings.generalissimoConfig && typeof settings.generalissimoConfig === 'object' && !Array.isArray(settings.generalissimoConfig)) localStorage.setItem('ce_generalissimo_cfg_v1', JSON.stringify(settings.generalissimoConfig));
+      if (Array.isArray(settings.generalissimoAudit)) localStorage.setItem('ce_generalissimo_audit_v1', JSON.stringify(settings.generalissimoAudit.slice(-1000)));
       if (typeof settings.businessName === 'string') setBusinessName(settings.businessName);
       if (settings.reportHeader && typeof settings.reportHeader === 'object' && !Array.isArray(settings.reportHeader)) { localStorage.setItem(LS_REPORT_HEADER, JSON.stringify(settings.reportHeader)); }
       loadReportHeaderSettings();
@@ -4753,13 +4781,21 @@
 
       const reader = new FileReader();
       reader.onload = async (e) => {
+        let payload;
         try {
-          const txt = String(e.target.result || "");
-          const payload = JSON.parse(txt);
-          await applyBackupPayload(payload);
+          payload = JSON.parse(String(e.target.result || ""));
         } catch (err) {
           console.error(err);
           alert("⚠️ File non valido o JSON corrotto.");
+          const inp = document.getElementById('import-file');
+          if (inp) inp.value = "";
+          return;
+        }
+        try {
+          await applyBackupPayload(payload);
+        } catch (err) {
+          console.error(err);
+          alert("⚠️ Errore durante l'applicazione del backup: " + (err?.message || err));
         } finally {
           const inp = document.getElementById('import-file');
           if (inp) inp.value = "";
@@ -4807,7 +4843,6 @@
       hydrateFromPrimaryStorage().then(() => {
         try { aggiornaStatsDash(); } catch(_) {}
         try { onChangeData(); } catch(_) {}
-        try { coachRunAlertScan(false); } catch(_) {}
       });
 
       const payNames = getPaymentNames();
@@ -4816,9 +4851,320 @@
 
       hookActivityListeners();
       onChangeData();
-      try { coachRunAlertScan(false); } catch(_) {}
     })();
       verifyLocalStorageCapacity().catch(e => console.warn('Controllo storage:', e));
+
+    /* ==================== V15.1-V16.0 COMMANDER INTELLIGENCE ENGINE (FULL) ==================== */
+
+    function switchCmdTab(tab) {
+      document.querySelectorAll('.cmd-tab').forEach(b => b.classList.toggle('active', b.dataset.cmdTab === tab));
+      document.querySelectorAll('.cmd-pane').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('cmd-pane-' + tab);
+      if (target) target.classList.add('active');
+      if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
+    }
+
+    function saveFinancialBudget() {
+      const rev = Math.max(0, Number(document.getElementById('fi-budget-rev')?.value) || 0);
+      const exp = Math.max(0, Number(document.getElementById('fi-budget-exp')?.value) || 0);
+      try { localStorage.setItem(LS_FIN_BUDGET, JSON.stringify({ rev, exp })); } catch(_) {}
+      if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
+    }
+
+    function buildCoachNotifications(now) {
+      const alerts = [];
+      const recs = getRangeRecords(toISODate(startOfMonth(now)), toISODate(now));
+      recs.forEach(r => {
+        const l = fix(r.lordoZ || 0), e = fix(r.totEle || 0), u = fix(r.uscCash || 0);
+        if (u > fix(l - e) + 0.01) {
+          alerts.push({ id: `cash_neg|${r.data}`, level: 'ALTA', title: `Cassa contanti negativa (${r.data})`, detail: `Uscite ${euro(u)} > entrate contanti ${euro(fix(l - e))}.`, actionLabel: 'Apri giorno', onClick: `openDayInCassa('${escapeHtml(r.data)}')` });
+        }
+        (r.detFornitori || []).forEach((f, i) => {
+          if (f.paymentMismatch) alerts.push({ id: `sup_unrec|${r.data}|${i}`, level: 'ALTA', title: `Fornitore da riconciliare (${r.data})`, detail: `${f.nome || 'Senza Nome'} · ${euro(f.lordo || 0)}.`, actionLabel: 'Verifica', onClick: `openDayInCassa('${escapeHtml(r.data)}')` });
+        });
+      });
+      (purchaseCatalog || []).forEach(p => {
+        const w = typeof warehouseItemFor === 'function' ? warehouseItemFor(p) : { qty: 0, min: 0 };
+        if (Number(w.min) > 0 && Number(w.qty) <= Number(w.min)) {
+          alerts.push({ id: `low_stock|${p.key}`, level: 'MEDIA', title: `Sotto scorta: ${p.description}`, detail: `Giacenza ${w.qty} ${p.unit} (min ${w.min} ${p.unit}).`, actionLabel: 'Magazzino', onClick: `showPage('magazzino')` });
+        }
+        const hist = (p.history || []).filter(h => Number(h.unitPriceNet) > 0).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        if (hist.length >= 2) {
+          const pct = ((hist[0].unitPriceNet - hist[1].unitPriceNet) / hist[1].unitPriceNet) * 100;
+          if (pct >= 2) alerts.push({ id: `price_rise|${p.key}|${hist[0].date}`, level: 'MEDIA', title: `Rincaro +${pct.toFixed(1)}%: ${p.description}`, detail: `${euro(hist[1].unitPriceNet)} → ${euro(hist[0].unitPriceNet)} / ${p.unit}.`, actionLabel: 'Storico', onClick: `showPage('magazzino')` });
+        }
+      });
+      const pendingDdts = (purchaseDdts || []).filter(d => (d.lines || []).some(x => x.pricePending || !Number.isFinite(Number(x.unitPriceNet))));
+      if (pendingDdts.length) alerts.push({ id: `ddt_pending|${pendingDdts.length}`, level: 'MEDIA', title: `${pendingDdts.length} DDT con prezzi da inserire`, detail: 'Completa i prezzi unitari netti.', actionLabel: 'Cassa', onClick: `showPage('oggi')` });
+      const lastB = localStorage.getItem(LS_BACKUP_EXPORT_TS) || localStorage.getItem(LS_BACKUP_LATEST_TS);
+      if ((!lastB || (Date.now() - new Date(lastB).getTime()) > 7 * 86400000) && db.length > 0) {
+        alerts.push({ id: `backup_stale|${toISODate(now).slice(0, 7)}`, level: 'MEDIA', title: 'Backup JSON non aggiornato (>7gg)', detail: 'Esporta una copia su Drive/PC.', actionLabel: 'Fisco', onClick: `showPage('stampa')` });
+      }
+      return alerts.sort((a, b) => ({ ALTA: 0, MEDIA: 1 }[a.level] ?? 9) - ({ ALTA: 0, MEDIA: 1 }[b.level] ?? 9));
+    }
+
+    function getDismissedCoachAlerts() { return new Set(safeReadJson(LS_COACH_ALERTS_SEEN, [])); }
+    function dismissCoachAlert(id) {
+      const s = getDismissedCoachAlerts(); s.add(id);
+      localStorage.setItem(LS_COACH_ALERTS_SEEN, JSON.stringify([...s].slice(-200)));
+      if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
+    }
+    async function enableCoachBrowserNotifications() {
+      if (!('Notification' in window)) return alert('Questo browser non supporta le notifiche locali.');
+      if ((await Notification.requestPermission()) === 'granted') {
+        localStorage.setItem(LS_COACH_NOTIFY_OPTIN, '1');
+        alert('Notifiche locali abilitate per gli avvisi critici del Commander.');
+        if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
+      }
+    }
+    function maybeDispatchCoachBrowserAlerts(activeAlerts) {
+      if (localStorage.getItem(LS_COACH_NOTIFY_OPTIN) !== '1' || !('Notification' in window) || Notification.permission !== 'granted') return;
+      const key = 'ce_coach_dispatched_v1', sent = new Set(safeReadJson(key, []));
+      activeAlerts.filter(a => a.level === 'ALTA' && !sent.has(a.id)).slice(0, 2).forEach(a => {
+        try { new Notification(a.title, { body: a.detail, tag: a.id }); sent.add(a.id); } catch(_) {}
+      });
+      localStorage.setItem(key, JSON.stringify([...sent].slice(-200)));
+    }
+
+    function renderCommanderSuiteV16(now, am) {
+      if (!document.getElementById('commander-v16-suite')) return;
+      const dismissed = getDismissedCoachAlerts();
+      const activeAlerts = buildCoachNotifications(now).filter(a => !dismissed.has(a.id));
+      const highAlerts = activeAlerts.filter(a => a.level === 'ALTA');
+      const badge = document.getElementById('nav-coach-badge');
+      if (badge) { badge.textContent = highAlerts.length > 9 ? '9+' : String(highAlerts.length); badge.classList.toggle('hidden', highAlerts.length === 0); }
+
+      const totalDays = endOfMonth(now).getDate(), elapsed = Math.max(1, now.getDate()), rem = Math.max(0, totalDays - elapsed);
+      const avgAct = am.activeDays > 0 ? fix(am.lordo / am.activeDays) : 0;
+      const runRate = fix(am.lordo + avgAct * rem * (am.activeDays / elapsed));
+      const saldoIva = fix(am.ivaD - am.ivaA);
+      const supSorted = Object.entries(am.supAgg || {}).sort((a, b) => b[1].lordo - a[1].lordo);
+      const topShare = am.spese > 0 && supSorted.length ? (supSorted[0][1].lordo / am.spese) * 100 : 0;
+
+      let score = 100 - highAlerts.length * 15 - (activeAlerts.length - highAlerts.length) * 5;
+      if (am.lordo > 0 && (am.spese / am.lordo) > 0.35) score -= 10;
+      if (topShare > 40) score -= 5;
+      score = Math.max(0, Math.min(100, score));
+
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('cc-score', `${score}/100`);
+      set('cmd-health-badge', `Salute: ${score}/100`);
+      set('cc-rev', euro(am.lordo));
+      set('cc-runrate', euro(runRate));
+      set('cc-iva', euro(saldoIva));
+
+      const decEl = document.getElementById('cc-decisions');
+      if (decEl) {
+        decEl.innerHTML = activeAlerts.length
+          ? activeAlerts.slice(0, 4).map(a => `<div class="flex justify-between items-center gap-2 bg-white/5 rounded-lg p-2"><span><strong class="${a.level === 'ALTA' ? 'text-red-300' : 'text-amber-300'}">[${a.level}]</strong> ${escapeHtml(a.title)}</span><button type="button" onclick="${a.onClick}" class="px-2 py-1 bg-indigo-600 rounded text-[9px] font-black">${a.actionLabel}</button></div>`).join('')
+          : '<div class="text-emerald-300">✅ Tutte le aree operative sono in equilibrio sui dati registrati.</div>';
+      }
+
+      // V15.2 Supplier Intelligence
+      set('si-count', String(supSorted.length));
+      set('si-top-share', `${topShare.toFixed(0)}%`);
+      const rises = (purchaseCatalog || []).reduce((s, p) => { const h = (p.history || []).filter(x => x.unitPriceNet > 0); return s + (h.length >= 2 && h[h.length - 1].unitPriceNet > h[h.length - 2].unitPriceNet ? 1 : 0); }, 0);
+      set('si-rises', String(rises));
+      const rankEl = document.getElementById('si-ranking');
+      if (rankEl) rankEl.innerHTML = supSorted.length ? supSorted.slice(0, 8).map(([n, v]) => `<div class="flex justify-between items-center bg-white/5 rounded-xl p-2.5"><div><div class="font-black text-white">${escapeHtml(n)}</div><div class="text-[10px] text-slate-300">Contanti ${euro(v.cash)} · Tracc. ${euro(v.tr)}</div></div><div class="text-right font-black">${euro(v.lordo)}<div class="text-[10px] text-emerald-300">${am.spese ? ((v.lordo / am.spese) * 100).toFixed(0) : 0}%</div></div></div>`).join('') : 'Nessun fornitore registrato nel mese.';
+      const negEl = document.getElementById('si-negotiation');
+      if (negEl && supSorted.length) {
+        const [tn, tv] = supSorted[0];
+        negEl.innerHTML = `<strong>${escapeHtml(tn)}</strong> (${euro(tv.lordo)} nel mese): -1% → ~${euro(tv.lordo * 0.01)}/mese · -3% → ~${euro(tv.lordo * 0.03)}/mese · -5% → ~${euro(tv.lordo * 0.05)}/mese`;
+      }
+
+      // V15.3 Financial Intelligence
+      const b = safeReadJson(LS_FIN_BUDGET, { rev: 0, exp: 0 });
+      const br = document.getElementById('fi-budget-rev'), be = document.getElementById('fi-budget-exp');
+      if (br && document.activeElement !== br) br.value = b.rev || '';
+      if (be && document.activeElement !== be) be.value = b.exp || '';
+      const revPct = b.rev > 0 ? Math.min(100, (am.lordo / b.rev) * 100) : 0;
+      const expPct = b.exp > 0 ? Math.min(100, (am.spese / b.exp) * 100) : 0;
+      set('fi-rev-pct', b.rev > 0 ? `${revPct.toFixed(1)}%` : 'Imposta target');
+      const rBar = document.getElementById('fi-rev-bar'); if (rBar) rBar.style.width = `${revPct}%`;
+      set('fi-exp-pct', b.exp > 0 ? `${expPct.toFixed(1)}%` : 'Imposta budget');
+      const eBar = document.getElementById('fi-exp-bar'); if (eBar) eBar.style.width = `${expPct}%`;
+      set('fi-cf-in', euro(am.lordo));
+      set('fi-cf-ele', euro(am.ele));
+      set('fi-cf-cashout', euro(am.uscCash));
+      set('fi-cf-netcash', euro(fix(am.lordo - am.ele - am.uscCash)));
+      set('fi-sc-low', euro(runRate * 0.9));
+      set('fi-sc-base', euro(runRate));
+      set('fi-sc-high', euro(runRate * 1.1));
+
+      // V15.4 Document Intelligence
+      set('di-days', String(am.recs.length));
+      set('di-inv', String((purchaseInvoices || []).length));
+      set('di-ddt', String((purchaseDdts || []).length));
+      set('di-issues', String(activeAlerts.length));
+      const diEl = document.getElementById('di-checks');
+      if (diEl) diEl.innerHTML = activeAlerts.length
+        ? activeAlerts.map(a => `<div class="flex justify-between items-center bg-white/5 rounded-xl p-2.5"><div><div class="font-black">${escapeHtml(a.title)}</div><div class="text-slate-300">${escapeHtml(a.detail)}</div></div><button type="button" onclick="${a.onClick}" class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[10px] font-black">${a.actionLabel}</button></div>`).join('')
+        : '<div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-emerald-200 font-bold">✅ Nessuna anomalia documentale rilevata.</div>';
+
+      // Alerts tab
+      set('coach-alerts-badge', `${activeAlerts.length} attiv${activeAlerts.length === 1 ? 'o' : 'i'}`);
+      const alEl = document.getElementById('coach-alerts-list');
+      if (alEl) alEl.innerHTML = activeAlerts.length
+        ? activeAlerts.slice(0, 10).map(a => `<div class="rounded-xl border ${a.level === 'ALTA' ? 'border-red-400/40 bg-red-500/10' : 'border-amber-400/30 bg-amber-500/10'} p-3 flex justify-between gap-2"><div><div class="font-black text-white">[${a.level}] ${escapeHtml(a.title)}</div><div class="text-slate-200 mt-0.5">${escapeHtml(a.detail)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="${a.onClick}" class="bg-white/15 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">${a.actionLabel}</button><button type="button" onclick="dismissCoachAlert('${escapeHtml(a.id)}')" class="text-slate-300 text-[9px] underline">Ignora</button></div></div>`).join('')
+        : '<div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-emerald-200">Nessun avviso aperto.</div>';
+      maybeDispatchCoachBrowserAlerts(activeAlerts);
+    }
+
+    // Hook into existing renderCoachRagioniere
+    const _origRenderCoachRagioniere = renderCoachRagioniere;
+    renderCoachRagioniere = function(now, am, a7, p7) {
+      _origRenderCoachRagioniere(now, am, a7, p7);
+      try { renderCommanderSuiteV16(now, am); } catch(e) { console.warn('V16 Suite error:', e); }
+    };
+
+
+
+    /* ================= GENERALISSIMO EDITION · INTELLIGENCE OPERATIVA ================= */
+    function masterNormalizeDueItem(x){
+      const amount=Math.max(0,fix(Number(x?.amount)||0));
+      let payments=Array.isArray(x?.payments)?x.payments.filter(v=>v&&Number(v.amount)>0).map(v=>({id:String(v.id||('pay_'+Date.now().toString(36))),amount:fix(Number(v.amount)),date:/^\d{4}-\d{2}-\d{2}$/.test(String(v.date||''))?String(v.date):String(v.at||'').slice(0,10)})) : [];
+      let paidAmount=payments.reduce((a,v)=>a+v.amount,0);
+      if(!payments.length&&x?.paid){paidAmount=amount;payments=[{id:'legacy_paid_'+String(x.id||''),amount,date:String(x.paidAt||'').slice(0,10)||toISODate(new Date())}];}
+      if(!payments.length&&Number(x?.paidAmount)>0)paidAmount=Math.min(amount,fix(Number(x.paidAmount)));
+      paidAmount=Math.min(amount,fix(paidAmount));
+      return {...x,amount,paidAmount,payments,remaining:fix(Math.max(0,amount-paidAmount)),paid:paidAmount>=amount-0.01};
+    }
+    function masterReadPlan(){
+      const x=safeReadJson(LS_FIN_BUDGET,{rev:0,exp:0,openingCash:null,dueItems:[]});
+      return {...x,dueItems:(Array.isArray(x.dueItems)?x.dueItems:[]).map(masterNormalizeDueItem)};
+    }
+    function masterWritePlan(p){
+      p.dueItems=(Array.isArray(p.dueItems)?p.dueItems:[]).map(masterNormalizeDueItem);
+      localStorage.setItem(LS_FIN_BUDGET,JSON.stringify(p));
+      if(typeof idbKvPut==='function') idbKvPut(LS_FIN_BUDGET,p).catch(e=>console.warn('Budget IDB:',e));
+    }
+    function saveFinancialBudget(){
+      const p=masterReadPlan();p.rev=Math.max(0,Number(document.getElementById('fi-budget-rev')?.value)||0);p.exp=Math.max(0,Number(document.getElementById('fi-budget-exp')?.value)||0);
+      const opening=document.getElementById('master-opening-cash');if(opening&&opening.value!=='')p.openingCash=Number(opening.value);
+      if(p.openingCash!==null&&!Number.isFinite(Number(p.openingCash))){alert('Liquidità iniziale non valida.');return;}
+      try{masterWritePlan(p);genAuditAdd('BUDGET_SAVE','Budget e liquidità iniziale aggiornati');}catch(e){console.error(e);alert('Budget non salvato: esporta un backup e libera spazio.');}
+      if(typeof aggiornaStatsDash==='function')aggiornaStatsDash();
+    }
+    function masterSaveCashOpening(){const p=masterReadPlan(),e=document.getElementById('master-opening-cash');if(!e)return;const value=e.value===''?null:Number(e.value);if(value!==null&&!Number.isFinite(value)){alert('Liquidità iniziale non valida.');return;}p.openingCash=value;masterWritePlan(p);genAuditAdd('OPENING_CASH',`Liquidità iniziale impostata: ${value===null?'non specificata':euro(value)}`);masterRenderCashflow();}
+    function masterPrefillInvoiceDue(){
+      const id=document.getElementById('master-due-invoice')?.value;if(!id)return;
+      const inv=(purchaseInvoices||[]).find(x=>String(x.id)===String(id));if(!inv)return;
+      const sup=document.getElementById('master-due-supplier'),amt=document.getElementById('master-due-amount');
+      if(sup)sup.value=inv.supplier||'';if(amt)amt.value=Number(inv.grossTotal||0).toFixed(2);
+    }
+    function masterAddDueItem(){
+      const supplier=(document.getElementById('master-due-supplier')?.value||'').trim(),amount=Number(document.getElementById('master-due-amount')?.value),date=document.getElementById('master-due-date')?.value,invoiceId=document.getElementById('master-due-invoice')?.value||'';
+      if(!supplier||!Number.isFinite(amount)||amount<=0||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')){alert('Inserisci fornitore, importo positivo e scadenza valida.');return;}
+      if(invoiceId&&!((purchaseInvoices||[]).some(x=>String(x.id)===String(invoiceId)))){alert('La fattura selezionata non è più presente in archivio.');return;}
+      const inv=invoiceId?(purchaseInvoices||[]).find(x=>String(x.id)===String(invoiceId)):null;
+      const p=masterReadPlan();p.dueItems.push({id:'due_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),supplier,amount:fix(amount),dueDate:date,invoiceId:invoiceId||null,invoiceNumber:inv?.number||'',invoiceDate:inv?.date||'',paidAmount:0,payments:[],createdAt:new Date().toISOString()});masterWritePlan(p);
+      ['master-due-supplier','master-due-amount','master-due-date','master-due-invoice'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});genAuditAdd('DUE_ADD',`${supplier} · ${euro(amount)} · scadenza ${date}${inv?' · fattura '+inv.number:''}`);masterRenderCashflow();
+    }
+    function masterRegisterDuePayment(id){
+      const p=masterReadPlan(),x=p.dueItems.find(z=>z.id===id);if(!x)return;
+      const remaining=masterNormalizeDueItem(x).remaining;if(remaining<=0.009){alert('Questa scadenza risulta già saldata.');return;}
+      const raw=prompt(`Pagamento per ${x.supplier}. Residuo: ${euro(remaining)}.\nInserisci l'importo pagato:`,remaining.toFixed(2));if(raw===null)return;
+      const amount=Number(String(raw).replace(',','.'));if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.009){alert('Importo non valido: deve essere positivo e non superiore al residuo.');return;}
+      const dateRaw=prompt('Data pagamento (AAAA-MM-GG):',toISODate(new Date()));if(dateRaw===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)||Number.isNaN(Date.parse(dateRaw))){alert('Data pagamento non valida.');return;}
+      x.payments=Array.isArray(x.payments)?x.payments:[];x.payments.push({id:'pay_'+Date.now().toString(36),amount:fix(amount),date:dateRaw});x.paidAmount=fix((Number(x.paidAmount)||0)+amount);x.paid=x.paidAmount>=x.amount-0.01;x.paidAt=x.paid?dateRaw:null;masterWritePlan(p);
+      genAuditAdd('DUE_PAYMENT',`${x.supplier} · pagamento ${euro(amount)} · residuo ${euro(Math.max(0,x.amount-x.paidAmount))}`);
+      alert('Pagamento registrato nello scadenzario. Ricorda di registrare il movimento effettivo anche nella prima nota/registrazione giornaliera: questa funzione non crea una seconda registrazione contabile.');masterRenderCashflow();
+    }
+    function masterToggleDue(id){const p=masterReadPlan(),x=p.dueItems.find(z=>z.id===id);if(!x)return;if(masterNormalizeDueItem(x).remaining>0.009){masterRegisterDuePayment(id);return;}alert("La scadenza risulta già saldata. Per correggere un pagamento, modifica lo scadenzario e l'audit con attenzione.");}
+    function masterDeleteDue(id){const p=masterReadPlan(),x=p.dueItems.find(z=>z.id===id);if(!x)return;if(!confirm(`Eliminare la scadenza di ${x.supplier} per ${euro(x.amount)}? L'operazione non elimina la fattura collegata.`))return;p.dueItems=p.dueItems.filter(z=>z.id!==id);masterWritePlan(p);genAuditAdd('DUE_DELETE',`${x.supplier} · ${euro(x.amount)} · ${x.invoiceNumber||'senza fattura collegata'}`);masterRenderCashflow();}
+    function masterCashProjection(days){
+      const p=masterReadPlan(),now=new Date(),today=toISODate(now),from=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()-89)),agg=getRangeAgg(from,today);
+      const records=getRangeRecords(from,today);let cashOut=0;records.forEach(r=>{cashOut+=Math.max(0,Number(r.uscCash)||0);});
+      const calendarDays=90,dailyIn=Number(agg.lordo||0)/calendarDays,dailyCashOut=cashOut/calendarDays,cut=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()+days));
+      const commitments=p.dueItems.map(masterNormalizeDueItem).filter(x=>x.dueDate&&x.dueDate<=cut).reduce((a,x)=>a+x.remaining,0);
+      const opening=p.openingCash===null||p.openingCash===undefined?null:Number(p.openingCash);
+      const operating=fix((dailyIn-dailyCashOut)*days),balance=opening===null?null:fix(opening+operating-commitments);
+      return {days,opening,dailyIn,dailyCashOut,operating,commitments,balance,activeDays:agg.activeDays||0,from,to:today,cut};
+    }
+    function masterRenderCashflow(){
+      const p=masterReadPlan(),op=document.getElementById('master-opening-cash');if(op&&document.activeElement!==op)op.value=p.openingCash??'';
+      const invoiceSelect=document.getElementById('master-due-invoice');if(invoiceSelect){const selected=invoiceSelect.value;invoiceSelect.innerHTML='<option value="">Nessun collegamento documentale</option>'+(purchaseInvoices||[]).map(i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.supplier)} · ${escapeHtml(i.number)} · ${escapeHtml(i.date)} · ${euro(i.grossTotal||0)}</option>`).join('');invoiceSelect.value=selected;}
+      const projections=[30,60,90].map(masterCashProjection),forecast=document.getElementById('master-cashflow-forecast');
+      if(forecast)forecast.innerHTML=projections.map(x=>`<div class="flex justify-between gap-2"><span><b>${x.days} giorni</b> · impegni residui ${euro(x.commitments)}</span><b class="${x.balance!==null&&x.balance<0?'text-red-300':'text-emerald-300'}">${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`).join('')+`<p class="text-slate-400 mt-2">Stima prudenziale: media per giorno di calendario degli incassi meno uscite di cassa registrate negli ultimi 90 giorni, meno scadenze residue inserite (incluse quelle scadute). Non include incassi futuri certi, pagamenti non inseriti, ritardi POS o movimenti bancari non registrati. I pagamenti segnati qui sono solo stato scadenzario: registra il movimento anche nella prima nota.</p>`;
+      const list=document.getElementById('master-due-list');if(list){const rows=p.dueItems.slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));list.innerHTML=rows.length?rows.map(raw=>{const x=masterNormalizeDueItem(raw),link=x.invoiceId?` · Fattura ${escapeHtml(x.invoiceNumber||x.invoiceId)}`:' · non collegata';const history=x.payments.length?`<div class="text-slate-400 mt-1">Pagamenti: ${x.payments.map(v=>`${escapeHtml(v.date)} ${euro(v.amount)}`).join(' · ')}</div>`:'';return `<div class="rounded-lg bg-white/5 p-2"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(x.supplier)}</b> · ${escapeHtml(x.dueDate)}${link}<br>Totale ${euro(x.amount)} · pagato ${euro(x.paidAmount)} · <b class="${x.remaining>0?'text-amber-300':'text-emerald-300'}">residuo ${euro(x.remaining)}</b></span><span class="flex gap-2"><button type="button" onclick="masterRegisterDuePayment('${escapeHtml(x.id)}')" class="underline" ${x.remaining<=0?'disabled':''}>Registra pagamento</button><button type="button" onclick="masterDeleteDue('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>${history}</div>`;}).join(''):'<p class="text-slate-400">Nessuna scadenza inserita.</p>';}
+      const bal=document.getElementById('master-cashflow-balance');if(bal){const x=masterCashProjection(30);bal.textContent=x.balance===null?'Liquidità iniziale da inserire':`30 gg: ${euro(x.balance)}`;bal.className='text-sm font-black '+(x.balance!==null&&x.balance<0?'text-red-300':'text-white');}
+    }
+    function masterRenderMonthly(){
+      const root=document.getElementById('master-monthly-chart');if(!root)return;const now=new Date(),rows=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),from=toISODate(d),to=toISODate(new Date(d.getFullYear(),d.getMonth()+1,0)),a=getRangeAgg(from,to);rows.push({label:d.toLocaleDateString('it-IT',{month:'short',year:'2-digit'}),sales:a.lordo,costs:a.spese,days:a.activeDays});}
+      const max=Math.max(1,...rows.flatMap(x=>[x.sales,x.costs]));root.innerHTML=rows.map(x=>`<div class="grid grid-cols-[48px_1fr_1fr_70px] gap-2 items-center"><b class="capitalize">${x.label}</b><div class="h-2.5 rounded bg-white/10 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${Math.min(100,x.sales/max*100)}%"></div></div><div class="h-2.5 rounded bg-white/10 overflow-hidden"><div class="h-full bg-amber-400" style="width:${Math.min(100,x.costs/max*100)}%"></div></div><span class="text-right">${euro(x.sales)}</span></div>`).join('');
+      const k=document.getElementById('master-monthly-kpis');if(k){const s=rows.reduce((a,x)=>a+x.sales,0),c=rows.reduce((a,x)=>a+x.costs,0),days=rows.reduce((a,x)=>a+x.days,0);k.textContent=`Totale 6 mesi: incassi ${euro(s)} · acquisti ${euro(c)} · acquisti/incassi ${s?((c/s)*100).toFixed(1)+'%':'—'} · giorni attivi ${days}.`;} }
+    function masterUnitPrice(h){
+      const qty=Number(h.qty),net=Number(h.net),raw=Number(h.unitPriceNet);let unit=String(h.unit||'').trim().toLocaleLowerCase('it-IT');
+      let price=Number.isFinite(qty)&&qty>0&&Number.isFinite(net)&&net>0?net/qty:raw;if(!Number.isFinite(price)||price<=0)return null;
+      const aliases={kg:'kg',kgs:'kg',chilogrammo:'kg',chilogrammi:'kg',g:'g',gr:'g',grammo:'g',grammi:'g',l:'l',lt:'l',litro:'l',litri:'l',ml:'ml',pz:'pz','pz.':'pz',pezzo:'pz',pezzi:'pz',unità:'pz',unita:'pz'};unit=aliases[unit]||unit;
+      if(unit==='g')return {price:price*1000,unit:'kg'};if(unit==='ml')return {price:price*1000,unit:'l'};if(['kg','l','pz'].includes(unit))return {price,unit};return {price,unit:unit||'unità'};
+    }
+    function masterRenderNormalizedPrices(){
+      const el=document.getElementById('master-normalized-prices');if(!el)return;const groups={};(purchaseCatalog||[]).forEach(p=>{const h=(p.history||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];if(!h)return;const n=masterUnitPrice(h);if(!n)return;const code=String(p.code||p.description||'').trim().toLocaleLowerCase('it-IT');if(!code)return;const key=code+'|'+n.unit;(groups[key]||(groups[key]=[])).push({supplier:p.supplier||h.supplier||'Fornitore',description:p.description||h.description||p.code,price:n.price,unit:n.unit,date:h.date});});
+      const comps=Object.values(groups).filter(a=>new Set(a.map(x=>x.supplier.toLocaleLowerCase('it-IT'))).size>1).map(a=>a.sort((x,y)=>x.price-y.price));el.innerHTML=comps.length?comps.slice(0,10).map(a=>`<div class="rounded-lg bg-white/5 p-2"><b>${escapeHtml(a[0].description)}</b>${a.map((x,i)=>`<p class="${i===0?'text-emerald-300':'text-slate-200'}">${escapeHtml(x.supplier)}: <b>${euro(x.price)} / ${escapeHtml(x.unit)}</b> · ${escapeHtml(x.date||'')}</p>`).join('')}<p class="text-slate-400">Differenza massimo/minimo: ${a[0].price?(((a[a.length-1].price-a[0].price)/a[0].price)*100).toFixed(1)+'%':'—'}</p></div>`).join(''):'<p class="text-slate-400">Nessun confronto omogeneo tra fornitori. Servono almeno due fornitori sullo stesso codice/descrizione e unità normalizzabile.</p>';
+    }
+
+    function masterDataHealth(){
+      const records=Array.isArray(db)?db:[],dates=new Map();let invalidDates=0,duplicateDates=0,missingSupplier=0,invoiceTotalIssues=0,invoiceDuplicates=0;
+      records.forEach(r=>{const d=String(r?.data||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||Number.isNaN(Date.parse(d)))invalidDates++;if(dates.has(d))duplicateDates++;dates.set(d,(dates.get(d)||0)+1);(r.detFornitori||[]).forEach(f=>{if(!String(f?.nome||'').trim())missingSupplier++;});});
+      const seen=new Set();(purchaseInvoices||[]).forEach(inv=>{const k=[String(inv.supplier||'').trim().toLowerCase(),String(inv.date||''),String(inv.number||'').trim().toLowerCase()].join('|');if(seen.has(k))invoiceDuplicates++;seen.add(k);const net=Number(inv.netTotal),vat=Number(inv.vatTotal),gross=Number(inv.grossTotal);if([net,vat,gross].every(Number.isFinite)&&Math.abs(fix(net+vat)-fix(gross))>0.02)invoiceTotalIssues++;});
+      const ddtInvalid=(purchaseDdts||[]).filter(d=>!d||d.documentType!=='DDT'||!d.id||!d.supplier||!d.number||!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||''))).length;
+      const items=[['Registrazioni giornaliere',records.length],['Date non valide',invalidDates],['Date duplicate',duplicateDates],['Righe fornitore senza nome',missingSupplier],['Fatture duplicate',invoiceDuplicates],['Fatture con quadratura imponibile + IVA errata',invoiceTotalIssues],['DDT con dati identificativi incompleti',ddtInvalid],['Articoli catalogo acquisti',(purchaseCatalog||[]).length]];
+      const problems=invalidDates+duplicateDates+missingSupplier+invoiceDuplicates+invoiceTotalIssues+ddtInvalid;const status=document.getElementById('master-data-health-status'),el=document.getElementById('master-data-health');if(status){status.textContent=problems?'ATTENZIONE · '+problems:'DATI COERENTI';status.className='text-[9px] font-black '+(problems?'text-amber-300':'text-emerald-300');}if(el)el.innerHTML=items.map(([k,v])=>`<div class="flex justify-between gap-2"><span>${k}</span><b class="${Number(v)>0&&/non valide|duplicate|senza nome|errata|incompleti/i.test(k)?'text-amber-300':'text-white'}">${v}</b></div>`).join('');return {records:records.length,invalidDates,duplicateDates,missingSupplier,invoiceDuplicates,invoiceTotalIssues,ddtInvalid,problems};
+    }
+
+    function masterDocumentReconciliation(){
+      const invoices=Array.isArray(purchaseInvoices)?purchaseInvoices:[],ddts=Array.isArray(purchaseDdts)?purchaseDdts:[],records=Array.isArray(db)?db:[],findings=[];let linked=0,unlinked=0,ambiguous=0;
+      const norm=x=>String(x||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' ');
+      invoices.forEach(inv=>{
+        const candidates=[];records.forEach(r=>(r.detFornitori||[]).forEach((f,idx)=>{const explicit=String(f.invoiceId||'')===String(inv.id||'')||String(inv.linkedInvoiceId||'')===String(inv.id||'');const exact=norm(f.nome)===norm(inv.supplier)&&String(r.data||'')===String(inv.date||'')&&norm(f.invoiceNumber||f.numero)===norm(inv.number)&&Math.abs(Number(f.lordo||0)-Number(inv.grossTotal||0))<=0.02;if(explicit||exact)candidates.push({r,f,idx,explicit});}));
+        if(candidates.length===1){linked++;}else if(candidates.length>1){ambiguous++;findings.push({kind:'warning',text:`${inv.supplier} · fattura ${inv.number}: ${candidates.length} registrazioni compatibili; collegamento ambiguo, non riconciliato.`});}else{unlinked++;findings.push({kind:'warning',text:`${inv.supplier} · fattura ${inv.number} (${inv.date}): nessuna registrazione indipendente trovata nell'archivio giornaliero originale.`});}
+        if(inv.manualClassificationFromDDT)findings.push({kind:'warning',text:`${inv.supplier} · ${inv.number}: classificazione manuale originata da DDT; verificare il documento fiscale con il commercialista.`});
+      });
+      let ddtOpen=0;ddts.forEach(d=>{const related=invoices.filter(i=>norm(i.supplier)===norm(d.supplier)&&(norm(i.number)===norm(d.number)||String(i.sourceDdtId||'')===String(d.id||'')));if(!related.length){ddtOpen++;findings.push({kind:'info',text:`${d.supplier} · DDT ${d.number}: nessuna fattura collegata in modo esplicito o con riferimento coincidente. Verifica eventuale fattura riepilogativa.`});}});
+      const keys=new Set();let duplicates=0;invoices.forEach(i=>{const k=[norm(i.supplier),String(i.date||''),norm(i.number)].join('|');if(keys.has(k))duplicates++;keys.add(k);});if(duplicates)findings.push({kind:'critical',text:`Rilevate ${duplicates} identità fattura duplicate (fornitore/data/numero).`});
+      const el=document.getElementById('di-checks');if(el)el.innerHTML=`<div class="rounded-lg bg-white/5 p-3"><b>Riconciliazione indipendente</b><p>Fatture archiviate: ${invoices.length} · collegate univocamente a righe giornaliere originali: ${linked} · non collegate: ${unlinked} · ambigue: ${ambiguous}.</p><p>DDT senza collegamento fattura: ${ddtOpen}.</p><p class="text-slate-400 mt-1">La verifica legge db originale e non usa recordsWithImportedInvoices: una fattura importata non può riconciliare sé stessa. Le corrispondenze automatiche sono conteggiate solo se univoche; i casi multipli restano da verificare.</p></div>`+(findings.length?findings.map(f=>`<div class="rounded-lg p-2 ${f.kind==='critical'?'bg-red-500/15 text-red-200':f.kind==='warning'?'bg-amber-500/15 text-amber-100':'bg-blue-500/15 text-blue-100'}">${escapeHtml(f.text)}</div>`).join(''):'<div class="text-emerald-300">Nessuna anomalia rilevata nei controlli eseguiti.</div>');
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set('di-inv',String(invoices.length));set('di-ddt',String(ddts.length));set('di-issues',String(findings.length+unlinked+ambiguous));return {linked,unlinked,ambiguous,ddtOpen,duplicates,findings};
+    }
+    const _masterRenderCommanderSuiteV16=renderCommanderSuiteV16;
+    renderCommanderSuiteV16=function(now,am){_masterRenderCommanderSuiteV16(now,am);try{masterRenderMonthly();masterRenderCashflow();masterRenderNormalizedPrices();masterDataHealth();masterDocumentReconciliation();}catch(e){console.error('Master intelligence render:',e);}};
+    const _masterBuildBackupPayload=buildBackupPayload;
+    buildBackupPayload=function(){const p=_masterBuildBackupPayload();p.meta.version=MASTER_EDITION;p.data.settings=p.data.settings||{};p.data.settings.masterFinancialPlan=masterReadPlan();return p;};
+    window.__COMMANDER_MASTER_TEST__={
+      normalizePrice:masterUnitPrice,
+      reconcile:masterDocumentReconciliation,
+      cashflow:masterRenderCashflow,
+      backup:()=>buildBackupPayload(),
+      plan:()=>masterReadPlan(),
+      version:MASTER_EDITION
+    };
+
+
+    /* ============== GENERALISSIMO V17 · INTELLIGENCE COLLEGATA ============== */
+    function genCfg(){return safeReadJson(GEN_CFG_KEY,{fixedCosts:null,contribution:null});}
+    function genAudit(){const a=safeReadJson(GEN_AUDIT_KEY,[]);return Array.isArray(a)?a:[];}
+    function genAuditAdd(type,detail){const a=genAudit();a.push({at:new Date().toISOString(),type:String(type),detail:String(detail).slice(0,240)});localStorage.setItem(GEN_AUDIT_KEY,JSON.stringify(a.slice(-1000)));}
+    function generalissimoSaveBreakEven(){const f=Number(document.getElementById('gen-fixed-costs')?.value),m=Number(document.getElementById('gen-contribution')?.value);if(!Number.isFinite(f)||f<0||!Number.isFinite(m)||m<=0||m>100){alert('Inserisci costi fissi ≥ 0 e margine di contribuzione tra 1 e 100%.');return;}localStorage.setItem(GEN_CFG_KEY,JSON.stringify({fixedCosts:f,contribution:m}));genAuditAdd('PARAMETRI','Aggiornati parametri break-even');generalissimoRender();}
+    function generalissimoRender(){
+      const cfg=genCfg(),plan=masterReadPlan(),now=new Date(),start=toISODate(new Date(now.getFullYear(),now.getMonth(),1)),today=toISODate(now),a=getRangeAgg(start,today),ratio=a.lordo>0?a.spese/a.lordo:null;
+      const fixed=Number(cfg.fixedCosts),contrib=Number(cfg.contribution),be=Number.isFinite(fixed)&&fixed>=0&&Number.isFinite(contrib)&&contrib>0?fixed/(contrib/100):null;
+      const el=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
+      el('gen-break-even',be===null?'Configura parametri':euro(be));el('gen-cost-ratio',ratio===null?'—':(ratio*100).toFixed(1)+'%');
+      const due=plan.dueItems.map(masterNormalizeDueItem).filter(x=>x.remaining>0.009&&x.dueDate>=today&&x.dueDate<=toISODate(new Date(now.getFullYear(),now.getMonth(),now.getDate()+30))).reduce((s,x)=>s+x.remaining,0);el('gen-due-30',euro(due));el('gen-audit-count',String(genAudit().length));
+      const forecast=document.getElementById('gen-cash-forecast');if(forecast){forecast.innerHTML=[30,60,90].map(days=>{const x=masterCashProjection(days);return `<div class="flex justify-between gap-2"><span>${days} giorni · scadenze residue ${euro(x.commitments)}</span><b>${x.balance===null?'Inserire saldo iniziale':euro(x.balance)}</b></div>`;}).join('')+'<p class="text-slate-400 mt-1">Stessa previsione prudenziale del pannello Cash Flow: incassi medi meno uscite di cassa registrate e scadenze residue. Stima gestionale, non saldo bancario.</p>';}
+      const radar=document.getElementById('gen-radar');if(radar){const health=masterDataHealth(),doc=masterDocumentReconciliation(),alerts=buildCoachNotifications(now).filter(x=>!getDismissedCoachAlerts().has(x.id));const items=[];if(health.problems)items.push(`Integrità archivio: ${health.problems} criticità`);if(doc.unlinked)items.push(`${doc.unlinked} fatture senza registrazione indipendente`);if(doc.ambiguous)items.push(`${doc.ambiguous} riconciliazioni ambigue`);if(doc.ddtOpen)items.push(`${doc.ddtOpen} DDT senza fattura collegata`);if(alerts.length)items.push(`${alerts.length} avvisi Coach attivi`);if(ratio!==null&&ratio>.4)items.push(`Acquisti/incassi sopra il 40% nel mese (${(ratio*100).toFixed(1)}%)`);radar.innerHTML=items.length?items.slice(0,8).map(x=>`<div class="rounded bg-amber-500/10 text-amber-100 px-2 py-1">⚠ ${escapeHtml(x)}</div>`).join(''):'<span class="text-emerald-300">Nessuna anomalia rilevata dai controlli disponibili.</span>';}
+      const fixedInput=document.getElementById('gen-fixed-costs'),contribInput=document.getElementById('gen-contribution');if(fixedInput&&document.activeElement!==fixedInput)fixedInput.value=cfg.fixedCosts??'';if(contribInput&&document.activeElement!==contribInput)contribInput.value=cfg.contribution??'';
+    }
+    function generalissimoRunIntegrity(){const checks=[];try{const health=masterDataHealth();checks.push({name:'Diagnostica archivio',ok:health.problems===0,detail:`${health.problems} anomalie`});const doc=masterDocumentReconciliation();checks.push({name:'Riconciliazione documenti',ok:doc.ambiguous===0,detail:`${doc.linked} collegate · ${doc.unlinked} da verificare · ${doc.ambiguous} ambigue`});const plan=masterReadPlan(),badDue=plan.dueItems.filter(x=>!x.id||!x.supplier||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.dueDate||''))||!Number.isFinite(x.amount)||x.amount<=0||x.paidAmount>x.amount+0.01).length;checks.push({name:'Scadenzario e pagamenti parziali',ok:badDue===0,detail:`${plan.dueItems.length} scadenze · ${badDue} record non validi`});const payload=buildBackupPayload();const saved=payload?.data?.settings?.masterFinancialPlan,config=payload?.data?.settings?.generalissimoConfig,audit=payload?.data?.settings?.generalissimoAudit;checks.push({name:'Backup completo',ok:!!payload?.data&&!!saved&&Array.isArray(saved.dueItems)&&!!config&&Array.isArray(audit),detail:'Budget, scadenze, parametri e audit presenti nel payload'});const json=JSON.stringify(payload),parsed=JSON.parse(json);checks.push({name:'Serializzazione e rilettura JSON',ok:!!parsed?.data?.settings?.masterFinancialPlan,detail:`${json.length} caratteri; round-trip JSON eseguito`});const result=document.getElementById('gen-integrity-result');if(result)result.innerHTML=checks.map(c=>`<div class="${c.ok?'text-emerald-300':'text-amber-200'}">${c.ok?'✓':'⚠'} ${escapeHtml(c.name)}: ${escapeHtml(c.detail)}</div>`).join('')+'<p class="text-slate-400 mt-1">Controllo locale non distruttivo. Le fatture non collegate sono evidenze da verificare, non errori automaticamente bloccanti. Non sostituisce il test di ripristino su una copia e il collaudo browser completo.</p>';genAuditAdd('INTEGRITY_SCAN',checks.map(c=>c.name+':'+c.detail).join('; '));generalissimoRender();return checks;}catch(e){const result=document.getElementById('gen-integrity-result');if(result)result.textContent='Errore durante il controllo: '+e.message;return [{ok:false,error:String(e)}];}}
+    function generalissimoExportReport(){const now=new Date(),plan=masterReadPlan(),cfg=genCfg(),health=masterDataHealth(),docs=masterDocumentReconciliation(),report={app:'Commander Elite PRO',version:'17.2-GENERALISSIMO-CHROMIUM-TESTED',generatedAt:now.toISOString(),period:{from:toISODate(new Date(now.getFullYear(),now.getMonth(),1)),to:toISODate(now)},integrity:health,documents:docs,financialPlan:plan,breakEven:cfg,audit:genAudit().slice(-100),note:'Report gestionale non sostitutivo di contabilità e dichiarazioni fiscali.'};genAuditAdd('EXPORT_REPORT','Generato rapporto direzionale');downloadJson(`Commander_Generalissimo_Report_${toISODate(now)}.json`,report);}
+    function generalissimoShowAudit(){const el=document.getElementById('gen-audit-view');if(!el)return;el.classList.toggle('hidden');el.innerHTML=genAudit().slice().reverse().slice(0,100).map(x=>`<div class="border-b border-white/10 py-1"><b>${escapeHtml(new Date(x.at).toLocaleString('it-IT'))}</b> · ${escapeHtml(x.type)} · ${escapeHtml(x.detail)}</div>`).join('')||'Nessun evento registrato.';}
+    const _genSaveDay=salvaData;salvaData=async function(btn){const before=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);const result=await _genSaveDay(btn);const after=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);if(after&&after.updatedAt!==before?.updatedAt)genAuditAdd('DAILY_RECORD',`Registrazione giornata ${after.data} · incasso ${euro(after.lordoZ||0)}`);return result;};
+    const _genBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_genBuildBackup();p.meta.version=MASTER_EDITION;p.data.settings=p.data.settings||{};p.data.settings.generalissimoConfig=genCfg();p.data.settings.generalissimoAudit=genAudit().slice(-1000);return p;};
+    const _genApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _genApplyBackup(payload);const cfg=payload?.data?.settings?.generalissimoConfig,a=payload?.data?.settings?.generalissimoAudit;if(cfg&&typeof cfg==='object')localStorage.setItem(GEN_CFG_KEY,JSON.stringify(cfg));if(Array.isArray(a))localStorage.setItem(GEN_AUDIT_KEY,JSON.stringify(a.slice(-1000)));genAuditAdd('BACKUP_RESTORE','Ripristino backup completato');return result;};
+    // Generalissimo UI is refreshed by the shared aggiornaStatsDash lifecycle.
+    window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,addPayment:masterRegisterDuePayment};
+
 </script>
 
 
