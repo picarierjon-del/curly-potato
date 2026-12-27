@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V17.4 – Generalissimo Edition (Definitivo)</title>
+  <title>Commander Elite Pro V17.5 – Generalissimo Validation Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -103,7 +103,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.4 GENERALISSIMO EDITION</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.5 GENERALISSIMO EDITION</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -115,7 +115,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.4 GENERALISSIMO EDITION</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.5 GENERALISSIMO EDITION</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -529,11 +529,6 @@
             Ripristina da Backup Automatico (dispositivo)
           </button>
 
-          <input type="file" id="verify-backup-file" accept=".json,application/json" class="hidden" onchange="handleVerifyBackupFile(this.files && this.files[0])">
-          <button type="button" onclick="document.getElementById('verify-backup-file').click()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 py-3.5 rounded-xl font-black uppercase text-xs transition-all border border-indigo-200">
-            Verifica Integrità File Backup (Dry-Run)
-          </button>
-
           <p class="text-[11px] text-slate-500 leading-4">
             Suggerimento: esporta spesso un backup JSON e salvalo su Drive/PC. L’import sovrascrive l’archivio sul dispositivo.
           </p>
@@ -627,7 +622,7 @@
       <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.4 Generalissimo Edition · Commander Intelligence</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.1 Generalissimo Edition · Commander Intelligence</p>
             <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
           </div>
           <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
@@ -1019,7 +1014,7 @@
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '17.4-GENERALISSIMO-DEFINITIVO';
+    const MASTER_EDITION = '17.5-GENERALISSIMO-VALIDATION-EDITION';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -1977,7 +1972,7 @@
       try { localStorage.setItem(LS_PURCHASE_CATALOG, JSON.stringify(purchaseCatalog)); if (typeof idbKvPut === 'function') { idbKvPut(LS_PURCHASE_CATALOG, purchaseCatalog).then(ok => { if (!ok) console.warn('KV IDB catalogo non confermato'); }).catch(err => console.warn('KV IDB catalogo:', err)); } renderPurchaseCatalogStatus(); return true; }
       catch (e) { console.error('Salvataggio catalogo acquisti:', e); alert('Spazio dispositivo insufficiente: esporta un backup e libera memoria.'); return false; }
     }
-    function csvCell(v) { const raw=String(v ?? ''); const safe=/^[=+\-@\t\r]/.test(raw) ? "'"+raw : raw; return /[;",\n\r]/.test(safe) ? '"'+safe.replace(/"/g,'""')+'"' : safe; }
+    function csvCell(v) { const x=String(v ?? ''); return /[;",\n\r]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
     function downloadInvoiceCsvTemplate() {
       const rows=[['fornitore','data','numero_fattura','codice_articolo','descrizione','quantita','unita_misura','prezzo_unitario_netto','iva_percento','imponibile_riga','iva_riga','totale_lordo_riga'],['Esempio Fornitore','2026-12-18','FT-001','MOZ001','Mozzarella fiordilatte',10,'kg',6.50,4,65,2.60,67.60]];
       const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
@@ -2002,13 +1997,13 @@
       const norm=v=>String(v||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,'');
       const c=norm(code), u=norm(unit), sup=norm(supplier);
       if(c){
-        const byCode=purchaseCatalog.filter(x=>!x.archived&&norm(x.code)===c&&norm(x.unit)===u&&
+        const byCode=purchaseCatalog.filter(x=>norm(x.code)===c&&norm(x.unit)===u&&
           (x.manual===true||norm(x.supplier)===sup||norm(x.supplier)==='manuale'));
         if(byCode.length===1)return byCode[0];
       }
       const d=norm(description);
       if(d){
-        const byDescription=purchaseCatalog.filter(x=>!x.archived&&!x.code&&norm(x.description)===d&&norm(x.unit)===u&&
+        const byDescription=purchaseCatalog.filter(x=>!x.code&&norm(x.description)===d&&norm(x.unit)===u&&
           (x.manual===true||norm(x.supplier)===sup||norm(x.supplier)==='manuale'));
         if(byDescription.length===1)return byDescription[0];
       }
@@ -2036,9 +2031,9 @@
           await handleDdtCsv(file);
         } else if(hasDdtHeader && !hasInvoiceHeader) {
           const force = confirm(
-            'ATTENZIONE: il documento selezionato risulta essere un DDT, non una fattura.\n\n' +
-            'Se confermi, il gestionale lo registrerà nel registro acquisti come FATTURA CLASSIFICATA MANUALMENTE, calcolando imponibile e IVA a credito secondo le aliquote del CSV.\n\n' +
-            'La classificazione manuale non trasforma il DDT in una fattura fiscale e non certifica il diritto alla detrazione IVA. Il documento resterà marcato per verifica contabile.\n\n' +
+            'ATTENZIONE: il documento selezionato risulta essere un DDT, non una fattura.\\n\\n' +
+            'Se confermi, il gestionale lo registrerà nel registro acquisti come FATTURA CLASSIFICATA MANUALMENTE, calcolando imponibile e IVA a credito secondo le aliquote del CSV.\\n\\n' +
+            'La classificazione manuale non trasforma il DDT in una fattura fiscale e non certifica il diritto alla detrazione IVA. Il documento resterà marcato per verifica contabile.\\n\\n' +
             'Vuoi procedere comunque?'
           );
           if(!force) return;
@@ -2181,7 +2176,7 @@
         }
 
         const manualDdtNotice = options.forcedDdtAsInvoice
-          ? '\n⚠️ CLASSIFICAZIONE MANUALE: il file originale è un DDT. Verrà registrato nel gestionale come fattura ai fini del calcolo gestionale di imponibile e IVA, ma resterà segnalato come DDT classificato manualmente e da verificare con il commercialista. Questa scelta non attribuisce al DDT validità fiscale né diritto automatico alla detrazione IVA.\n'
+          ? '\\n⚠️ CLASSIFICAZIONE MANUALE: il file originale è un DDT. Verrà registrato nel gestionale come fattura ai fini del calcolo gestionale di imponibile e IVA, ma resterà segnalato come DDT classificato manualmente e da verificare con il commercialista. Questa scelta non attribuisce al DDT validità fiscale né diritto automatico alla detrazione IVA.\\n'
           : '';
         const previewMsg = `${isOverwrite ? 'AGGIORNAMENTO (SOVRASCRITTURA)' : 'Anteprima importazione'}\n` +
           `${manualDdtNotice}` +
@@ -2226,6 +2221,9 @@
             product = { key, supplier: item.supplier, code: item.code, description: item.description, unit: item.unit, qtyPurchased: 0, history: [], manual: false };
             purchaseCatalog.push(product);
           } else {
+            // A new invoice reactivates a previously archived item only when the import matches it.
+            product.archived = false;
+            product.archivedAt = null;
             // Link imported invoice line to the existing manual catalog item without changing its stable key.
             product.supplier = item.supplier || product.supplier;
             if (item.code) product.code = item.code;
@@ -2559,7 +2557,7 @@
           try { renderWarehouse(); renderPurchaseCatalogStatus(); renderDdtArchive(); } catch(uiErr) { console.warn('Aggiornamento UI dopo rollback DDT:',uiErr); }
         }
         if(status) status.textContent='Import DDT non riuscito: '+e.message+(rollbackOk?' Archivi ripristinati.':' ATTENZIONE: ripristino storage non verificato.');
-        alert('Import DDT non riuscito: '+e.message+'\n'+(rollbackOk?'Archivi ripristinati allo stato precedente.':'ATTENZIONE: ripristino storage non verificato. Esporta un backup e verifica gli archivi.'));
+        alert('Import DDT non riuscito: '+e.message+'\\n'+(rollbackOk?'Archivi ripristinati allo stato precedente.':'ATTENZIONE: ripristino storage non verificato. Esporta un backup e verifica gli archivi.'));
       } finally {const inp=document.getElementById('purchase-document-csv-file');if(inp)inp.value='';}
     }
 
@@ -2714,7 +2712,7 @@
       });
       const low=activeCatalog.filter(p=>{const w=warehouseItemFor(p);return w.min>0&&w.qty<=w.min;}).length;
       const value=activeCatalog.reduce((s,p)=>s+(Number(warehouseItemFor(p).qty)||0)*(Number(p.lastUnitPriceNet)||0),0);
-      const rises=activeCatalog.reduce((s,p)=>{const fh=(p.history||[]).filter(h=>Number(h.unitPriceNet)>0&&h.source!=='modifica-manuale'&&h.source!=='inserimento-manuale');return s+fh.filter((h,i,a)=>i>0&&h.unitPriceNet>a[i-1].unitPriceNet).length;},0);
+      const rises=activeCatalog.reduce((s,p)=>s+(p.history||[]).filter((h,i,a)=>i>0&&h.unitPriceNet>a[i-1].unitPriceNet).length,0);
       document.getElementById('warehouse-count').textContent=activeCatalog.length+' articoli';
       document.getElementById('warehouse-kpi-items').textContent=activeCatalog.length;
       document.getElementById('warehouse-kpi-low').textContent=low;
@@ -5323,49 +5321,12 @@
       const fixedInput=document.getElementById('gen-fixed-costs'),contribInput=document.getElementById('gen-contribution');if(fixedInput&&document.activeElement!==fixedInput)fixedInput.value=cfg.fixedCosts??'';if(contribInput&&document.activeElement!==contribInput)contribInput.value=cfg.contribution??'';
     }
     function generalissimoRunIntegrity(){const checks=[];try{const health=masterDataHealth();checks.push({name:'Diagnostica archivio',ok:health.problems===0,detail:`${health.problems} anomalie`});const doc=masterDocumentReconciliation();checks.push({name:'Riconciliazione documenti',ok:doc.ambiguous===0,detail:`${doc.linked} collegate · ${doc.unlinked} da verificare · ${doc.ambiguous} ambigue`});const plan=masterReadPlan(),badDue=plan.dueItems.filter(x=>!x.id||!x.supplier||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.dueDate||''))||!Number.isFinite(x.amount)||x.amount<=0||x.paidAmount>x.amount+0.01).length;checks.push({name:'Scadenzario e pagamenti parziali',ok:badDue===0,detail:`${plan.dueItems.length} scadenze · ${badDue} record non validi`});const payload=buildBackupPayload();const saved=payload?.data?.settings?.masterFinancialPlan,config=payload?.data?.settings?.generalissimoConfig,audit=payload?.data?.settings?.generalissimoAudit;checks.push({name:'Backup completo',ok:!!payload?.data&&!!saved&&Array.isArray(saved.dueItems)&&!!config&&Array.isArray(audit),detail:'Budget, scadenze, parametri e audit presenti nel payload'});const json=JSON.stringify(payload),parsed=JSON.parse(json);checks.push({name:'Serializzazione e rilettura JSON',ok:!!parsed?.data?.settings?.masterFinancialPlan,detail:`${json.length} caratteri; round-trip JSON eseguito`});const result=document.getElementById('gen-integrity-result');if(result)result.innerHTML=checks.map(c=>`<div class="${c.ok?'text-emerald-300':'text-amber-200'}">${c.ok?'✓':'⚠'} ${escapeHtml(c.name)}: ${escapeHtml(c.detail)}</div>`).join('')+'<p class="text-slate-400 mt-1">Controllo locale non distruttivo. Le fatture non collegate sono evidenze da verificare, non errori automaticamente bloccanti. Non sostituisce il test di ripristino su una copia e il collaudo browser completo.</p>';genAuditAdd('INTEGRITY_SCAN',checks.map(c=>c.name+':'+c.detail).join('; '));generalissimoRender();return checks;}catch(e){const result=document.getElementById('gen-integrity-result');if(result)result.textContent='Errore durante il controllo: '+e.message;return [{ok:false,error:String(e)}];}}
-    function generalissimoExportReport(){const now=new Date(),plan=masterReadPlan(),cfg=genCfg(),health=masterDataHealth(),docs=masterDocumentReconciliation(),report={app:'Commander Elite PRO',version:'17.4-GENERALISSIMO-DEFINITIVO',generatedAt:now.toISOString(),period:{from:toISODate(new Date(now.getFullYear(),now.getMonth(),1)),to:toISODate(now)},integrity:health,documents:docs,financialPlan:plan,breakEven:cfg,audit:genAudit().slice(-100),note:'Report gestionale non sostitutivo di contabilità e dichiarazioni fiscali.'};genAuditAdd('EXPORT_REPORT','Generato rapporto direzionale');downloadJson(`Commander_Generalissimo_Report_${toISODate(now)}.json`,report);}
+    function generalissimoExportReport(){const now=new Date(),plan=masterReadPlan(),cfg=genCfg(),health=masterDataHealth(),docs=masterDocumentReconciliation(),report={app:'Commander Elite PRO',version:'17.5-GENERALISSIMO-VALIDATION-EDITION',generatedAt:now.toISOString(),period:{from:toISODate(new Date(now.getFullYear(),now.getMonth(),1)),to:toISODate(now)},integrity:health,documents:docs,financialPlan:plan,breakEven:cfg,audit:genAudit().slice(-100),note:'Report gestionale non sostitutivo di contabilità e dichiarazioni fiscali.'};genAuditAdd('EXPORT_REPORT','Generato rapporto direzionale');downloadJson(`Commander_Generalissimo_Report_${toISODate(now)}.json`,report);}
     function generalissimoShowAudit(){const el=document.getElementById('gen-audit-view');if(!el)return;el.classList.toggle('hidden');el.innerHTML=genAudit().slice().reverse().slice(0,100).map(x=>`<div class="border-b border-white/10 py-1"><b>${escapeHtml(new Date(x.at).toLocaleString('it-IT'))}</b> · ${escapeHtml(x.type)} · ${escapeHtml(x.detail)}</div>`).join('')||'Nessun evento registrato.';}
     const _genSaveDay=salvaData;salvaData=async function(btn){const before=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);const result=await _genSaveDay(btn);const after=(db||[]).find(x=>x.data===document.getElementById('data-lavoro')?.value);if(after&&after.updatedAt!==before?.updatedAt)genAuditAdd('DAILY_RECORD',`Registrazione giornata ${after.data} · incasso ${euro(after.lordoZ||0)}`);return result;};
     const _genBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_genBuildBackup();p.meta.version=MASTER_EDITION;p.data.settings=p.data.settings||{};p.data.settings.generalissimoConfig=genCfg();p.data.settings.generalissimoAudit=genAudit().slice(-1000);return p;};
     const _genApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _genApplyBackup(payload);const cfg=payload?.data?.settings?.generalissimoConfig,a=payload?.data?.settings?.generalissimoAudit;if(cfg&&typeof cfg==='object')localStorage.setItem(GEN_CFG_KEY,JSON.stringify(cfg));if(Array.isArray(a))localStorage.setItem(GEN_AUDIT_KEY,JSON.stringify(a.slice(-1000)));genAuditAdd('BACKUP_RESTORE','Ripristino backup completato');return result;};
     // Generalissimo UI is refreshed by the shared aggiornaStatsDash lifecycle.
-
-    function handleVerifyBackupFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const payload = JSON.parse(String(e.target.result || ''));
-          const v = validateBackupPayload(payload);
-          if (!v.ok) {
-            alert('❌ Backup NON valido: ' + v.msg);
-            return;
-          }
-          const d = payload.data || {};
-          const days = Array.isArray(d.db) ? d.db.length : 0;
-          const invs = Array.isArray(d.purchaseInvoices) ? d.purchaseInvoices.length : 0;
-          const ddts = Array.isArray(d.purchaseDdts) ? d.purchaseDdts.length : 0;
-          const cat = Array.isArray(d.purchaseCatalog) ? d.purchaseCatalog.length : 0;
-          const dues = Array.isArray(d.settings?.masterFinancialPlan?.dueItems) ? d.settings.masterFinancialPlan.dueItems.length : 0;
-          const audit = Array.isArray(d.settings?.generalissimoAudit) ? d.settings.generalissimoAudit.length : 0;
-          alert(
-            '✅ Backup INTEGRO e ripristinabile (dry-run senza modifiche):\n' +
-            `• Schema: ${payload.meta?.schema || 'n/d'} · Versione: ${payload.meta?.version || 'n/d'}\n` +
-            `• Giornate: ${days} · Articoli catalogo: ${cat}\n` +
-            `• Fatture: ${invs} · DDT: ${ddts}\n` +
-            `• Scadenze: ${dues} · Eventi audit: ${audit}`
-          );
-          if (typeof genAuditAdd === 'function') genAuditAdd('BACKUP_DRY_RUN', `Verificato ${file.name} (${days}g, ${invs} fatture)`);
-        } catch (err) {
-          alert('❌ File JSON corrotto o non leggibile: ' + (err?.message || err));
-        } finally {
-          const inp = document.getElementById('verify-backup-file');
-          if (inp) inp.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
     window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,addPayment:masterRegisterDuePayment};
 
 </script>
