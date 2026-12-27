@@ -3998,13 +3998,13 @@
 
       <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 mt-12">
         <button type="button" onclick="shareOrDownloadReportPDF(this, true)" class="w-full bg-blue-700 hover:bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
-          Condividi PDF
+          Condividi / Salva PDF
         </button>
         <button type="button" onclick="printAccountantReport()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
           Stampa Diretta
         </button>
         <button type="button" onclick="shareOrDownloadReportPDF(this, false)" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider shadow-xl">
-          Scarica PDF
+          Salva come PDF
         </button>
       </div>
       </div>`;
@@ -4337,45 +4337,36 @@
       const f = document.getElementById('p-from')?.value || '';
       const t = document.getElementById('p-to')?.value || '';
       if (!f || !t) {
-        alert('Seleziona DATA INIZIO e DATA FINE prima di esportare il PDF.');
-        return;
+        alert('Seleziona DATA INIZIO e DATA FINE prima di preparare il PDF.');
+        return false;
+      }
+      const reportEl = document.querySelector('#area-stampa .printable-content');
+      if (!reportEl) {
+        alert('Impossibile preparare il report: contenuto di stampa non trovato.');
+        return false;
       }
 
-      const filename = `registro_corrispettivi_acquisti_${f}_${t}.pdf`;
       const oldLabel = btnEl ? btnEl.innerText : '';
-      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Generazione PDF...'; }
-
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Preparazione report...'; }
       try {
-        const pdfBlob = buildFiscalPdfBlob(f, t);
-        if (!pdfBlob) {
-          downloadReportHTML();
-          alert('Libreria PDF non disponibile offline: ho scaricato il report HTML pronto per la stampa/PDF.');
-          return;
+        // Offline-safe: use the operating system/browser print engine to create a real PDF.
+        // On iPhone/iPad: in the print preview, enlarge the preview with two fingers,
+        // then use Share > Save to Files / share the generated PDF.
+        const opened = openStandalonePrintPreview(reportEl.outerHTML, true);
+        if (!opened) {
+          alert('Il browser ha bloccato l’anteprima di stampa. Consenti i popup per Commander e riprova.');
+          return false;
         }
-
-        const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
-        if (tryShare && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-          await navigator.share({
-            files: [pdfFile],
-            title: getReportHeaderConfig().documentTitle || 'Registro corrispettivi e acquisti',
-            text: `Registro corrispettivi e acquisti dal ${f} al ${t}`
-          });
-        } else {
-          const url = URL.createObjectURL(pdfBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        }
+        return true;
       } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        console.warn('Errore generazione/condivisione PDF:', err);
-        alert('Errore durante la generazione del PDF: ' + (err.message || err));
+        console.warn('Errore apertura anteprima PDF:', err);
+        alert('Impossibile aprire l’anteprima PDF: ' + (err.message || err));
+        return false;
       } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel || (tryShare ? 'Condividi PDF' : 'Scarica PDF'); }
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerText = oldLabel || (tryShare ? 'Condividi / Salva PDF' : 'Salva come PDF');
+        }
       }
     }
 
@@ -4383,40 +4374,57 @@
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
 
-    function openStandalonePrintPreview(htmlReport) {
+    function openStandalonePrintPreview(htmlReport, autoPrint = true) {
+      // The report is self-contained: no external PDF library or CDN is required.
+      // On iOS, the native print sheet lets the user create a PDF, then share/save it.
       const win = window.open('', '_blank');
-      if (win && win.document) {
-        win.document.open();
-        win.document.write(`<!DOCTYPE html>
+      if (!win || !win.document) return false;
+
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <title>Registro corrispettivi e acquisti</title>
   <style>
-    body { font-family: Arial, sans-serif; color: #111827; background: #ffffff; margin: 16px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
-    thead { display: table-header-group; }
-    tr { break-inside: avoid; page-break-inside: avoid; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
-    td:first-child, th:first-child { text-align: left; }
-    .no-print { margin-bottom: 14px; display: flex; gap: 8px; }
-    .btn-p { padding: 10px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; background: #1d4ed8; color: #fff; }
-    @media print { .no-print { display: none !important; } }
+    * { box-sizing: border-box; }
+    html, body { background: #fff; color: #111827; }
+    body { font-family: Arial, Helvetica, sans-serif; margin: 16px; }
+    .print-toolbar { position: sticky; top: 0; z-index: 10; display:flex; flex-wrap:wrap; gap:8px; padding:10px; margin:-16px -16px 16px; background:#f1f5f9; border-bottom:1px solid #cbd5e1; }
+    .print-toolbar button { border:0; border-radius:8px; padding:12px 16px; background:#1d4ed8; color:white; font-weight:700; cursor:pointer; }
+    .print-toolbar .secondary { background:#0f172a; }
+    table { width:100%; border-collapse:collapse; margin-bottom:16px; font-size:12px; }
+    thead { display:table-header-group; }
+    tr { break-inside:avoid; page-break-inside:avoid; }
+    th, td { border:1px solid #cbd5e1; padding:6px 8px; }
+    @page { size:A4; margin:12mm; }
+    @media print {
+      body { margin:0; }
+      .print-toolbar { display:none !important; }
+      .printable-content { width:100% !important; max-width:none !important; box-shadow:none !important; }
+      * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="no-print">
-    <button type="button" class="btn-p" onclick="window.print()">Stampa / Salva PDF</button>
+  <div class="print-toolbar">
+    <button type="button" onclick="window.print()">Stampa / Salva come PDF</button>
+    <button type="button" class="secondary" onclick="window.close()">Torna a Commander</button>
   </div>
   ${htmlReport}
-
+  <script>
+    window.addEventListener('load', function () {
+      if (${autoPrint ? 'true' : 'false'}) {
+        setTimeout(function () { try { window.print(); } catch (e) {} }, 450);
+      }
+    });
+  <\/script>
 </body>
 </html>`);
-        win.document.close();
-        return true;
-      }
-      return false;
+      win.document.close();
+      return true;
     }
 
     function printAccountantReport() {
@@ -4424,22 +4432,29 @@
         generaReportProfessionale();
       }
       const reportEl = document.querySelector('#area-stampa .printable-content');
+      if (!reportEl) {
+        alert('Impossibile preparare il report: contenuto di stampa non trovato.');
+        return false;
+      }
+
+      // Open synchronously from the user's tap to avoid iOS popup blockers.
+      const opened = openStandalonePrintPreview(reportEl.outerHTML, true);
+      if (opened) return true;
+
+      // Popup blocked: print the report in the current page as a safe fallback.
       const printRoot = document.getElementById('print-only-root');
-      if (!reportEl || !printRoot) {
-        window.print();
-        return;
+      if (!printRoot) {
+        alert('Il browser ha bloccato l’anteprima. Consenti l’apertura della finestra di stampa e riprova.');
+        return false;
       }
       printRoot.innerHTML = reportEl.outerHTML;
       printRoot.classList.remove('hidden');
       printRoot.style.display = 'block';
-
       setTimeout(() => {
-        try {
-          window.print();
-        } catch (e) {
-          openStandalonePrintPreview(reportEl.outerHTML);
-        }
-      }, 80);
+        try { window.print(); }
+        catch (e) { alert('Il browser non consente la stampa diretta. Usa il comando Stampa del browser.'); }
+      }, 120);
+      return true;
     }
 
     window.addEventListener('afterprint', () => {
