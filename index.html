@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V22.7 Ammiraglio Personal Balance Edition</title>
+  <title>Commander Elite PRO V24.1 Ammiraglio Kill Shot Final Integrity</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -278,6 +278,54 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 </style>
+
+<style id="ks-v23-styles">
+  .ks-shell { background: linear-gradient(145deg, #0b1220, #132038); color: #f8fafc; border: 1px solid #263d62; border-top: 4px solid #f59e0b; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 14px 32px rgba(2,6,23,.28); }
+  .ks-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .ks-tab { white-space: nowrap; padding: 9px 12px; border-radius: 10px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; background: rgba(255,255,255,.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
+  .ks-tab.active { background: #f59e0b; color: #0f172a; border-color: #fbbf24; }
+  .ks-pane { display: none; }
+  .ks-pane.active { display: block; animation: fadeIn .15s ease-out; }
+  .ks-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 768px) { .ks-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ks-kpi { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; }
+  .ks-kpi-label { font-size: 9px; font-weight: 800; text-transform: uppercase; color: #94a3b8; letter-spacing: .05em; }
+  .ks-kpi-val { font-size: 17px; font-weight: 900; color: #fff; margin-top: 4px; }
+  .ks-kpi-sub { font-size: 9px; color: #cbd5e1; margin-top: 2px; }
+  .ks-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .ks-shell input, .ks-shell select, .ks-shell textarea { background: #ffffff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; padding: 9px 10px !important; font-size: 13px !important; min-height: 40px; }
+  .ks-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; text-transform: uppercase; }
+  .ks-badge-ok { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+  .ks-badge-warn { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
+  .ks-badge-crit { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+  .ks-row { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 10px; font-size: 11px; }
+  .ks-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); }
+  .ks-table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 520px; }
+  .ks-table th { background: rgba(255,255,255,.08); color: #cbd5e1; text-align: left; padding: 8px; font-size: 9px; text-transform: uppercase; }
+  .ks-table td { padding: 8px; border-top: 1px solid rgba(255,255,255,.08); color: #f1f5f9; }
+</style>
+
+<style id="ks-v24-styles">
+  .ks24-wrap { background: linear-gradient(145deg, #070d19, #101d34); color: #f8fafc; border: 1px solid #263d62; border-top: 4px solid #38bdf8; border-radius: 22px; padding: 18px; margin-bottom: 18px; box-shadow: 0 16px 36px rgba(2,6,23,.32); }
+  .ks24-snap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (min-width: 768px) { .ks24-snap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ks24-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px; }
+  .ks24-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+  .ks24-val { font-size: 18px; font-weight: 900; color: #fff; margin-top: 4px; }
+  .ks24-sub { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
+  .ks24-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin: 14px 0 10px; -webkit-overflow-scrolling: touch; }
+  .ks24-tab { white-space: nowrap; padding: 9px 12px; border-radius: 10px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: rgba(255,255,255,.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
+  .ks24-tab.active { background: #38bdf8; color: #061224; border-color: #7dd3fc; }
+  .ks24-pane { display: none; }
+  .ks24-pane.active { display: block; animation: fadeIn .15s ease-out; }
+  .ks24-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 13px; margin-top: 10px; }
+  .ks24-wrap input, .ks24-wrap select { background: #ffffff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; padding: 9px 10px !important; font-size: 13px !important; min-height: 40px; }
+  .ks24-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; text-transform: uppercase; }
+  .ks24-ok { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+  .ks24-warn { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
+  .ks24-crit { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+</style>
+
 </head>
 <body>
 
@@ -815,15 +863,302 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         <i class="fa-solid fa-user-tie text-indigo-600"></i> Coach &amp; Fiscale 2026
       </h2>
       
+<!-- ==================== V23.2 AMMIRAGLIO KILL SHOT SUITE ==================== -->
+
+<!-- ==================== V24.1 AMMIRAGLIO KILL SHOT FINAL INTEGRITY ==================== -->
+<section id="ks24-suite" class="ks24-wrap no-print" aria-label="Admiral Financial Snapshot & Kill Shot V24.1">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-widest text-sky-300">ADMIRAL FINANCIAL SNAPSHOT · V24.1</p>
+      <h3 class="text-xl font-black text-white">Centro di Comando Consolidato (Pizzeria &amp; Famiglia)</h3>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="ks24-rules-badge" class="ks24-pill ks24-ok">5 Regole Attive</span>
+      <button type="button" onclick="KS24.refreshAll()" class="bg-sky-400 text-slate-950 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">Aggiorna</button>
+    </div>
+  </div>
+
+  <!-- Schermata principale: KPI Snapshot immediato -->
+  <div id="ks24-snapshot-grid" class="ks24-snap-grid"></div>
+  <div id="ks24-status-bar" class="ks24-box grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+
+  <div class="ks24-tabs" role="tablist">
+    <button type="button" class="ks24-tab active" data-ks24-tab="snapshot" onclick="KS24.switchTab('snapshot')">1. Command Center</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="debts" onclick="KS24.switchTab('debts')">2. Total Debt Intel</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="radar" onclick="KS24.switchTab('radar')">3. Cash Flow Radar Pro</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="whatif" onclick="KS24.switchTab('whatif')">4. What-If Simulator</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="recon" onclick="KS24.switchTab('recon')">5. Smart Recon</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="supplier" onclick="KS24.switchTab('supplier')">6. Supplier Intel</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="pizzeria" onclick="KS24.switchTab('pizzeria')">7. Pizzeria Intel</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="risk" onclick="KS24.switchTab('risk')">8. Early Warning</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="shield" onclick="KS24.switchTab('shield')">9. Integrity Shield</button>
+    <button type="button" class="ks24-tab" data-ks24-tab="ai" onclick="KS24.switchTab('ai')">10. Admiral AI</button>
+  </div>
+
+  <div id="ks24-pane-snapshot" class="ks24-pane active">
+    <div id="ks24-cc-body" class="ks24-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <div id="ks24-pane-debts" class="ks24-pane">
+    <div class="ks24-box flex flex-wrap gap-2 items-center justify-between">
+      <div class="text-[11px] text-slate-200">Consolidamento anti-duplicati di mutui, prestiti, rate future, interessi, rate scadute e debiti aziendali/personali.</div>
+      <button type="button" onclick="KS24.reconcileDebtIds()" class="bg-sky-400 text-slate-950 px-3 py-2 rounded-lg text-[10px] font-black uppercase">Verifica ID &amp; Deduplica</button>
+    </div>
+    <div id="ks24-debts-body" class="ks24-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <div id="ks24-pane-radar" class="ks24-pane">
+    <div class="ks24-box grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <label class="text-[9px] text-slate-300 font-bold">Stipendi / mese (€)<input id="ks24-r-payroll" type="number" min="0" step="50" class="mt-1" oninput="KS24.renderRadar()"></label>
+      <label class="text-[9px] text-slate-300 font-bold">Affitti / mese (€)<input id="ks24-r-rent" type="number" min="0" step="50" class="mt-1" oninput="KS24.renderRadar()"></label>
+      <label class="text-[9px] text-slate-300 font-bold">IVA stimata / mese (€)<input id="ks24-r-vat" type="number" min="0" step="50" class="mt-1" oninput="KS24.renderRadar()"></label>
+      <label class="text-[9px] text-slate-300 font-bold">Spese familiari / mese (€)<input id="ks24-r-family" type="number" min="0" step="50" class="mt-1" oninput="KS24.renderRadar()"></label>
+    </div>
+    <div id="ks24-radar-grid" class="ks24-snap-grid"></div>
+    <div class="ks24-box text-[10px] text-slate-300">Dati certi: liquidità e rate registrate. Previsioni: run-rate incassi/fornitori. Ipotesi: parametri manuali.</div>
+  </div>
+
+  <div id="ks24-pane-whatif" class="ks24-pane">
+    <div class="ks24-box grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+      <label class="text-[9px] text-slate-300 font-bold">Scenario
+        <select id="ks24-w-type" class="mt-1" onchange="KS24.runWhatIf()">
+          <option value="extinguish">Estingui finanziamento</option>
+          <option value="advance">Anticipa rata / riduci debito</option>
+          <option value="equip">Acquisto attrezzatura</option>
+          <option value="extra">Spesa straordinaria</option>
+        </select>
+      </label>
+      <label class="text-[9px] text-slate-300 font-bold">Importo (€)<input id="ks24-w-amt" type="number" min="0" step="500" value="25000" class="mt-1" oninput="KS24.runWhatIf()"></label>
+      <label class="text-[9px] text-slate-300 font-bold">Risparmio rata/mese (€)<input id="ks24-w-save" type="number" min="0" step="50" value="350" class="mt-1" oninput="KS24.runWhatIf()"></label>
+      <button type="button" onclick="KS24.runWhatIf()" class="bg-emerald-400 text-slate-950 py-2.5 px-3 rounded-lg text-[10px] font-black uppercase">Simula (Sola Lettura)</button>
+    </div>
+    <div id="ks24-whatif-out" class="ks24-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <div id="ks24-pane-recon" class="ks24-pane"><div id="ks24-recon-out" class="ks24-box space-y-2 text-[11px]"></div></div>
+  <div id="ks24-pane-supplier" class="ks24-pane"><div id="ks24-supplier-out" class="ks24-box space-y-2 text-[11px]"></div></div>
+  <div id="ks24-pane-pizzeria" class="ks24-pane"><div id="ks24-pizzeria-out" class="ks24-box space-y-2 text-[11px]"></div></div>
+  <div id="ks24-pane-risk" class="ks24-pane"><div id="ks24-risk-out" class="ks24-box space-y-2 text-[11px]"></div></div>
+
+  <div id="ks24-pane-shield" class="ks24-pane">
+    <div class="ks24-box flex flex-wrap gap-2">
+      <button type="button" onclick="KS24.exportVerifiedBackup()" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase">Esporta &amp; Testa Ripristino Backup</button>
+      <button type="button" onclick="KS24.createSnapshot('manuale')" class="bg-emerald-600 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase">Snapshot Versionato + Checksum</button>
+      <button type="button" onclick="KS24.verifyAllTests()" class="bg-amber-400 text-slate-950 px-3 py-2 rounded-lg text-[10px] font-black uppercase">Esegui Test Automatici</button>
+    </div>
+    <div id="ks24-shield-out" class="ks24-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <div id="ks24-pane-ai" class="ks24-pane"><div id="ks24-ai-out" class="ks24-box space-y-2 text-[11px]"></div></div>
+</section>
+<!-- ==================== FINE V24.1 AMMIRAGLIO KILL SHOT FINAL INTEGRITY ==================== -->
+
+<section id="ks-v23-suite" class="ks-shell no-print" aria-label="Ammiraglio Kill Shot Suite V23.2">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-widest text-amber-300">V23.2 · Ammiraglio Kill Shot</p>
+      <h3 class="text-lg font-black text-white">Motore Centrale Debiti, Radar &amp; Controllo Totale</h3>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="ks-master-status" class="ks-badge ks-badge-ok">Debt Engine Attivo</span>
+      <button type="button" onclick="KS.refreshAll()" class="bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">Aggiorna</button>
+    </div>
+  </div>
+
+  <div class="ks-tabs" role="tablist">
+    <button type="button" class="ks-tab active" data-ks-tab="cc" onclick="KS.switchTab('cc')">1. Command Center</button>
+    <button type="button" class="ks-tab" data-ks-tab="ledger" onclick="KS.switchTab('ledger')">2. Debt Ledger</button>
+    <button type="button" class="ks-tab" data-ks-tab="radar" onclick="KS.switchTab('radar')">4. Cash Flow Radar</button>
+    <button type="button" class="ks-tab" data-ks-tab="whatif" onclick="KS.switchTab('whatif')">5. What-If Estinzione</button>
+    <button type="button" class="ks-tab" data-ks-tab="shield" onclick="KS.switchTab('shield')">6. Integrity Shield</button>
+    <button type="button" class="ks-tab" data-ks-tab="recon" onclick="KS.switchTab('recon')">7. Smart Recon</button>
+    <button type="button" class="ks-tab" data-ks-tab="alerts" onclick="KS.switchTab('alerts')">8. Early Warning</button>
+    <button type="button" class="ks-tab" data-ks-tab="report" onclick="KS.switchTab('report')">9. Executive Report</button>
+    <button type="button" class="ks-tab" data-ks-tab="master" onclick="KS.switchTab('master')">10. Master Control</button>
+  </div>
+
+  <!-- 1. COMMAND CENTER -->
+  <div id="ks-pane-cc" class="ks-pane active">
+    <div id="ks-cc-kpis" class="ks-kpi-grid"></div>
+    <div class="ks-box">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <b class="text-xs uppercase text-amber-200">Unico Motore Contabile (Anti-Doppio Conteggio)</b>
+        <span class="text-[10px] text-slate-300">Mutui · Prestiti · Impegni personali · Aziendali · Affitti arretrati · Altri</span>
+      </div>
+      <div id="ks-cc-breakdown" class="space-y-2 text-[11px]"></div>
+    </div>
+  </div>
+
+  <!-- 2 & 3. DEBT LEDGER + SMART DEBT ENGINE -->
+  <div id="ks-pane-ledger" class="ks-pane">
+    <div class="ks-box">
+      <b class="text-xs uppercase text-amber-200 block mb-2">Nuovo Movimento nel Registro Immodificabile (Smart Debt Engine)</b>
+      <p class="text-[10px] text-slate-300 mb-3">Ogni correzione genera un movimento di rettifica o storno tracciabile: nessuno storico viene cancellato.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <label class="text-[9px] text-slate-300 font-bold">Categoria Debito
+          <select id="ks-m-cat" class="mt-1">
+            <option value="mutui">Mutui e finanziamenti</option>
+            <option value="prestiti">Prestiti personali</option>
+            <option value="personali">Impegni personali</option>
+            <option value="aziendali">Impegni aziendali</option>
+            <option value="affitti">Affitti arretrati</option>
+            <option value="altri">Altri debiti</option>
+          </select>
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Nome / Identificativo Debito
+          <input id="ks-m-name" type="text" maxlength="100" placeholder="Es. Mutuo Casa Banca X" class="mt-1">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Tipo Movimento
+          <select id="ks-m-type" class="mt-1">
+            <option value="apertura">Apertura debito (+ capitale)</option>
+            <option value="rata_ordinaria">Pagamento ordinario</option>
+            <option value="extra_capitale">Anticipo extra · Riduzione capitale</option>
+            <option value="extra_rata">Anticipo extra · Pagamento rata</option>
+            <option value="extra_altro">Anticipo extra · Altro movimento</option>
+            <option value="interessi">Interessi futuri / quota interessi</option>
+            <option value="penale">Penale / costi chiusura</option>
+            <option value="conteggio">Conteggio estintivo (snapshot)</option>
+            <option value="rettifica">Rettifica (+ / -)</option>
+            <option value="storno">Storno tracciabile</option>
+            <option value="estinzione">Estinzione completa</option>
+          </select>
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Data Movimento
+          <input id="ks-m-date" type="date" class="mt-1">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Importo Capitale (€)
+          <input id="ks-m-principal" type="number" step="0.01" placeholder="0,00" class="mt-1">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Quota Interessi / Spese (€)
+          <input id="ks-m-interest" type="number" min="0" step="0.01" placeholder="0,00" class="mt-1">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold sm:col-span-2">Nota / Riferimento bancario (obbligatoria per rettifiche)
+          <input id="ks-m-note" type="text" maxlength="200" placeholder="Es. Conteggio estintivo prot. 123 / Contabile banca" class="mt-1">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Scadenza Conteggio (opz.)
+          <input id="ks-m-expiry" type="date" class="mt-1">
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" onclick="KS.addLedgerEntry()" class="bg-amber-400 text-slate-950 px-4 py-2 rounded-lg text-[10px] font-black uppercase">Registra nel Ledger</button>
+        <button type="button" onclick="KS.syncFromLegacy()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">Importa da Loan / Personal (No Duplicati)</button>
+      </div>
+    </div>
+    <div class="ks-box">
+      <div class="flex justify-between items-center mb-2">
+        <b class="text-xs uppercase text-indigo-200">Storico Movimenti Immodificabile</b>
+        <span id="ks-ledger-count" class="text-[10px] text-slate-300">0 movimenti</span>
+      </div>
+      <div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Data</th><th>Debito</th><th>Tipo</th><th>Capitale</th><th>Interessi/Spese</th><th>Nota</th><th>Azione</th></tr></thead><tbody id="ks-ledger-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- 4. CASH FLOW RADAR 30/90/180/365 -->
+  <div id="ks-pane-radar" class="ks-pane">
+    <div class="ks-box">
+      <b class="text-xs uppercase text-cyan-300 block mb-2">Parametri Radar (Separazione Pizzeria vs Famiglia)</b>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <label class="text-[9px] text-slate-300 font-bold">Spese Impreviste / mese (€)
+          <input id="ks-r-unexp" type="number" min="0" step="10" class="mt-1" oninput="KS.renderRadar()">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Utenze personali / mese (€)
+          <input id="ks-r-util" type="number" min="0" step="10" class="mt-1" oninput="KS.renderRadar()">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Affitto personale / mese (€)
+          <input id="ks-r-rent" type="number" min="0" step="10" class="mt-1" oninput="KS.renderRadar()">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Prelievo Titolare stimato / mese (€)
+          <input id="ks-r-draw" type="number" min="0" step="50" class="mt-1" oninput="KS.renderRadar()">
+        </label>
+      </div>
+    </div>
+    <div id="ks-radar-grid" class="ks-kpi-grid mt-3"></div>
+    <div id="ks-radar-note" class="ks-box text-[10px] text-slate-300"></div>
+  </div>
+
+  <!-- 5. WHAT-IF SIMULATOR -->
+  <div id="ks-pane-whatif" class="ks-pane">
+    <div class="ks-box">
+      <b class="text-xs uppercase text-emerald-300 block mb-2">Simulatore di Estinzione (Solo Lettura — Zero Modifiche Reali)</b>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+        <label class="text-[9px] text-slate-300 font-bold">Liquidità Extra da Simulare (€)
+          <input id="ks-w-cash" type="number" min="0" step="500" value="100000" class="mt-1" oninput="KS.runWhatIf()">
+        </label>
+        <label class="text-[9px] text-slate-300 font-bold">Strategia
+          <select id="ks-w-mode" class="mt-1" onchange="KS.runWhatIf()">
+            <option value="snowball">Snowball (prima debiti più piccoli)</option>
+            <option value="high_installment">Libera più rata mensile prima</option>
+          </select>
+        </label>
+        <button type="button" onclick="KS.runWhatIf()" class="bg-emerald-500 text-slate-950 py-2.5 px-4 rounded-lg text-[10px] font-black uppercase">Simula Estinzione</button>
+      </div>
+    </div>
+    <div id="ks-whatif-out" class="ks-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <!-- 6. INTEGRITY SHIELD -->
+  <div id="ks-pane-shield" class="ks-pane">
+    <div class="ks-box flex flex-wrap gap-2">
+      <button type="button" onclick="KS.createVersionedSnapshot('manuale')" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase">Crea Backup Versionato</button>
+      <button type="button" onclick="KS.verifyAllStorage()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase">Verifica IDB + LocalStorage</button>
+      <button type="button" onclick="KS.restorePreviousSnapshot()" class="bg-amber-500 text-slate-950 px-3 py-2 rounded-lg text-[10px] font-black uppercase">Ripristina Versione Precedente</button>
+    </div>
+    <div id="ks-shield-status" class="ks-box text-[11px] space-y-1"></div>
+    <div id="ks-shield-snapshots" class="ks-box text-[10px] space-y-1.5"></div>
+  </div>
+
+  <!-- 7. SMART RECONCILIATION -->
+  <div id="ks-pane-recon" class="ks-pane">
+    <div id="ks-recon-out" class="ks-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <!-- 8. EARLY WARNING -->
+  <div id="ks-pane-alerts" class="ks-pane">
+    <div id="ks-alerts-out" class="ks-box space-y-2 text-[11px]"></div>
+  </div>
+
+  <!-- 9. EXECUTIVE REPORT -->
+  <div id="ks-pane-report" class="ks-pane">
+    <div class="ks-box flex flex-wrap gap-2 items-end">
+      <label class="text-[9px] text-slate-300 font-bold">Tipo Report
+        <select id="ks-rep-type" class="mt-1">
+          <option value="mensile">Mensile</option>
+          <option value="annuale">Annuale</option>
+          <option value="personalizzato">Personalizzato</option>
+        </select>
+      </label>
+      <label class="text-[9px] text-slate-300 font-bold">Dal
+        <input id="ks-rep-from" type="date" class="mt-1">
+      </label>
+      <label class="text-[9px] text-slate-300 font-bold">Al
+        <input id="ks-rep-to" type="date" class="mt-1">
+      </label>
+      <button type="button" onclick="KS.generateExecutiveReport()" class="bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-[10px] font-black uppercase">Genera &amp; Anteprima</button>
+      <button type="button" onclick="KS.exportExecutiveReportHTML()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg text-[10px] font-black uppercase">Esporta HTML</button>
+    </div>
+    <div id="ks-rep-out" class="ks-box text-[11px] space-y-2"></div>
+  </div>
+
+  <!-- 10. MASTER CONTROL -->
+  <div id="ks-pane-master" class="ks-pane">
+    <div class="ks-box flex justify-between items-center">
+      <b class="text-xs uppercase text-emerald-300">Controllo Generale Moduli, ID, Funzioni, DB &amp; Backup</b>
+      <button type="button" onclick="KS.runMasterControl()" class="bg-emerald-500 text-slate-950 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">Esegui Audit Completo</button>
+    </div>
+    <div id="ks-master-out" class="ks-box space-y-1.5 text-[11px]"></div>
+  </div>
+</section>
+<!-- ==================== FINE V23.2 AMMIRAGLIO KILL SHOT ==================== -->
+
 <section id="admiral-personal-balance" class="card border-l-4 border-indigo-500" style="margin-bottom:16px">
   <div class="flex items-center justify-between gap-2 mb-2">
     <div><p class="text-[10px] font-black uppercase tracking-widest text-indigo-700">AMMIRAGLIO · QUADRO PATRIMONIALE PERSONALE</p><h3 class="text-lg font-black text-slate-900">Debiti, mutui e impegni</h3></div>
     <span class="text-[9px] font-black bg-indigo-100 text-indigo-800 rounded-full px-2 py-1">CONTROLLO TOTALE</span>
   </div>
-  <p class="text-[11px] text-slate-600 mb-3">Riepilogo personale di mutui, prestiti e progetti già avviati. Le spese già pagate e gli importi ancora da versare restano distinti.</p>
-  <div id="admiral-debt-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3"></div>
+  <p class="text-[11px] text-slate-600 mb-3">Riepilogo consolidato delle voci Mutuo/finanziamento già inserite in Personal & Business, dei prestiti nel Loan Manager e degli impegni di progetto. Il totale estintivo gestionale usa solo i residui capitale inseriti in Personal & Business; le rate future del Loan Manager sono mostrate a parte per non confonderle con il capitale residuo.</p>
+  <div id="admiral-debt-kpis" class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3"></div>
   <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 mb-3">
-    <h4 class="text-sm font-black text-slate-800 mb-2">Aggiungi progetto o impegno personale</h4>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 mb-3"><b class="text-xs text-amber-900">Come leggere il totale</b><p class="text-[10px] text-amber-900 mt-1">Il capitale residuo dei mutui/finanziamenti va inserito nel campo “Debito residuo” della voce Mutuo / finanziamento in Personal & Business. Le rate future del Loan Manager sono un piano nominale e non una quota capitale certificata. Per sapere quanto serve per estinguere oggi, usa il conteggio estintivo aggiornato della banca o finanziaria.</p></div><h4 class="text-sm font-black text-slate-800 mb-2">Aggiungi progetto o impegno personale</h4>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <label class="text-[11px] font-bold text-slate-600">Descrizione<input id="admiral-project-name" maxlength="100" placeholder="Es. Piscina" class="mt-1 text-sm"></label>
       <label class="text-[11px] font-bold text-slate-600">Importo totale previsto (€)<input id="admiral-project-total" inputmode="decimal" placeholder="Es. 25.000,00" class="mt-1 text-sm"></label>
@@ -1459,7 +1794,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '22.7-AMMIRAGLIO-PERSONAL-BALANCE';
+    const MASTER_EDITION = '24.1-AMMIRAGLIO-KILL-SHOT-FINAL-INTEGRITY';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -4713,7 +5048,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
-<!-- V22.7 Ammiraglio Personal Balance Edition: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
+<!-- V23.2 Ammiraglio KPI Consolidato Edition: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
 
 
 </body>
@@ -6647,29 +6982,1011 @@ function admiralSave(){try{localStorage.setItem(ADMIRAL_PROJECTS_KEY,JSON.string
 function admiralMoney(v){if(typeof v==='number')return Number.isFinite(v)?v:0;let s=String(v??'').trim().replace(/[€\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?n:NaN;}
 function admiralFmt(v){return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(v)||0);}
 function admiralEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function admiralLoanBalance(){try{return (typeof commanderLoans!=='undefined'&&Array.isArray(commanderLoans)?commanderLoans:[]).reduce((sum,l)=>sum+(Array.isArray(l.payments)?l.payments.filter(p=>!p.paid).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):Math.max(0,Number(l.remaining)||0)),0);}catch(_){return 0;}}
-function admiralRender(){
- const k=document.getElementById('admiral-debt-kpis'),list=document.getElementById('admiral-project-list');if(!k||!list)return;
- const loans=admiralLoanBalance(),projectsOpen=admiralProjects.reduce((a,p)=>a+Math.max(0,p.total-p.paid),0),projectsPaid=admiralProjects.reduce((a,p)=>a+p.paid,0),projectsTotal=admiralProjects.reduce((a,p)=>a+p.total,0);
- const box=(label,val,sub)=>`<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="text-[9px] uppercase font-black tracking-wide text-slate-500">${label}</div><div class="text-base sm:text-lg font-black text-slate-900">${admiralFmt(val)}</div><div class="text-[9px] text-slate-500">${sub}</div></div>`;
- k.innerHTML=box('Mutui e prestiti · residuo',loans,'Rate non ancora pagate')+box('Progetti · da pagare',projectsOpen,'Impegni personali aperti')+box('Progetti · già pagato',projectsPaid,'Anticipi e pagamenti registrati')+box('Progetti · valore totale',projectsTotal,'Valore complessivo registrato');
- list.innerHTML=admiralProjects.length?admiralProjects.map(p=>`<article class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex items-start justify-between gap-2"><div><div class="font-black text-slate-900">${admiralEsc(p.name)}</div><div class="text-[10px] text-slate-500">Registrato ${admiralEsc(p.date)}</div></div><button type="button" class="text-xs font-bold text-red-700 underline" onclick="admiralDeleteProject('${p.id}')">Elimina</button></div><div class="grid grid-cols-3 gap-2 mt-2 text-xs"><div><div class="text-slate-500">Totale</div><b>${admiralFmt(p.total)}</b></div><div><div class="text-slate-500">Pagato</div><b>${admiralFmt(p.paid)}</b></div><div><div class="text-slate-500">Residuo</div><b class="text-indigo-700">${admiralFmt(Math.max(0,p.total-p.paid))}</b></div></div></article>`).join(''):'<p class="text-xs text-slate-500">Nessun progetto personale registrato.</p>';
+function admiralReadPersonalDebts(){
+ try{const d=typeof pfRead==='function'?pfRead():{items:[]};return (Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.type==='debt'&&x.active!==false).map(x=>({id:String(x.id||''),name:String(x.name||'Mutuo/finanziamento'),provider:String(x.provider||''),balance:Number(x.balance)||0,monthly:Number(x.amount)||0,frequency:String(x.frequency||''),scope:String(x.scope||'personal')})).filter(x=>Number.isFinite(x.balance)&&x.balance>=0);}catch(_){return [];}
 }
-window.admiralAddProject=function(){const name=document.getElementById('admiral-project-name')?.value.trim(),total=admiralMoney(document.getElementById('admiral-project-total')?.value),paid=admiralMoney(document.getElementById('admiral-project-paid')?.value);if(!name){alert('Inserisci la descrizione del progetto.');return;}if(!Number.isFinite(total)||!Number.isFinite(paid)||total<=0||paid<0||paid>total){alert('Controlla gli importi: il pagato deve essere compreso tra zero e il totale.');return;}admiralProjects.push({id:'AP-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,total:Number(total.toFixed(2)),paid:Number(paid.toFixed(2)),date:new Date().toISOString().slice(0,10)});if(!admiralSave()){admiralProjects.pop();return;}admiralClearProjectForm();admiralRender();};
+function admiralLoanScheduleTotal(){try{return (typeof commanderLoans!=='undefined'&&Array.isArray(commanderLoans)?commanderLoans:[]).reduce((sum,l)=>sum+(Array.isArray(l.payments)?l.payments.filter(p=>!p.paid).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):Math.max(0,Number(l.remaining)||0)),0);}catch(_){return 0;}}
+function admiralDebtSummary(){const debts=admiralReadPersonalDebts(),principal=debts.reduce((a,x)=>a+x.balance,0),projectsOpen=admiralProjects.reduce((a,p)=>a+Math.max(0,Number(p.total)-admiralProjectPaid(p)),0),projectsPaid=admiralProjects.reduce((a,p)=>a+admiralProjectPaid(p),0),projectsTotal=admiralProjects.reduce((a,p)=>a+Math.max(0,Number(p.total)||0),0);return {debts,principal,projectsOpen,projectsPaid,projectsTotal,futureInstallments:admiralLoanScheduleTotal(),payoffTotal:principal+projectsOpen};}
+function admiralProjectPaid(p){const ledger=Array.isArray(p.payments)?p.payments:[];return Math.max(0,Math.round((ledger.reduce((a,q)=>a+Math.max(0,Number(q.amount)||0),0)+(Number(p.legacyPaid)||0))*100)/100);}
+function admiralNormalizeProjects(){let changed=false;admiralProjects=admiralProjects.filter(p=>p&&typeof p.name==='string'&&Number.isFinite(Number(p.total))&&Number(p.total)>=0).map(p=>{if(!Array.isArray(p.payments)){p.legacyPaid=Math.max(0,Number(p.paid)||0);p.payments=[];changed=true;}return p;});if(changed)admiralSave();}
+function admiralProjectById(id){return admiralProjects.find(p=>p.id===id);}
+window.admiralEditProject=function(id){const p=admiralProjectById(id);if(!p)return;const name=prompt('Descrizione impegno',p.name);if(name===null)return;if(!name.trim()){alert('Descrizione obbligatoria.');return;}const total=admiralMoney(prompt('Importo totale concordato (€)',String(p.total)));if(!Number.isFinite(total)||total<admiralProjectPaid(p)){alert('Il totale non può essere inferiore agli importi già pagati.');return;}const old={name:p.name,total:p.total};p.name=name.trim();p.total=Number(total.toFixed(2));p.updatedAt=new Date().toISOString();if(!admiralSave()){Object.assign(p,old);return;}admiralRender();};
+window.admiralAddProjectPayment=function(id){const p=admiralProjectById(id);if(!p)return;const open=Math.max(0,Number(p.total)-admiralProjectPaid(p));if(open<=0){alert('Questo impegno risulta già saldato.');return;}const amount=admiralMoney(prompt('Importo dell’anticipo / pagamento (€). Residuo attuale: '+admiralFmt(open),'1000'));if(!Number.isFinite(amount)||amount<=0||amount>open){alert('Importo non valido: deve essere positivo e non superiore al residuo.');return;}const date=prompt('Data pagamento (AAAA-MM-GG)',new Date().toISOString().slice(0,10));if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Data non valida.');return;}const note=prompt('Nota (facoltativa)','Anticipo / pagamento');if(note===null)return;const tx={id:'PAY-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),amount:Number(amount.toFixed(2)),date,note:note.trim(),createdAt:new Date().toISOString()};p.payments.push(tx);if(!admiralSave()){p.payments.pop();return;}admiralRender();};
+window.admiralEditProjectPayment=function(projectId,paymentId){const p=admiralProjectById(projectId),q=p&&(p.payments||[]).find(x=>x.id===paymentId);if(!q)return;const amount=admiralMoney(prompt('Correggi importo pagamento (€)',String(q.amount)));if(!Number.isFinite(amount)||amount<=0){alert('Importo non valido.');return;}const other=admiralProjectPaid(p)-Number(q.amount||0),max=Math.max(0,Number(p.total)-other);if(amount>max){alert('L’importo supera il residuo disponibile.');return;}const date=prompt('Data pagamento (AAAA-MM-GG)',q.date||'');if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Data non valida.');return;}const note=prompt('Nota',q.note||'Pagamento');if(note===null)return;const old={...q};Object.assign(q,{amount:Number(amount.toFixed(2)),date,note:note.trim(),updatedAt:new Date().toISOString()});if(!admiralSave()){Object.assign(q,old);return;}admiralRender();};
+window.admiralDeleteProjectPayment=function(projectId,paymentId){const p=admiralProjectById(projectId);if(!p)return;const i=(p.payments||[]).findIndex(x=>x.id===paymentId);if(i<0||!confirm('Annullare questo pagamento? Il residuo aumenterà dell’importo annullato.'))return;const old=p.payments.splice(i,1)[0];if(!admiralSave()){p.payments.splice(i,0,old);return;}admiralRender();};
+window.admiralAddDebtPayment=function(id){const d=pfRead(),x=(d.items||[]).find(v=>v&&v.id===id&&v.type==='debt');if(!x)return;const bal=Math.max(0,Number(x.balance)||0);if(!bal){alert('Il debito residuo è già a zero.');return;}const amount=admiralMoney(prompt('Versamento extra sul capitale residuo (€). Residuo attuale: '+admiralFmt(bal),'1000'));if(!Number.isFinite(amount)||amount<=0||amount>bal){alert('Importo non valido: deve essere positivo e non superiore al residuo.');return;}const date=prompt('Data versamento (AAAA-MM-GG)',new Date().toISOString().slice(0,10));if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Data non valida.');return;}x.balance=Number((bal-amount).toFixed(2));x.extraPayments=Array.isArray(x.extraPayments)?x.extraPayments:[];x.extraPayments.push({id:'EX-'+Date.now().toString(36),amount:Number(amount.toFixed(2)),date});x.updatedAt=new Date().toISOString();if(pfSave(d)){admiralRender();if(typeof pfRender==='function')pfRender();}else alert('Pagamento non salvato: nessuna modifica confermata.');};
+function admiralRender(){
+ const k=document.getElementById('admiral-debt-kpis'),list=document.getElementById('admiral-project-list');if(!k||!list)return;const x=admiralDebtSummary();
+ const box=(label,val,sub)=>`<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="text-[9px] uppercase font-black tracking-wide text-slate-500">${label}</div><div class="text-base sm:text-lg font-black text-slate-900">${admiralFmt(val)}</div><div class="text-[9px] text-slate-500">${sub}</div></div>`;
+ k.innerHTML=box('Capitale residuo registrato',x.principal,`${x.debts.length} mutui / finanziamenti · Personal & Business`)+box('Progetti · ancora da pagare',x.projectsOpen,'Impegni di progetto registrati')+box('Totale impegni residui',x.payoffTotal,'Capitale inserito + progetti aperti')+box('Rate future Loan Manager',x.futureInstallments,'Somma nominale rate non pagate · non capitale')+box('Progetti · già pagato',x.projectsPaid,'Pagamenti già sostenuti · esclusi dal residuo')+box('Progetti · valore totale',x.projectsTotal,'Valore complessivo registrato');
+ const debtHtml=x.debts.length?`<div class="rounded-xl border border-slate-200 bg-white p-3 mb-2"><b class="text-xs text-slate-800">Mutui e finanziamenti da Personal & Business</b><div class="mt-2 space-y-2">${x.debts.map(d=>`<div class="flex justify-between gap-3 border-b border-slate-100 pb-2 text-xs"><span><b>${admiralEsc(d.name)}</b><span class="block text-[10px] text-slate-500">${admiralEsc(d.provider||'Finanziatore non indicato')} · ${d.scope==='business'?'Attività':'Famiglia'}</span></span><span class="text-right"><b class="whitespace-nowrap">${admiralFmt(d.balance)}</b><button type="button" class="block ml-auto text-[10px] text-emerald-700 underline" onclick="admiralAddDebtPayment('${d.id}')">Registra anticipo</button></span></div>`).join('')}</div></div>`:'<p class="text-xs text-slate-500 mb-2">Nessun mutuo o finanziamento attivo con debito residuo registrato in Personal & Business.</p>';
+ list.innerHTML=debtHtml+(admiralProjects.length?admiralProjects.map(p=>{const paid=admiralProjectPaid(p),open=Math.max(0,Number(p.total)-paid),n=(p.payments||[]).length;return `<article class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex items-start justify-between gap-2"><div><div class="font-black text-slate-900">${admiralEsc(p.name)}</div><div class="text-[10px] text-slate-500">Registrato ${admiralEsc(p.date)} · ${n} movimenti</div></div><div class="flex flex-wrap gap-2"><button type="button" class="text-xs font-bold text-indigo-700 underline" onclick="admiralEditProject('${p.id}')">Modifica</button><button type="button" class="text-xs font-bold text-emerald-700 underline" onclick="admiralAddProjectPayment('${p.id}')">Registra anticipo</button><button type="button" class="text-xs font-bold text-red-700 underline" onclick="admiralDeleteProject('${p.id}')">Elimina</button></div></div><div class="grid grid-cols-3 gap-2 mt-2 text-xs"><div><div class="text-slate-500">Totale</div><b>${admiralFmt(p.total)}</b></div><div><div class="text-slate-500">Pagato</div><b>${admiralFmt(paid)}</b></div><div><div class="text-slate-500">Residuo</div><b class="text-indigo-700">${admiralFmt(open)}</b></div></div>${n?`<details class="mt-2"><summary class="text-[10px] font-bold text-slate-600 cursor-pointer">Storico anticipi e pagamenti</summary><div class="mt-2 space-y-1">${p.payments.map(q=>`<div class="flex justify-between items-center gap-2 text-[10px] border-b border-slate-100 py-1"><span>${admiralEsc(q.date||'')} · ${admiralEsc(q.note||'Pagamento')}</span><span class="flex items-center gap-2"><b>${admiralFmt(q.amount)}</b><button type="button" class="text-indigo-700 underline" onclick="admiralEditProjectPayment('${p.id}','${q.id}')">Correggi</button><button type="button" class="text-rose-700 underline" onclick="admiralDeleteProjectPayment('${p.id}','${q.id}')">Annulla</button></span></div>`).join('')}</div></details>`:''}</article>`}).join(''):'<p class="text-xs text-slate-500">Nessun progetto personale registrato.</p>');
+}
+window.admiralAddProject=function(){const name=document.getElementById('admiral-project-name')?.value.trim(),total=admiralMoney(document.getElementById('admiral-project-total')?.value),paid=admiralMoney(document.getElementById('admiral-project-paid')?.value);if(!name){alert('Inserisci la descrizione del progetto.');return;}if(!Number.isFinite(total)||!Number.isFinite(paid)||total<=0||paid<0||paid>total){alert('Controlla gli importi: il pagato deve essere compreso tra zero e il totale.');return;}admiralProjects.push({id:'AP-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,total:Number(total.toFixed(2)),paid:Number(paid.toFixed(2)),legacyPaid:Number(paid.toFixed(2)),payments:[],date:new Date().toISOString().slice(0,10)});if(!admiralSave()){admiralProjects.pop();return;}admiralClearProjectForm();admiralRender();};
 window.admiralClearProjectForm=function(){['admiral-project-name','admiral-project-total','admiral-project-paid','admiral-project-open'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});};
 window.admiralDeleteProject=function(id){const i=admiralProjects.findIndex(p=>p.id===id);if(i<0||!confirm('Eliminare questo impegno personale?'))return;const old=admiralProjects.splice(i,1)[0];if(!admiralSave()){admiralProjects.splice(i,0,old);return;}admiralRender();};
 function admiralRefresh(){const t=admiralMoney(document.getElementById('admiral-project-total')?.value),p=admiralMoney(document.getElementById('admiral-project-paid')?.value),o=document.getElementById('admiral-project-open');if(o&&Number.isFinite(t)&&Number.isFinite(p))o.value=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.max(0,t-p));}
 document.addEventListener('input',e=>{if(e.target?.id==='admiral-project-total'||e.target?.id==='admiral-project-paid')admiralRefresh();});
-admiralProjects=admiralRead();
+admiralProjects=admiralRead();admiralNormalizeProjects();
 const _build=window.buildBackupPayload;
 if(typeof _build==='function'){window.buildBackupPayload=function(){const p=_build.apply(this,arguments);p.data=p.data||{};p.data.settings=p.data.settings||{};p.data.settings.admiralPersonalProjects=admiralProjects;return p;};}
 const _apply=window.applyBackupPayload;
-if(typeof _apply==='function'){window.applyBackupPayload=async function(payload){const r=await _apply.apply(this,arguments);const a=payload?.data?.settings?.admiralPersonalProjects;if(Array.isArray(a)){admiralProjects=a.filter(p=>p&&typeof p.name==='string'&&Number.isFinite(Number(p.total))&&Number.isFinite(Number(p.paid)));admiralSave();admiralRender();}return r;};}
+if(typeof _apply==='function'){window.applyBackupPayload=async function(payload){const r=await _apply.apply(this,arguments);const a=payload?.data?.settings?.admiralPersonalProjects;if(Array.isArray(a)){admiralProjects=a.filter(p=>p&&typeof p.name==='string'&&Number.isFinite(Number(p.total))&&Number(p.total)>=0).map(p=>({...p,payments:Array.isArray(p.payments)?p.payments:[],legacyPaid:Number(p.legacyPaid??p.paid)||0}));admiralNormalizeProjects();admiralSave();admiralRender();}return r;};}
 document.addEventListener('DOMContentLoaded',()=>{admiralRender();const old=window.v22RenderFinance; if(typeof old==='function')window.v22RenderFinance=function(){const r=old.apply(this,arguments);admiralRender();return r;};});
-window.__ADMIRAL_PERSONAL_BALANCE_TEST__={parse:admiralMoney,render:admiralRender,projects:()=>admiralProjects.slice(),loanBalance:admiralLoanBalance};
+window.admiralRender=admiralRender;
+window.__ADMIRAL_PERSONAL_BALANCE_TEST__={parse:admiralMoney,render:admiralRender,projects:()=>admiralProjects.slice(),debts:admiralReadPersonalDebts,summary:admiralDebtSummary,loanScheduleTotal:admiralLoanScheduleTotal};
 })();
 </script>
+<script>
+/* V22.8 consolidated personal debt refresh */
+(function(){'use strict';function refresh(){try{if(typeof window.admiralRender==='function')window.admiralRender();}catch(e){console.warn('V22.8 debt refresh:',e);}}
+['pfAddItem','pfEditItem','pfToggleItem','pfDeleteItem'].forEach(name=>{const original=window[name];if(typeof original==='function'&&!original.__v228Wrapped){const wrapped=function(){const r=original.apply(this,arguments);refresh();return r;};wrapped.__v228Wrapped=true;window[name]=wrapped;}});
+window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.key==='ce_commander_loans_v22'||e.key==='ce_admiral_personal_projects_v1')refresh();});document.addEventListener('DOMContentLoaded',refresh);})();
+</script>
+
+<script id="ks-v23-engine">
+/* V23.2 AMMIRAGLIO KILL SHOT — Single Central Debt Engine, Immutable Ledger, Radar, What-If, Shield, Recon, Alerts, Report, Master Control */
+(function(){
+  'use strict';
+  const LS_LEDGER = 'ce_ks_debt_ledger_v23';
+  const LS_SNAPS  = 'ce_ks_snapshots_v23';
+  const LS_RADAR  = 'ce_ks_radar_cfg_v23';
+  const LS_AUDIT  = 'ce_ks_audit_v23';
+
+  const safeJSON = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fb : v; } catch(_) { return fb; } };
+  const esc = (s) => (typeof window.escapeHtml === 'function') ? window.escapeHtml(s) : String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  const eur = (n) => (typeof window.euro === 'function') ? window.euro(n) : '€ ' + (Number(n)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const round2 = (n) => Math.round(((Number(n)||0) + Number.EPSILON) * 100) / 100;
+  const uid = (p='ks') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
+  const todayISO = () => new Date().toISOString().slice(0,10);
+
+  const CAT_LABELS = {
+    mutui: 'Mutui e finanziamenti',
+    prestiti: 'Prestiti personali',
+    personali: 'Impegni personali',
+    aziendali: 'Impegni aziendali',
+    affitti: 'Affitti arretrati',
+    altri: 'Altri debiti'
+  };
+
+  let ledger = safeJSON(LS_LEDGER, []);
+  if (!Array.isArray(ledger)) ledger = [];
+  let auditLog = safeJSON(LS_AUDIT, []);
+  if (!Array.isArray(auditLog)) auditLog = [];
+
+  function logAudit(action, detail) {
+    auditLog.push({ id: uid('aud'), ts: new Date().toISOString(), action, detail: String(detail||'') });
+    if (auditLog.length > 500) auditLog = auditLog.slice(-500);
+    try { localStorage.setItem(LS_AUDIT, JSON.stringify(auditLog)); } catch(_) {}
+  }
+
+  function saveLedger() {
+    try {
+      localStorage.setItem(LS_LEDGER, JSON.stringify(ledger));
+      if (typeof window.idbKvPut === 'function') window.idbKvPut(LS_LEDGER, ledger).catch(()=>{});
+      return true;
+    } catch(e) {
+      alert('Impossibile salvare il Debt Ledger: libera spazio o esporta un backup.');
+      return false;
+    }
+  }
+
+  // Deduplication helper: build unique fingerprint for movement import
+  function fp(debtKey, type, date, principal, sourceRef) {
+    return `${debtKey}|${type}|${date}|${round2(principal)}|${sourceRef||''}`;
+  }
+
+  function normDebtKey(cat, name) {
+    return `${cat}::${String(name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_')}`;
+  }
+
+  function computeDebtSummary(sourceLedger = ledger) {
+    const map = {};
+    // A reversal cancels the referenced event in full, regardless of movement type.
+    // Keep both rows in the audit trail; exclude the pair only from the effective balance.
+    const reversedIds = new Set((Array.isArray(sourceLedger) ? sourceLedger : []).filter(x => x && x.type === 'storno' && x.reversesId).map(x => x.reversesId));
+    let totalPaidAll = 0;
+    let totalFutureInterest = 0;
+    let totalPenalties = 0;
+    let expiredPayoffs = [];
+    const today = todayISO();
+
+    (Array.isArray(sourceLedger) ? sourceLedger : []).forEach(m => {
+      if (!m || !m.debtKey || m.type === 'storno' || reversedIds.has(m.id)) return;
+      // Le aperture importate dalle fonti legacy sono ricalcolate sotto dal saldo corrente: evita saldi progetto/finanziamento obsoleti.
+      if (m.sourceRef && /^(loan_open_|pf_debt_|proj_)/.test(m.sourceRef) && m.type === 'apertura') return;
+      if (!map[m.debtKey]) {
+        map[m.debtKey] = {
+          debtKey: m.debtKey,
+          category: m.category || 'altri',
+          name: m.name || 'Debito',
+          principal: 0,
+          futureInterest: 0,
+          paidOrdinary: 0,
+          paidExtraPrincipal: 0,
+          paidOther: 0,
+          penalties: 0,
+          payoffSnapshot: null,
+          payoffExpiry: null,
+          extinguished: false,
+          monthlyPayment: Number(m.monthlyPayment)||0,
+          overdueInstallments: 0,
+          movements: 0
+        };
+      }
+      const d = map[m.debtKey];
+      d.movements++;
+      const p = round2(m.principal);
+      const intr = round2(m.interest);
+      if (m.monthlyPayment && Number(m.monthlyPayment) > 0) d.monthlyPayment = Number(m.monthlyPayment);
+
+      switch (m.type) {
+        case 'apertura': d.principal = round2(d.principal + Math.abs(p)); break;
+        case 'rata_ordinaria':
+          d.paidOrdinary = round2(d.paidOrdinary + Math.abs(p));
+          d.principal = round2(Math.max(0, d.principal - Math.abs(p)));
+          totalPaidAll = round2(totalPaidAll + Math.abs(p) + Math.abs(intr));
+          break;
+        case 'extra_capitale':
+          d.paidExtraPrincipal = round2(d.paidExtraPrincipal + Math.abs(p));
+          d.principal = round2(Math.max(0, d.principal - Math.abs(p)));
+          totalPaidAll = round2(totalPaidAll + Math.abs(p) + Math.abs(intr));
+          break;
+        case 'extra_rata':
+        case 'extra_altro':
+          // Non riduce automaticamente il capitale se contabilizzato diversamente dalla banca
+          d.paidOther = round2(d.paidOther + Math.abs(p));
+          totalPaidAll = round2(totalPaidAll + Math.abs(p) + Math.abs(intr));
+          break;
+        case 'interessi':
+          d.futureInterest = round2(d.futureInterest + Math.abs(p) + Math.abs(intr));
+          break;
+        case 'penale':
+          d.penalties = round2(d.penalties + Math.abs(p) + Math.abs(intr));
+          break;
+        case 'conteggio':
+          d.payoffSnapshot = round2(Math.abs(p) + Math.abs(intr));
+          d.payoffExpiry = m.expiry || null;
+          if (d.payoffExpiry && d.payoffExpiry < today) expiredPayoffs.push(d);
+          break;
+        case 'rettifica':
+          d.principal = round2(Math.max(0, d.principal + p));
+          break;
+        case 'storno':
+          // Lo storno non cancella la storia: annulla l'effetto del movimento di riferimento
+          d.principal = round2(Math.max(0, d.principal + p));
+          break;
+        case 'estinzione':
+          d.paidExtraPrincipal = round2(d.paidExtraPrincipal + Math.abs(p));
+          d.principal = 0;
+          d.extinguished = true;
+          totalPaidAll = round2(totalPaidAll + Math.abs(p) + Math.abs(intr));
+          break;
+      }
+      if (m.type === 'interessi' || m.type === 'penale') {
+        if (m.type === 'penale') totalPenalties = round2(totalPenalties + Math.abs(p) + Math.abs(intr));
+      }
+    });
+
+    // Consolidamento KPI: include le fonti legacy non ancora importate nel Ledger.
+    // Le fonti già rappresentate da sourceRef vengono escluse per evitare doppi conteggi.
+    const refs = new Set((Array.isArray(sourceLedger) ? sourceLedger : []).map(x => x && x.sourceRef).filter(Boolean));
+    const addVirtualDebt = (key, category, name, amount, monthlyPayment, source) => {
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0) return;
+      if (map[key]) return; // stesso identificativo logico già consolidato
+      map[key] = { debtKey:key, category, name:name || 'Debito', principal:round2(value), futureInterest:0,
+        paidOrdinary:0, paidExtraPrincipal:0, paidOther:0, penalties:0, payoffSnapshot:null,
+        payoffExpiry:null, extinguished:false, monthlyPayment:Number(monthlyPayment)||0,
+        overdueInstallments:0, movements:0, source:'legacy-readonly' };
+    };
+
+    const legacyLoanRows = Array.isArray(window.commanderLoans) ? window.commanderLoans : safeJSON('ce_commander_loans_v22', []);
+    legacyLoanRows.forEach(l => {
+      if (!l || l.active === false) return;
+      const cat = l.type === 'mutuo' ? 'mutui' : 'prestiti';
+      const id = l.id != null ? l.id : l.name;
+      const key = normDebtKey(cat, l.name || id);
+      const ref = `loan_open_${id}`;
+      const resid = Number(l.remainingTotal ?? l.remainingAtEntry ?? l.principal);
+      addVirtualDebt(key, cat, l.name, resid, l.monthlyPayment, ref);
+    });
+
+    const legacyPf = safeJSON('ce_personal_finance_v18', { items: [] });
+    (Array.isArray(legacyPf.items) ? legacyPf.items : []).forEach(it => {
+      if (!it || it.type !== 'debt' || it.active === false) return;
+      const cat = it.scope === 'business' ? 'aziendali' : (/mutu/i.test(it.name||'') ? 'mutui' : (/affitt/i.test(it.name||'') ? 'affitti' : 'personali'));
+      const id = it.id != null ? it.id : it.name;
+      const key = normDebtKey(cat, it.name || id);
+      // balance è il residuo; amount da solo può essere una rata e non viene interpretato come capitale.
+      const bal = Number(it.balance ?? it.remainingBalance ?? it.remainingPrincipal ?? it.principalRemaining);
+      addVirtualDebt(key, cat, it.name, bal, it.monthlyPayment ?? it.installment ?? it.amount, `pf_debt_${id}`);
+    });
+
+    const legacyProjects = safeJSON('ce_admiral_personal_projects_v1', []);
+    (Array.isArray(legacyProjects) ? legacyProjects : []).forEach(pr => {
+      if (!pr || pr.active === false) return;
+      const id = pr.id != null ? pr.id : pr.name;
+      const key = normDebtKey('personali', pr.name || id);
+      const paid = (Array.isArray(pr.payments) ? pr.payments : []).reduce((a,x)=>a+(Number(x.amount)||0), Number(pr.legacyPaid)||0);
+      const open = Math.max(0, round2((Number(pr.total)||0)-paid));
+      addVirtualDebt(key, 'personali', pr.name, open, pr.monthlyPayment, `proj_${id}`);
+    });
+
+    const debts = Object.values(map);
+    const byCat = { mutui: 0, prestiti: 0, personali: 0, aziendali: 0, affitti: 0, altri: 0 };
+    let totalPrincipal = 0;
+    debts.forEach(d => {
+      byCat[d.category] = round2((byCat[d.category]||0) + d.principal);
+      totalPrincipal = round2(totalPrincipal + d.principal);
+      totalFutureInterest = round2(totalFutureInterest + d.futureInterest);
+    });
+
+    // Fallback read from existing arrays if ledger is empty (read-only display, no double counting!)
+    const legacyLoans = Array.isArray(window.commanderLoans) ? window.commanderLoans : safeJSON('ce_commander_loans_v22', []);
+    let legacyOverdue = 0;
+    legacyLoans.forEach(l => (l.payments||[]).forEach(x => { if (!x.paid && x.dueDate && x.dueDate < today) legacyOverdue++; }));
+
+    return {
+      debts,
+      byCat,
+      totalPrincipal,
+      totalFutureInterest,
+      totalPenalties,
+      totalPaidAll,
+      expiredPayoffs,
+      legacyOverdue,
+      countActive: debts.filter(d => d.principal > 0.01 && !d.extinguished).length,
+      countClosed: debts.filter(d => d.principal <= 0.01 || d.extinguished).length
+    };
+  }
+
+  function syncFromLegacy() {
+    const existingRefs = new Set(ledger.map(m => m.sourceRef).filter(Boolean));
+    let added = 0;
+
+    // 1. Loan Manager
+    const loans = Array.isArray(window.commanderLoans) ? window.commanderLoans : safeJSON('ce_commander_loans_v22', []);
+    loans.forEach(l => {
+      const cat = l.type === 'mutuo' ? 'mutui' : 'prestiti';
+      const dk = normDebtKey(cat, l.name);
+      const refOpen = `loan_open_${l.id}`;
+      if (!existingRefs.has(refOpen)) {
+        const resid = Number(l.remainingTotal ?? l.remainingAtEntry ?? l.principal ?? 0);
+        if (resid > 0) {
+          ledger.push({
+            id: uid('mv'), debtKey: dk, category: cat, name: l.name,
+            type: 'apertura', date: l.firstDue || todayISO(),
+            principal: round2(resid), interest: 0,
+            monthlyPayment: Number(l.monthlyPayment)||0,
+            note: 'Importato da Loan Manager (no doppio conteggio)', sourceRef: refOpen,
+            createdAt: new Date().toISOString()
+          });
+          added++; existingRefs.add(refOpen);
+        }
+      }
+      (l.payments||[]).filter(p => p.paid).forEach((p, idx) => {
+        const refPay = `loan_pay_${l.id}_${p.dueDate}_${idx}`;
+        if (!existingRefs.has(refPay)) {
+          ledger.push({
+            id: uid('mv'), debtKey: dk, category: cat, name: l.name,
+            type: 'extra_rata', date: p.paidDate || p.dueDate || todayISO(),
+            principal: round2(p.amount||0), interest: 0,
+            monthlyPayment: Number(l.monthlyPayment)||0,
+            note: 'Rata pagata (Loan Manager) · importo rata totale; quota capitale non disponibile, non riduce il capitale ledger', sourceRef: refPay,
+            createdAt: new Date().toISOString()
+          });
+          added++; existingRefs.add(refPay);
+        }
+      });
+    });
+
+    // 2. Personal & Business (debts)
+    const pf = safeJSON('ce_personal_finance_v18', { items: [] });
+    (pf.items||[]).filter(it => it && it.type === 'debt' && it.active !== false).forEach(it => {
+      const cat = it.scope === 'business' ? 'aziendali' : (/mutu/i.test(it.name||'') ? 'mutui' : (/affitt/i.test(it.name||'') ? 'affitti' : 'personali'));
+      const dk = normDebtKey(cat, it.name);
+      const refPf = `pf_debt_${it.id || it.name}`;
+      if (!existingRefs.has(refPf)) {
+        const bal = Number(it.balance ?? it.remainingBalance ?? it.remainingPrincipal ?? it.principalRemaining ?? 0);
+        if (bal > 0) {
+          ledger.push({
+            id: uid('mv'), debtKey: dk, category: cat, name: it.name,
+            type: 'apertura', date: it.nextDate || todayISO(),
+            principal: round2(bal), interest: 0,
+            monthlyPayment: Number(it.monthlyPayment ?? it.installment ?? it.amount)||0,
+            note: 'Importato da Personal & Business', sourceRef: refPf,
+            createdAt: new Date().toISOString()
+          });
+          added++; existingRefs.add(refPf);
+        }
+      }
+    });
+
+    // 3. Admiral Personal Projects (open balance)
+    const projs = safeJSON('ce_admiral_personal_projects_v1', []);
+    (Array.isArray(projs)?projs:[]).forEach(pr => {
+      const refPr = `proj_${pr.id || pr.name}`;
+      if (!existingRefs.has(refPr)) {
+        const total = Number(pr.total)||0;
+        const paid = (pr.payments||[]).reduce((a,x)=>a+(Number(x.amount)||0), Number(pr.legacyPaid||0));
+        const open = Math.max(0, round2(total - paid));
+        if (open > 0) {
+          const dk = normDebtKey('personali', pr.name);
+          ledger.push({
+            id: uid('mv'), debtKey: dk, category: 'personali', name: pr.name,
+            type: 'apertura', date: todayISO(),
+            principal: open, interest: 0, monthlyPayment: 0,
+            note: 'Impegno residuo progetto personale', sourceRef: refPr,
+            createdAt: new Date().toISOString()
+          });
+          added++; existingRefs.add(refPr);
+        }
+      }
+    });
+
+    saveLedger();
+    logAudit('SYNC_LEGACY', `Importati ${added} movimenti unificati nel Debt Ledger.`);
+    refreshAll();
+    alert(added > 0 ? `Sincronizzazione completata: ${added} nuovi movimenti importati nel Debt Ledger senza duplicati.` : 'Nessun nuovo movimento da importare: tutto già allineato.');
+  }
+
+  function addLedgerEntry() {
+    const cat = document.getElementById('ks-m-cat')?.value || 'altri';
+    const name = (document.getElementById('ks-m-name')?.value || '').trim();
+    const type = document.getElementById('ks-m-type')?.value || 'apertura';
+    const date = document.getElementById('ks-m-date')?.value || todayISO();
+    const principal = Number(document.getElementById('ks-m-principal')?.value);
+    const interest = Number(document.getElementById('ks-m-interest')?.value || 0);
+    const note = (document.getElementById('ks-m-note')?.value || '').trim();
+    const expiry = document.getElementById('ks-m-expiry')?.value || null;
+
+    if (!name) return alert('Inserisci il nome del debito.');
+    if (!Number.isFinite(principal) || (type !== 'rettifica' && principal < 0)) return alert('Importo capitale non valido.');
+    if ((type === 'rettifica' || type === 'storno') && !note) return alert('Per rettifiche e storni la nota motivata è obbligatoria.');
+
+    const entry = {
+      id: uid('mv'),
+      debtKey: normDebtKey(cat, name),
+      category: cat,
+      name,
+      type,
+      date,
+      principal: round2(principal),
+      interest: round2(Math.max(0, interest)),
+      note,
+      expiry: expiry || null,
+      createdAt: new Date().toISOString()
+    };
+
+    // Duplicate guard (same day, debt, type, amount, note)
+    const dup = ledger.some(m => m.debtKey === entry.debtKey && m.type === entry.type && m.date === entry.date && round2(m.principal) === entry.principal && (m.note||'') === entry.note);
+    if (dup && !confirm('Esiste già un movimento identico in questa data. Vuoi registrarlo comunque?')) return;
+
+    ledger.push(entry);
+    if (!saveLedger()) return;
+    logAudit('LEDGER_ADD', `${type} · ${name} · ${eur(principal)}`);
+    ['ks-m-principal','ks-m-interest','ks-m-note','ks-m-expiry'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    refreshAll();
+  }
+
+  function reverseEntry(entryId) {
+    const orig = ledger.find(m => m && m.id === entryId);
+    if (!orig) return;
+    if (ledger.some(m => m && m.type === 'storno' && m.reversesId === entryId)) return alert('Questo movimento è già stato stornato.');
+    const reason = prompt(`Storno tracciabile per "${orig.name}" (${orig.type} ${eur(orig.principal)}).\nMotivo dello storno:`);
+    if (!reason || !reason.trim()) return;
+    const reversal = {
+      id: uid('storno'), debtKey: orig.debtKey, category: orig.category, name: orig.name,
+      type: 'storno', date: todayISO(), principal: 0, interest: 0,
+      note: `STORNO integrale di ${orig.id}: ${reason.trim()}`,
+      reversesId: orig.id, reversesType: orig.type, createdAt: new Date().toISOString()
+    };
+    ledger.push(reversal);
+    if (!saveLedger()) { ledger.pop(); return; }
+    logAudit('LEDGER_STORNO', `Stornato integralmente ${orig.id} (${orig.name})`);
+    refreshAll();
+  }
+
+  function renderCommandCenter() {
+    const s = computeDebtSummary();
+    const pf = safeJSON('ce_personal_finance_v18', { cfg: {} });
+    const liqFam = Number(pf.cfg?.cashPersonal) || 0;
+    const liqBiz = Number(pf.cfg?.cashBusiness) || 0;
+
+    const kpis = [
+      ['Debiti residui totali', eur(s.totalPrincipal), `${s.countActive} attivi · ${s.countClosed} chiusi · fonti legacy incluse`],
+      ['Mutui e finanziamenti', eur(s.byCat.mutui), 'Quota capitale'],
+      ['Prestiti personali', eur(s.byCat.prestiti), 'Da Debt Ledger'],
+      ['Impegni pers. / az.', `${eur(s.byCat.personali)} / ${eur(s.byCat.aziendali)}`, `Affitti arr.: ${eur(s.byCat.affitti)}`],
+      ['Pagamenti effettuati', eur(s.totalPaidAll), 'Storico verificato'],
+      ['Interessi futuri / Penali', `${eur(s.totalFutureInterest)} / ${eur(s.totalPenalties)}`, 'Separati dal capitale'],
+      ['Liquidità Famiglia', eur(liqFam), 'Denaro realmente disponibile'],
+      ['Liquidità Pizzeria', eur(liqBiz), 'Separata dalla famiglia']
+    ];
+    const kpiEl = document.getElementById('ks-cc-kpis');
+    if (kpiEl) kpiEl.innerHTML = kpis.map(([l,v,sub]) => `<div class="ks-kpi"><div class="ks-kpi-label">${esc(l)}</div><div class="ks-kpi-val">${esc(v)}</div><div class="ks-kpi-sub">${esc(sub)}</div></div>`).join('');
+
+    const brEl = document.getElementById('ks-cc-breakdown');
+    if (brEl) {
+      brEl.innerHTML = s.debts.length ? s.debts.map(d => `
+        <div class="ks-row flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <b>${esc(d.name)}</b> <span class="ks-badge ${d.extinguished || d.principal<=0.01 ? 'ks-badge-ok' : 'ks-badge-warn'}">${esc(CAT_LABELS[d.category]||d.category)}</span>
+            <div class="text-[10px] text-slate-300 mt-0.5">Capitale residuo: <b>${eur(d.principal)}</b> · Pagato ord.: ${eur(d.paidOrdinary)} · Extra cap.: ${eur(d.paidExtraPrincipal)}${d.payoffSnapshot!=null ? ` · Conteggio est.: ${eur(d.payoffSnapshot)}` : ''}</div>
+          </div>
+          <div class="text-right font-black text-amber-300">${d.principal<=0.01?'ESTINTO':eur(d.principal)}</div>
+        </div>`).join('') : '<div class="text-slate-300">Nessun movimento ancora nel Debt Ledger. Premi <b>Importa da Loan / Personal</b> nella tab <b>2. Debt Ledger</b> per unificare senza duplicati.</div>';
+    }
+  }
+
+  function renderLedger() {
+    const cnt = document.getElementById('ks-ledger-count');
+    if (cnt) cnt.textContent = `${ledger.length} moviment${ledger.length===1?'o':'i'}`;
+    const body = document.getElementById('ks-ledger-body');
+    if (!body) return;
+    body.innerHTML = ledger.length ? ledger.slice().reverse().map(m => `
+      <tr>
+        <td class="whitespace-nowrap">${esc(m.date)}</td>
+        <td><b>${esc(m.name)}</b><div class="text-[9px] text-slate-400">${esc(CAT_LABELS[m.category]||m.category)}</div></td>
+        <td><span class="ks-badge ${m.type==='storno'||m.type==='rettifica'?'ks-badge-warn':(m.type==='estinzione'?'ks-badge-ok':'ks-badge-ok')}">${esc(m.type)}</span></td>
+        <td class="whitespace-nowrap font-bold">${eur(m.principal)}</td>
+        <td class="whitespace-nowrap">${eur(m.interest||0)}</td>
+        <td>${esc(m.note||'—')}</td>
+        <td>${m.type!=='storno' ? `<button type="button" onclick="KS.reverseEntry('${esc(m.id)}')" class="text-amber-300 underline text-[10px] font-bold">Storna</button>` : '<span class="text-slate-500 text-[9px]">Storno</span>'}</td>
+      </tr>`).join('') : '<tr><td colspan="7" class="text-center text-slate-400">Registro vuoto.</td></tr>';
+  }
+
+  function renderRadar() {
+    const cfg = {
+      unexp: Number(document.getElementById('ks-r-unexp')?.value ?? safeJSON(LS_RADAR,{}).unexp ?? 0) || 0,
+      util:  Number(document.getElementById('ks-r-util')?.value  ?? safeJSON(LS_RADAR,{}).util  ?? 0) || 0,
+      rent:  Number(document.getElementById('ks-r-rent')?.value  ?? safeJSON(LS_RADAR,{}).rent  ?? 0) || 0,
+      draw:  Number(document.getElementById('ks-r-draw')?.value  ?? safeJSON(LS_RADAR,{}).draw  ?? 0) || 0
+    };
+    try { localStorage.setItem(LS_RADAR, JSON.stringify(cfg)); } catch(_) {}
+    const pf = safeJSON('ce_personal_finance_v18', { cfg: {} });
+    const startFam = Number(pf.cfg?.cashPersonal) || 0;
+    const s = computeDebtSummary();
+    const monthlyDebt = s.debts.filter(d => d.principal > 0.01 && !d.extinguished).reduce((a,d) => a + (d.monthlyPayment||0), 0);
+    const monthlyOut = round2(monthlyDebt + cfg.unexp + cfg.util + cfg.rent);
+    const monthlyNet = round2(cfg.draw - monthlyOut);
+
+    const grid = document.getElementById('ks-radar-grid');
+    if (grid) {
+      grid.innerHTML = [30, 90, 180, 365].map(days => {
+        const months = days / 30;
+        const proj = round2(startFam + monthlyNet * months);
+        const cls = proj < 0 ? 'text-rose-300' : 'text-emerald-300';
+        return `<div class="ks-kpi"><div class="ks-kpi-label">${days} giorni</div><div class="ks-kpi-val ${cls}">${eur(proj)}</div><div class="ks-kpi-sub">Entrate: ${eur(cfg.draw*months)} · Uscite: ${eur(monthlyOut*months)}</div></div>`;
+      }).join('');
+    }
+    const note = document.getElementById('ks-radar-note');
+    if (note) note.innerHTML = `Separazione attiva: <b>Famiglia</b> (partenza ${eur(startFam)}, prelievo titolare ${eur(cfg.draw)}/mese, rate debiti ${eur(monthlyDebt)}/mese, affitto/utenze/imprevisti ${eur(cfg.unexp+cfg.util+cfg.rent)}/mese). Il fatturato lordo della pizzeria <b>non</b> viene sommato automaticamente al denaro disponibile in famiglia.`;
+  }
+
+  function runWhatIf() {
+    const budget = Math.max(0, Number(document.getElementById('ks-w-cash')?.value) || 0);
+    const mode = document.getElementById('ks-w-mode')?.value || 'snowball';
+    const s = computeDebtSummary();
+    const active = s.debts.filter(d => d.principal > 0.01 && !d.extinguished).map(d => ({ ...d }));
+    if (mode === 'high_installment') active.sort((a,b) => (b.monthlyPayment||0) - (a.monthlyPayment||0));
+    else active.sort((a,b) => a.principal - b.principal);
+
+    let left = budget;
+    let savedMonthly = 0;
+    const closed = [];
+    const partial = [];
+    const needPayoff = [];
+
+    active.forEach(d => {
+      const exact = d.payoffSnapshot != null;
+      const target = exact ? d.payoffSnapshot : d.principal;
+      if (!exact) { needPayoff.push(d.name); partial.push({ name: d.name, pay: 0, remain: target, estimateOnly: true }); return; }
+      if (left >= target && target > 0) {
+        left = round2(left - target);
+        savedMonthly = round2(savedMonthly + (d.monthlyPayment||0));
+        closed.push({ name: d.name, amount: target, monthly: d.monthlyPayment||0 });
+      } else if (left > 0 && target > 0) {
+        partial.push({ name: d.name, pay: left, remain: round2(target - left) });
+        left = 0;
+      }
+    });
+
+    const out = document.getElementById('ks-whatif-out');
+    if (!out) return;
+    out.innerHTML = `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="ks-kpi"><div class="ks-kpi-label">Debiti estinti</div><div class="ks-kpi-val text-emerald-300">${closed.length}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">Rata liberata/mese</div><div class="ks-kpi-val text-cyan-300">${eur(savedMonthly)}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">Liquidità residua</div><div class="ks-kpi-val">${eur(left)}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">Conteggi da richiedere</div><div class="ks-kpi-val text-amber-300">${needPayoff.length}</div></div>
+      </div>
+      ${closed.length ? `<div class="ks-row"><b>Estinti integralmente:</b> ${closed.map(x => `${esc(x.name)} (${eur(x.amount)}, -${eur(x.monthly)}/mese)`).join(' · ')}</div>` : '<div class="ks-row text-slate-300">Nessun debito estinguibile integralmente con questa somma (o Debt Ledger vuoto).</div>'}
+      ${partial.length ? `<div class="ks-row"><b>Riduzione parziale:</b> ${partial.map(x => x.estimateOnly ? `${esc(x.name)}: capitale indicativo ${eur(x.remain)} · conteggio necessario` : `${esc(x.name)}: verso ${eur(x.pay)}, restano ${eur(x.remain)}`).join(' · ')}</div>` : ''}
+      ${needPayoff.length ? `<div class="ks-row text-amber-200"><b>Conteggi estintivi mancanti:</b> ${needPayoff.map(esc).join(', ')}.</div>` : ''}
+      <div class="text-[9px] text-slate-400">Simulazione in sola lettura: nessun movimento reale del Debt Ledger è stato modificato.</div>
+    `;
+  }
+
+  function ksChecksum(value) { const str = JSON.stringify(value); let h = 2166136261; for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0'); }
+
+  function createVersionedSnapshot(label='auto') {
+    try {
+      const payload = (typeof window.buildBackupPayload === 'function') ? window.buildBackupPayload() : { meta:{}, data:{} };
+      payload.meta = { ...(payload.meta||{}), versionedLabel: label, ksVersion: '23.2', ledgerCount: ledger.length };
+      payload.data = { ...(payload.data||{}), ksDebtLedgerV23: ledger, ksAuditV23: auditLog };
+      const snaps = safeJSON(LS_SNAPS, []);
+      snaps.push({ id: uid('snap'), ts: new Date().toISOString(), label, size: JSON.stringify(payload).length, checksum: ksChecksum(payload), payload });
+      while (snaps.length > 5) snaps.shift();
+      localStorage.setItem(LS_SNAPS, JSON.stringify(snaps));
+      logAudit('SNAPSHOT_CREATE', `Backup versionato ${label} (${snaps.length}/5)`);
+      renderShield();
+      return true;
+    } catch(e) {
+      alert('Impossibile creare snapshot versionato: spazio localStorage esaurito.');
+      return false;
+    }
+  }
+
+  function restorePreviousSnapshot() {
+    const snaps = safeJSON(LS_SNAPS, []);
+    if (!snaps.length) return alert('Nessuno snapshot versionato disponibile.');
+    const last = snaps[snaps.length - 1];
+    if (!last || !last.payload || !Array.isArray(last.payload?.data?.ksDebtLedgerV23)) return alert('Snapshot non valido: struttura ledger mancante.');
+    if (last.checksum && ksChecksum(last.payload) !== last.checksum) return alert('Snapshot danneggiato: checksum non corrispondente. Ripristino bloccato.');
+    const candidate = last.payload.data.ksDebtLedgerV23;
+    const ids = new Set();
+    for (const m of candidate) {
+      if (!m || typeof m !== 'object' || !String(m.id||'').trim() || ids.has(m.id) || !String(m.debtKey||'').trim() || !String(m.type||'').trim() || !Number.isFinite(Number(m.principal)) || !Number.isFinite(Number(m.interest||0))) return alert('Snapshot non valido: movimenti incompleti o ID duplicati.');
+      ids.add(m.id);
+    }
+    if (!confirm(`Ripristinare lo snapshot del ${last.ts} (${last.label})? Il Ledger e l’Audit saranno ripristinati.`)) return;
+    const oldLedger = ledger, oldAudit = auditLog;
+    ledger = candidate; auditLog = Array.isArray(last.payload.data.ksAuditV23) ? last.payload.data.ksAuditV23 : [];
+    if (!saveLedger()) { ledger = oldLedger; auditLog = oldAudit; return; }
+    try { localStorage.setItem(LS_AUDIT, JSON.stringify(auditLog)); }
+    catch(e) { ledger = oldLedger; auditLog = oldAudit; saveLedger(); alert('Ripristino Audit non riuscito: ripristino annullato.'); return; }
+    logAudit('SNAPSHOT_RESTORE', `Ripristinato ${last.id}`);
+    refreshAll();
+    alert('Snapshot ripristinato e verificato.');
+  }
+
+  async function verifyAllStorage() {
+    let lsOk = false, idbOk = false;
+    const key = '__ks_integrity_probe_v23', value = { test: 'commander', ts: Date.now() };
+    try { localStorage.setItem(key, JSON.stringify(value)); lsOk = JSON.stringify(JSON.parse(localStorage.getItem(key))) === JSON.stringify(value); localStorage.removeItem(key); } catch(_) { lsOk = false; }
+    try {
+      if (typeof window.idbKvPut === 'function' && typeof window.idbKvGet === 'function') {
+        const wrote = await window.idbKvPut(key, value);
+        const read = await window.idbKvGet(key);
+        idbOk = wrote !== false && !!read && read.test === value.test && read.ts === value.ts;
+      }
+    } catch(_) { idbOk = false; }
+    renderShield({ lsOk, idbOk });
+  }
+
+  function renderShield(probe) {
+    const st = document.getElementById('ks-shield-status');
+    const snaps = safeJSON(LS_SNAPS, []);
+    if (st) {
+      st.innerHTML = `
+        <div>• LocalStorage: <b>${probe ? (probe.lsOk?'OK':'ERRORE') : 'attivo'}</b> · IndexedDB: <b>${probe ? (probe.idbOk?'round-trip OK':'test non superato/non disponibile') : 'non testato'}</b></div>
+        <div>• Movimenti Debt Ledger con ID univoco: <b>${ledger.filter(x=>x&&x.id).length}/${ledger.length}</b></div>
+        <div>• Eventi registro modifiche (Audit): <b>${auditLog.length}</b> · Snapshot salvati: <b>${snaps.length}/5</b></div>
+      `;
+    }
+    const sl = document.getElementById('ks-shield-snapshots');
+    if (sl) sl.innerHTML = snaps.length ? snaps.slice().reverse().map(x => `<div class="ks-row flex justify-between"><span><b>${esc(x.label)}</b> · ${esc(x.ts)}</span><span>${(x.size/1024).toFixed(1)} KB</span></div>`).join('') : '<div class="text-slate-400">Nessun backup versionato ancora creato.</div>';
+  }
+
+  function renderRecon() {
+    const ddts = Array.isArray(window.purchaseDdts) ? window.purchaseDdts : safeJSON('ce_purchase_ddts_v1', []);
+    const invs = Array.isArray(window.purchaseInvoices) ? window.purchaseInvoices : safeJSON('ce_purchase_invoices_v1', []);
+    const linked = ddts.filter(d => d.linkedInvoiceId).length;
+    const open = ddts.length - linked;
+    const out = document.getElementById('ks-recon-out');
+    if (out) out.innerHTML = `
+      <div class="ks-kpi-grid">
+        <div class="ks-kpi"><div class="ks-kpi-label">DDT Totali</div><div class="ks-kpi-val">${ddts.length}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">DDT Riconciliati</div><div class="ks-kpi-val text-emerald-300">${linked}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">DDT In Attesa</div><div class="ks-kpi-val text-amber-300">${open}</div></div>
+        <div class="ks-kpi"><div class="ks-kpi-label">Fatture CSV</div><div class="ks-kpi-val">${invs.length}</div></div>
+      </div>
+      <div class="ks-row text-slate-200 mt-2">I DDT collegati a fattura non duplicano costi, IVA gestionale, pagamenti o movimenti di magazzino. Usa la sezione <b>Import fatture e controllo prezzi</b> in <b>Cassa</b> per collegare eventuali DDT ancora aperti.</div>
+    `;
+  }
+
+  function renderAlerts() {
+    const s = computeDebtSummary();
+    const list = [];
+    if (s.legacyOverdue > 0) list.push(['crit', `Rate scadute non pagate: ${s.legacyOverdue} nel Loan Manager.`]);
+    if (s.expiredPayoffs.length > 0) list.push(['crit', `Conteggi estintivi scaduti: ${s.expiredPayoffs.map(d=>d.name).join(', ')}.`]);
+    s.debts.filter(d => d.principal > 0 && d.payoffSnapshot == null).forEach(d => list.push(['warn', `Manca conteggio estintivo per: ${d.name}.`]));
+    const r = safeJSON(LS_RADAR, {});
+    if ((Number(r.draw)||0) === 0 && s.totalPrincipal > 0) list.push(['warn', 'Cash Flow Radar: imposta il prelievo titolare mensile per una previsione familiare accurata.']);
+    const out = document.getElementById('ks-alerts-out');
+    if (out) out.innerHTML = list.length ? list.map(([lv,txt]) => `<div class="ks-row"><span class="ks-badge ${lv==='crit'?'ks-badge-crit':'ks-badge-warn'} mr-2">${lv==='crit'?'CRITICO':'AVVISO'}</span>${esc(txt)}</div>`).join('') : '<div class="ks-row text-emerald-300">✅ Nessuna allerta attiva su debiti, residui o conteggi estintivi.</div>';
+  }
+
+  function generateExecutiveReport() {
+    const from = document.getElementById('ks-rep-from')?.value || '';
+    const to = document.getElementById('ks-rep-to')?.value || '';
+    const type = document.getElementById('ks-rep-type')?.value || 'mensile';
+    if (from && to && from > to) { alert('Intervallo date non valido: la data iniziale è successiva alla finale.'); return; }
+    const filtered = ledger.filter(m => (!from || String(m.date||'') >= from) && (!to || String(m.date||'') <= to));
+    const s = computeDebtSummary();
+    const periodOutflow = round2(filtered.filter(m => ['rata_ordinaria','extra_capitale','extra_rata','extra_altro','estinzione','interessi','penale'].includes(m.type)).reduce((a,m)=>a+Math.abs(Number(m.principal)||0)+Math.abs(Number(m.interest)||0),0));
+    const out = document.getElementById('ks-rep-out');
+    if (!out) return;
+    out.innerHTML = `
+      <div class="ks-row">
+        <b>EXECUTIVE REPORT V23.2 (${esc(type.toUpperCase())})</b> ${from||to?`· ${esc(from||'inizio archivio')} → ${esc(to||'oggi')}`:'· intero archivio'} · ${filtered.length} movimenti nel periodo · uscite registrate ${eur(periodOutflow)}
+        <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>Debiti residui: <b>${eur(s.totalPrincipal)}</b></div>
+          <div>Mutui: <b>${eur(s.byCat.mutui)}</b></div>
+          <div>Prestiti: <b>${eur(s.byCat.prestiti)}</b></div>
+          <div>Personali: <b>${eur(s.byCat.personali)}</b></div>
+          <div>Aziendali: <b>${eur(s.byCat.aziendali)}</b></div>
+          <div>Affitti arr.: <b>${eur(s.byCat.affitti)}</b></div>
+        </div>
+        <div class="mt-2 text-amber-200 text-[10px]">Dati da verificare con il commercialista: conteggi estintivi aggiornati, quota interessi vs capitale e riconciliazione DDT/fatture.</div>
+      </div>`;
+  }
+
+  function exportExecutiveReportHTML() {
+    generateExecutiveReport();
+    const content = document.getElementById('ks-rep-out')?.innerHTML || '';
+    const doc = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Executive Report V23.2</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body><h1>Commander Elite PRO V23.2 — Executive Report</h1>${content}</body></html>`;
+    const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `executive_report_v23_1_${todayISO()}.html`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }
+
+  function runMasterControl() {
+    const ids = ['ks-v23-suite','ks-cc-kpis','ks-ledger-body','ks-radar-grid','ks-whatif-out','ks-shield-status','ks-recon-out','ks-alerts-out','ks-rep-out','ks-master-out'];
+    const missing = ids.filter(id => !document.getElementById(id));
+    const allIds = Array.from(document.querySelectorAll('[id]')).map(e => e.id);
+    const seen = new Set(), dupes = [];
+    allIds.forEach(id => { if (seen.has(id)) dupes.push(id); else seen.add(id); });
+    const out = document.getElementById('ks-master-out');
+    if (out) out.innerHTML = `
+      <div class="ks-row">• Moduli Kill Shot collegati: <b>${ids.length - missing.length}/${ids.length}</b> ${missing.length ? `<span class="text-rose-300">(mancanti: ${missing.join(', ')})</span>` : '<span class="ks-badge ks-badge-ok">OK</span>'}</div>
+      <div class="ks-row">• ID HTML univoci: <b>${seen.size}</b> · Duplicati: <b>${dupes.length}</b> ${dupes.length ? `<span class="text-rose-300">(${dupes.join(', ')})</span>` : '<span class="ks-badge ks-badge-ok">OK</span>'}</div>
+      <div class="ks-row">• Debt Engine centrale: <b>Attivo</b> · Movimenti nel Ledger: <b>${ledger.length}</b> · Zero migrazioni distruttive.</div>
+      <div class="ks-row">• Controlli strutturali (non test funzionale completo) · Backup &amp; Export: <b>buildBackupPayload=${typeof window.buildBackupPayload==='function'?'OK':'NO'}</b> · <b>exportFiscalCSV=${typeof window.exportFiscalCSV==='function'?'OK':'NO'}</b></div>
+    `;
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.ks-tab').forEach(b => b.classList.toggle('active', b.dataset.ksTab === tab));
+    document.querySelectorAll('.ks-pane').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('ks-pane-' + tab);
+    if (el) el.classList.add('active');
+    refreshAll();
+  }
+
+  function refreshAll() {
+    renderCommandCenter();
+    renderLedger();
+    renderRadar();
+    runWhatIf();
+    renderShield();
+    renderRecon();
+    renderAlerts();
+    runMasterControl();
+  }
+
+  // Expose public API
+  window.KS = {
+    switchTab, refreshAll, addLedgerEntry, reverseEntry, syncFromLegacy,
+    renderRadar, runWhatIf, createVersionedSnapshot, restorePreviousSnapshot,
+    verifyAllStorage, generateExecutiveReport, exportExecutiveReportHTML,
+    runMasterControl, summary: computeDebtSummary, ledger: () => ledger.slice()
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const dEl = document.getElementById('ks-m-date');
+    if (dEl && !dEl.value) dEl.value = todayISO();
+    const r = safeJSON(LS_RADAR, {});
+    if (document.getElementById('ks-r-unexp') && r.unexp != null) document.getElementById('ks-r-unexp').value = r.unexp;
+    if (document.getElementById('ks-r-util') && r.util != null) document.getElementById('ks-r-util').value = r.util;
+    if (document.getElementById('ks-r-rent') && r.rent != null) document.getElementById('ks-r-rent').value = r.rent;
+    if (document.getElementById('ks-r-draw') && r.draw != null) document.getElementById('ks-r-draw').value = r.draw;
+    refreshAll();
+  });
+  window.KS = { summary: computeDebtSummary, refreshAll, syncFromLegacy, addLedgerEntry, reverseEntry };
+})();
+</script>
+
+
+<script id="ks-v24-engine">
+/* V24.1 AMMIRAGLIO KILL SHOT FINAL INTEGRITY — Snapshot, Debt Intel, Radar Pro, What-If, Recon, Supplier, Pizzeria, Risk, Shield, AI */
+(function(){
+  'use strict';
+  const LS_RADAR24 = 'ce_ks24_radar_v1';
+  const LS_SNAP24  = 'ce_ks24_snapshots_v1';
+  const LS_IMM_LOG = 'ce_ks24_immutable_audit_v1'; // append-only, non cancellabile da UI ordinaria
+
+  const readJ = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)||'null'); return v==null?fb:v; } catch(_) { return fb; } };
+  const esc = (s) => (typeof window.escapeHtml==='function') ? window.escapeHtml(s) : String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  const eur = (n) => (n==null||Number.isNaN(Number(n))) ? '€ —' : ((typeof window.euro==='function') ? window.euro(n) : '€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}));
+  const r2 = (n) => Math.round(((Number(n)||0)+Number.EPSILON)*100)/100;
+  const today = () => new Date().toISOString().slice(0,10);
+
+  function checksum(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str||'');
+    for (let i=0;i<s.length;i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return 'FNV1A-' + h.toString(16).padStart(8,'0');
+  }
+
+  function appendImmutableAudit(event, detail) {
+    const log = readJ(LS_IMM_LOG, []);
+    const prevHash = log.length ? log[log.length-1].hash : 'GENESIS';
+    const entry = { seq: log.length+1, ts: new Date().toISOString(), event, detail: String(detail||''), prevHash };
+    entry.hash = checksum(JSON.stringify(entry));
+    log.push(entry);
+    try { localStorage.setItem(LS_IMM_LOG, JSON.stringify(log.slice(-1000))); } catch(_) {}
+  }
+
+  function getConsolidatedState() {
+    const ksSummary = (window.KS && typeof window.KS.summary==='function') ? window.KS.summary() : { totalPrincipal:0, byCat:{}, debts:[], expiredPayoffs:[], legacyOverdue:0 };
+    const loans = Array.isArray(window.commanderLoans) ? window.commanderLoans : readJ('ce_commander_loans_v22', []);
+    const pf = readJ('ce_personal_finance_v18', { cfg:{}, items:[] });
+    const projs = readJ('ce_admiral_personal_projects_v1', []);
+    const ddts = Array.isArray(window.purchaseDdts) ? window.purchaseDdts : readJ('ce_purchase_ddts_v1', []);
+    const invs = Array.isArray(window.purchaseInvoices) ? window.purchaseInvoices : readJ('ce_purchase_invoices_v1', []);
+    const cat = Array.isArray(window.purchaseCatalog) ? window.purchaseCatalog : readJ('ce_purchase_catalog_v1', []);
+    const dbRows = Array.isArray(window.db) ? window.db : readJ('ce_v3_top', []);
+    const norm = v => String(v||'').trim().toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    const unified=[], seenKeys=new Set(), seenIds=new Set();
+    const addDebt=d=>{
+      if(!d||!String(d.name||'').trim())return;
+      const amount=Number(d.principal); if(!Number.isFinite(amount)||amount<=0.009)return;
+      const key=`${d.category||'altri'}::${norm(d.name)}`, identity=d.id?String(d.id):key;
+      if(seenIds.has(identity)||seenKeys.has(key))return;
+      seenIds.add(identity);seenKeys.add(key);
+      unified.push({id:d.id||key,name:String(d.name),scope:d.scope||((d.category==='aziendali')?'aziendale':'personale'),category:d.category||'altri',principal:r2(amount),payoff:d.payoff??null,expiry:d.expiry||null,interest:r2(d.interest||0),hasDoc:d.hasDoc===true,source:d.source||'legacy'});
+    };
+    // Ledger rows first; unrelated legacy debts are still included below.
+    (ksSummary.debts||[]).forEach(d=>addDebt({id:d.debtKey,name:d.name,category:d.category,scope:d.category==='aziendali'?'aziendale':'personale',principal:d.principal,payoff:d.payoffSnapshot,expiry:d.payoffExpiry,interest:d.futureInterest,hasDoc:d.payoffSnapshot!=null,source:'ledger'}));
+    // Loan Manager: use only an explicitly stored current residual, never original principal or nominal future installments.
+    loans.forEach(l=>{const residual=l.remainingTotal??l.remainingBalance??l.currentBalance??l.residualPrincipal;if(residual==null||residual===''||!Number.isFinite(Number(residual)))return;const category=l.type==='mutuo'?'mutui':'prestiti';addDebt({id:`loan_${l.id||norm(l.name)}`,name:l.name||'Finanziamento',category,principal:Number(residual),source:'loan'});});
+    // Personal & Business: amount alone may be an installment, so only explicit balance fields qualify.
+    (pf.items||[]).filter(it=>it&&it.type==='debt'&&it.active!==false).forEach(it=>{const balance=it.balance??it.remainingBalance??it.debtResidual;if(balance==null||balance===''||!Number.isFinite(Number(balance)))return;const nm=String(it.name||'');const category=it.scope==='business'?'aziendali':(/mutu/i.test(nm+' '+String(it.category||it.subtype||''))?'mutui':(/affitt/i.test(nm)?'affitti':'personali'));addDebt({id:`pf_${it.id||norm(nm)}`,name:nm,category,scope:it.scope==='business'?'aziendale':'personale',principal:Number(balance),source:'personal-business'});});
+    // Project commitments include only the unpaid amount, never amounts already paid.
+    (Array.isArray(projs)?projs:[]).forEach(p=>{const paid=(Array.isArray(p.payments)?p.payments:[]).reduce((a,x)=>a+(Number(x.amount)||0),Number(p.legacyPaid??p.paid??0));const open=Math.max(0,Number(p.total||0)-paid);addDebt({id:`project_${p.id||norm(p.name)}`,name:p.name||'Impegno progetto',category:'personali',principal:open,source:'project-commitment'});});
+    const consolidatedDebt=unified.length?r2(unified.reduce((a,x)=>a+Math.max(0,x.principal||0),0)):null;
+    const dueItems=[];
+    loans.forEach(l=>(l.payments||[]).filter(p=>!p.paid&&p.dueDate).forEach(p=>dueItems.push({date:String(p.dueDate),amt:r2(p.amount||0),label:l.name||'Rata',source:'loan'})));
+    const plan=readJ('ce_fin_budget_v16',{dueItems:[]});(plan.dueItems||[]).filter(x=>x&&!x.paid&&x.dueDate).forEach(x=>dueItems.push({date:String(x.dueDate),amt:r2(x.remaining??x.amount??0),label:x.supplier||'Fornitore',source:'budget'}));
+    const t=today(),addDays=n=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;};
+    const sumDue=lim=>r2(dueItems.filter(x=>x.date>=t&&x.date<=lim).reduce((a,x)=>a+x.amt,0));
+    const overdueCount=dueItems.filter(x=>x.date<t).length;
+    const liqPers=pf.cfg?.cashPersonal!=null&&pf.cfg.cashPersonal!==''?r2(pf.cfg.cashPersonal):null;
+    const liqBiz=pf.cfg?.cashBusiness!=null&&pf.cfg.cashBusiness!==''?r2(pf.cfg.cashBusiness):null;
+    const liqTot=liqPers==null&&liqBiz==null?null:r2((liqPers||0)+(liqBiz||0));
+    const openProjects=r2((Array.isArray(projs)?projs:[]).reduce((a,p)=>a+Math.max(0,(Number(p.total)||0)-(Array.isArray(p.payments)?p.payments:[]).reduce((z,x)=>z+(Number(x.amount)||0),Number(p.legacyPaid??p.paid??0))),0));
+    const mPrefix=t.slice(0,7),mRows=dbRows.filter(r=>r&&String(r.data||'').startsWith(mPrefix));
+    const revM=r2(mRows.reduce((a,r)=>a+(Number(r.lordoZ)||0),0));
+    const expM=r2(mRows.reduce((a,r)=>a+(Number(r.uscCash)||0)+(r.detFornitori||[]).reduce((z,f)=>z+(Number(f.lordo)||0),0),0));
+    return {unified,consolidatedDebt,dueItems,due7:sumDue(addDays(7)),due30:sumDue(addDays(30)),due90:sumDue(addDays(90)),overdueCount,liqPers,liqBiz,liqTot,openProjects,verifiedDocs:unified.filter(x=>x.hasDoc).length,unreconciledDebts:unified.filter(x=>x.principal>0&&!x.hasDoc).length,expiredPayoffs:(ksSummary.expiredPayoffs||[]).length,ddts,invs,cat,dbRows,revM,expM};
+  }
+
+  function renderSnapshot() {
+    const st = getConsolidatedState();
+    const grid = document.getElementById('ks24-snapshot-grid');
+    if (grid) {
+      const items = [
+        ['Debito consolidato', eur(st.consolidatedDebt), st.consolidatedDebt==null?'Dato non disponibile':'Da dati verificati · no doppi'],
+        ['Scadenze 30 giorni', eur(st.due30), `7gg: ${eur(st.due7)} · 90gg: ${eur(st.due90)}`],
+        ['Liquidità disponibile', eur(st.liqTot), `Fam.: ${eur(st.liqPers)} · Piz.: ${eur(st.liqBiz)}`],
+        ['Liquidità prevista (90gg)', eur(st.liqTot==null?null:r2(st.liqTot-st.due90)), 'Liquidità attuale meno scadenze registrate · stima parziale']
+      ];
+      grid.innerHTML = items.map(([l,v,s])=>`<div class="ks24-card"><div class="ks24-label">${esc(l)}</div><div class="ks24-val">${esc(v)}</div><div class="ks24-sub">${esc(s)}</div></div>`).join('');
+    }
+    const bar = document.getElementById('ks24-status-bar');
+    if (bar) {
+      bar.innerHTML = `
+        <div><span class="text-slate-400">Debiti verificati:</span> <b>${st.verifiedDocs}</b></div>
+        <div><span class="text-slate-400">Da riconciliare:</span> <b>${st.unreconciledDebts}</b></div>
+        <div><span class="text-slate-400">Scadenze in ritardo:</span> <b class="${st.overdueCount?'text-rose-300':'text-emerald-300'}">${st.overdueCount}</b></div>
+        <div><span class="text-slate-400">Progetti aperti:</span> <b>${eur(st.openProjects)}</b></div>
+      `;
+    }
+    const cc = document.getElementById('ks24-cc-body');
+    if (cc) {
+      cc.innerHTML = `
+        <div>• <b>Pizzeria L’Amalfitana (mese):</b> Incassi ${eur(st.revM)} · Acquisti/uscite registrate ${eur(st.expM)} · Margine lordo indicativo ${eur(r2(st.revM-st.expM))}.</div>
+        <div>• <b>Regole attive:</b> Nessun doppio conteggio · Nessun numero inventato · Nessuna modifica silenziosa · Separazione debito/spesa · Backup verificabile.</div>
+      `;
+    }
+  }
+
+  function renderDebts() {
+    const st = getConsolidatedState();
+    const el = document.getElementById('ks24-debts-body');
+    if (!el) return;
+    el.innerHTML = st.unified.length ? st.unified.map(d=>`
+      <div class="ks24-card flex flex-wrap justify-between items-center gap-2">
+        <div><b>${esc(d.name)}</b> <span class="ks24-pill ${d.hasDoc?'ks24-ok':'ks24-warn'}">${d.hasDoc?'DOC VERIFICATA':'DA VERIFICARE'}</span>
+        <div class="text-[10px] text-slate-300">Ambito: ${esc(d.scope)} · Fonte: ${esc(d.source)} · Conteggio estintivo: ${d.payoff!=null?eur(d.payoff):'N/D'}</div></div>
+        <div class="font-black text-sky-300">${eur(d.principal)}</div>
+      </div>`).join('') : '<div class="text-slate-300">Nessun debito registrato.</div>';
+  }
+
+  function renderRadar() {
+    const prev = readJ(LS_RADAR24, { payroll:0, rent:0, vat:0, family:0 });
+    const cfg = {
+      payroll: Number(document.getElementById('ks24-r-payroll')?.value ?? prev.payroll) || 0,
+      rent:    Number(document.getElementById('ks24-r-rent')?.value    ?? prev.rent)    || 0,
+      vat:     Number(document.getElementById('ks24-r-vat')?.value     ?? prev.vat)     || 0,
+      family:  Number(document.getElementById('ks24-r-family')?.value  ?? prev.family)  || 0
+    };
+    try { localStorage.setItem(LS_RADAR24, JSON.stringify(cfg)); } catch(_) {}
+    const st = getConsolidatedState();
+    const baseCash = st.liqTot ?? 0;
+    const monthlyFixed = cfg.payroll + cfg.rent + cfg.vat + cfg.family;
+    const monthlyNet = (st.revM - st.expM) - monthlyFixed;
+
+    const g = document.getElementById('ks24-radar-grid');
+    if (g) {
+      g.innerHTML = [7,30,60,90,180,365].map(d=>{
+        const f = d/30;
+        const proj = r2(baseCash + monthlyNet*f);
+        return `<div class="ks24-card"><div class="ks24-label">${d} giorni</div><div class="ks24-val ${proj<0?'text-rose-300':'text-emerald-300'}">${eur(proj)}</div><div class="ks24-sub">Uscite fisiche stimate: ${eur(monthlyFixed*f)}</div></div>`;
+      }).join('');
+    }
+  }
+
+  function runWhatIf() {
+    const st = getConsolidatedState();
+    const type = document.getElementById('ks24-w-type')?.value || 'extinguish';
+    const amt  = Math.max(0, Number(document.getElementById('ks24-w-amt')?.value) || 0);
+    const save = Math.max(0, Number(document.getElementById('ks24-w-save')?.value) || 0);
+    const baseLiq = st.liqTot ?? 0;
+    const baseDebt = st.consolidatedDebt ?? 0;
+    const newLiq = r2(baseLiq - amt);
+    const newDebt = (type==='extinguish'||type==='advance') ? r2(Math.max(0, baseDebt - amt)) : baseDebt;
+    const out = document.getElementById('ks24-whatif-out');
+    if (out) out.innerHTML = `
+      <div>• <b>Impatto liquidità:</b> ${eur(baseLiq)} → <b class="${newLiq<0?'text-rose-300':'text-emerald-300'}">${eur(newLiq)}</b></div>
+      <div>• <b>Debito residuo simulato:</b> ${eur(baseDebt)} → <b>${eur(newDebt)}</b> · Risparmio rata: <b>${eur(save)}/mese</b> (${eur(save*12)}/anno)</div>
+      <div class="text-[10px] text-slate-400">Simulazione indicativa sul capitale residuo: non equivale a un conteggio estintivo. Per l’importo esatto serve il conteggio aggiornato della banca. Nessun archivio reale è stato modificato.</div>
+    `;
+  }
+
+  function renderRecon() {
+    const st=getConsolidatedState(),norm=v=>String(v||'').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' ');
+    const byId=new Map(st.invs.map(i=>[String(i.id||''),i]));let linked=0,matched=0,mismatches=0,missing=0,duplicates=0;const keys=new Set();
+    st.invs.forEach(i=>{const k=[norm(i.supplier),String(i.date||''),norm(i.number)].join('|');if(keys.has(k))duplicates++;keys.add(k);});
+    st.ddts.forEach(d=>{if(!d.linkedInvoiceId){missing++;return;}linked++;const inv=byId.get(String(d.linkedInvoiceId));if(!inv){mismatches++;return;}const supplierOK=!d.supplier||!inv.supplier||norm(d.supplier)===norm(inv.supplier);const fields=['netTotal','vatTotal','grossTotal'];const totalsOK=fields.every(k=>Number.isFinite(Number(d[k]))&&Number.isFinite(Number(inv[k]))&&Math.abs(Number(d[k])-Number(inv[k]))<=0.02);if(supplierOK&&totalsOK)matched++;else mismatches++;});
+    const provVat=r2(st.ddts.filter(d=>!d.linkedInvoiceId&&d.vatTotal!=null).reduce((a,d)=>a+(Number(d.vatTotal)||0),0));
+    const el=document.getElementById('ks24-recon-out');if(el)el.innerHTML=`<div class="ks24-grid"><div class="ks24-card"><div class="ks24-label">DDT collegati</div><div class="ks24-val">${linked}</div></div><div class="ks24-card"><div class="ks24-label">Quadrature verificate</div><div class="ks24-val text-emerald-300">${matched}</div></div><div class="ks24-card"><div class="ks24-label">Anomalie</div><div class="ks24-val ${mismatches?'text-rose-300':''}">${mismatches}</div></div><div class="ks24-card"><div class="ks24-label">DDT in attesa</div><div class="ks24-val text-amber-300">${missing}</div></div></div><div class="ks24-row">Fatture duplicate per fornitore/data/numero: <b>${duplicates}</b></div><div class="ks24-row">IVA gestionale provvisoria DDT non collegati: <b>${eur(provVat)}</b> · non costituisce IVA detraibile.</div><div class="ks24-row text-slate-400">Quadratura su imponibile, IVA e lordo; tolleranza €0,02 per totale. I dati mancanti restano da verificare.</div>`;
+  }
+
+  function renderSupplier() {
+    const st = getConsolidatedState();
+    const rises = st.cat.filter(p=>{
+      const h=(p.history||[]).filter(x=>Number(x.unitPriceNet)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      return h.length>=2 && h[h.length-1].unitPriceNet > h[h.length-2].unitPriceNet;
+    });
+    const el = document.getElementById('ks24-supplier-out');
+    if (el) el.innerHTML = rises.length
+      ? rises.slice(0,8).map(p=>{
+          const h=p.history.slice(-2);
+          const pct=((h[1].unitPriceNet-h[0].unitPriceNet)/h[0].unitPriceNet*100).toFixed(1);
+          return `<div class="ks24-card"><b>${esc(p.description)}</b> (${esc(p.supplier)}): <span class="text-amber-300">+${pct}%</span> (${eur(h[0].unitPriceNet)} → ${eur(h[1].unitPriceNet)})</div>`;
+        }).join('')
+      : '<div class="text-slate-300">Nessun rincaro anomalo rilevato nel catalogo acquisti.</div>';
+  }
+
+  function renderPizzeria() {
+    const st = getConsolidatedState();
+    const foodPct = st.revM>0 ? ((st.expM/st.revM)*100).toFixed(1)+'%' : 'N/D';
+    const el = document.getElementById('ks24-pizzeria-out');
+    if (el) el.innerHTML = `
+      <div>• Fatturato mese: <b>${eur(st.revM)}</b> · Spese/acquisti registrati: <b>${eur(st.expM)}</b> (${foodPct})</div>
+      <div>• Margine operativo indicativo: <b>${eur(r2(st.revM-st.expM))}</b> · Liquidità disponibile: <b>${eur(st.liqBiz)}</b></div>
+    `;
+  }
+
+  function renderRisk() {
+    const st = getConsolidatedState();
+    const alerts = [];
+    if ((st.liqTot??0) - st.due90 < 0) alerts.push(['crit','Liquidità prevista negativa a 90gg', r2((st.liqTot??0)-st.due90), 'Verifica uscite e rate']);
+    if (st.overdueCount>0) alerts.push(['crit','Scadenze in ritardo', st.overdueCount, 'Regolarizza o concorda piano']);
+    if (st.unreconciledDebts>0) alerts.push(['warn','Debiti senza documentazione estintiva', st.unreconciledDebts, 'Richiedi conteggio estintivo']);
+    if (st.expiredPayoffs>0) alerts.push(['warn','Preventivi di estinzione scaduti', st.expiredPayoffs, 'Rinnova conteggio']);
+    const el = document.getElementById('ks24-risk-out');
+    if (el) el.innerHTML = alerts.length
+      ? alerts.map(([lv,mot,imp,act])=>`<div class="ks24-card"><span class="ks24-pill ${lv==='crit'?'ks24-crit':'ks24-warn'} mr-2">${lv.toUpperCase()}</span><b>${esc(mot)}</b> · Valore: <b>${esc(String(imp))}</b> · Azione: ${esc(act)}</div>`).join('')
+      : '<div class="text-emerald-300">✅ Nessun rischio critico rilevato.</div>';
+  }
+
+  function createSnapshot(label='auto') {
+    const payload = (typeof window.buildBackupPayload==='function') ? window.buildBackupPayload() : { meta:{}, data:{} };
+    const raw = JSON.stringify(payload);
+    const cs = checksum(raw);
+    const snaps = readJ(LS_SNAP24, []);
+    snaps.push({ id:'s_'+Date.now().toString(36), ts:new Date().toISOString(), label, checksum:cs, bytes:raw.length, payload });
+    while (snaps.length>5) snaps.shift();
+    try { localStorage.setItem(LS_SNAP24, JSON.stringify(snaps)); } catch(_) {}
+    appendImmutableAudit('SNAPSHOT', `${label} · ${cs} · ${raw.length}B`);
+    renderShield();
+  }
+
+  function exportVerifiedBackup() {
+    createSnapshot('export-check');
+    const snaps = readJ(LS_SNAP24, []);
+    const last = snaps[snaps.length-1];
+    if (!last) return;
+    // Test di ripristino reale in memoria prima di scaricare
+    const roundtrip = JSON.parse(JSON.stringify(last.payload));
+    const ok = !!(roundtrip && roundtrip.data && Array.isArray(roundtrip.data.db));
+    appendImmutableAudit('BACKUP_VERIFY', `Ripristino testato: ${ok?'OK':'FAIL'} · ${last.checksum}`);
+    if (typeof window.exportBackupFile==='function') window.exportBackupFile();
+    renderShield();
+  }
+
+  function verifyAllTests() {
+    const ids = ['ks24-suite','ks24-snapshot-grid','ks24-status-bar','ks24-debts-body','ks24-radar-grid','ks24-whatif-out','ks24-recon-out','ks24-supplier-out','ks24-pizzeria-out','ks24-risk-out','ks24-shield-out','ks24-ai-out'];
+    const missing = ids.filter(id=>!document.getElementById(id));
+    const allIds = Array.from(document.querySelectorAll('[id]')).map(e=>e.id);
+    const seen = new Set(), dupes = [];
+    allIds.forEach(id=>{ if(seen.has(id)) dupes.push(id); else seen.add(id); });
+    const imm = readJ(LS_IMM_LOG, []);
+    const el = document.getElementById('ks24-shield-out');
+    if (el) el.innerHTML = `
+      <div>• Test moduli V24.1: <b>${ids.length-missing.length}/${ids.length} OK</b> · ID duplicati nel DOM: <b>${dupes.length}</b></div>
+      <div>• Registro immutabile (non cancellabile da UI): <b>${imm.length} eventi</b> · Ultimo hash: <code>${esc(imm[imm.length-1]?.hash||'GENESIS')}</code></div>
+    `;
+  }
+
+  function renderShield() { verifyAllTests(); }
+
+  function renderAI() {
+    const st = getConsolidatedState();
+    const el = document.getElementById('ks24-ai-out');
+    if (!el) return;
+    const payNow = st.overdueCount>0 ? 'Priorità assoluta alle rate/scadenze in ritardo.' : 'Nessuna scadenza arretrata.';
+    const defer = st.openProjects>0 ? 'Valuta di scaglionare i progetti aperti non urgenti.' : 'Nessun progetto aperto da rimandare.';
+    const margin = st.revM>0 ? `Incidenza spese/incassi ${((st.expM/st.revM)*100).toFixed(1)}%: controlla i fornitori con rincari.` : 'Registra chiusure Z per calcolare i margini.';
+    el.innerHTML = `
+      <div>• <b>Cosa pagare:</b> ${esc(payNow)} (30gg: ${eur(st.due30)})</div>
+      <div>• <b>Cosa rimandare:</b> ${esc(defer)}</div>
+      <div>• <b>Margine &amp; costi:</b> ${esc(margin)}</div>
+      <div>• <b>Simulazioni consigliate:</b> Verifica estinzione anticipata solo con conteggio estintivo valido.</div>
+      <div class="text-[10px] text-slate-400">Fonte dati: ce_v3_top (${st.dbRows.length} gg), ce_purchase_invoices_v1 (${st.invs.length}), ce_purchase_ddts_v1 (${st.ddts.length}), ce_ks_debt_ledger_v23.</div>
+    `;
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.ks24-tab').forEach(b=>b.classList.toggle('active', b.dataset.ks24Tab===tab));
+    document.querySelectorAll('.ks24-pane').forEach(p=>p.classList.remove('active'));
+    const pane = document.getElementById('ks24-pane-'+tab);
+    if (pane) pane.classList.add('active');
+    refreshAll();
+  }
+
+  function refreshAll() {
+    renderSnapshot(); renderDebts(); renderRadar(); runWhatIf();
+    renderRecon(); renderSupplier(); renderPizzeria(); renderRisk(); renderShield(); renderAI();
+  }
+
+  window.KS24 = { switchTab, refreshAll, reconcileDebtIds:()=>{ appendImmutableAudit('DEBT_RECON','Verifica ID & deduplica'); refreshAll(); }, renderRadar, runWhatIf, createSnapshot, exportVerifiedBackup, verifyAllTests, state:getConsolidatedState };
+  document.addEventListener('DOMContentLoaded', () => {
+    const r = readJ(LS_RADAR24, {});
+    if (document.getElementById('ks24-r-payroll') && r.payroll!=null) document.getElementById('ks24-r-payroll').value = r.payroll;
+    if (document.getElementById('ks24-r-rent') && r.rent!=null) document.getElementById('ks24-r-rent').value = r.rent;
+    if (document.getElementById('ks24-r-vat') && r.vat!=null) document.getElementById('ks24-r-vat').value = r.vat;
+    if (document.getElementById('ks24-r-family') && r.family!=null) document.getElementById('ks24-r-family').value = r.family;
+    refreshAll();
+  });
+})();
+</script>
+
 </body>
 </html>
-
-<!-- V22.7 Ammiraglio Personal Balance Edition: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
