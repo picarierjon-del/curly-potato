@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V22.5 Personal Finance & DDT VAT Master</title>
+  <title>Commander Elite PRO V22.6 Ammiraglio Integrity Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -820,9 +820,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label class="text-[10px] font-bold text-slate-600">Nome / finanziatore<input id="v22-loan-name" maxlength="100" placeholder="Es. Finanziamento attrezzatura" class="mt-1 text-sm"></label>
           <label class="text-[10px] font-bold text-slate-600">Tipologia<select id="v22-loan-type" class="mt-1 text-sm"><option value="personale">Prestito personale</option><option value="mutuo">Mutuo</option><option value="auto">Finanziamento auto</option><option value="altro">Altro debito personale</option></select></label>
-          <label class="text-[10px] font-bold text-slate-600">Importo iniziale (€)<input id="v22-loan-principal" type="number" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 20.000,00"></label>
-          <label class="text-[10px] font-bold text-slate-600">Residuo totale da pagare oggi (€)<input id="v22-loan-remaining" type="number" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 8.450,00" oninput="v22PreviewLoanMonths()"></label>
-          <label class="text-[10px] font-bold text-slate-600">Rata mensile (€)<input id="v22-loan-payment" type="number" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 250,00" oninput="v22PreviewLoanMonths()"></label>
+          <label class="text-[10px] font-bold text-slate-600">Importo iniziale (€)<input id="v22-loan-principal" type="text" inputmode="decimal" autocomplete="off" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 20.000,00"></label>
+          <label class="text-[10px] font-bold text-slate-600">Residuo totale da pagare oggi (€)<input id="v22-loan-remaining" type="text" inputmode="decimal" autocomplete="off" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 8.450,00" oninput="v22PreviewLoanMonths()"></label>
+          <label class="text-[10px] font-bold text-slate-600">Rata mensile (€)<input id="v22-loan-payment" type="text" inputmode="decimal" autocomplete="off" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="Es. 250,00" oninput="v22PreviewLoanMonths()"></label>
           <label class="text-[10px] font-bold text-slate-600">Mesi / rate residue (calcolo automatico)<input id="v22-loan-count" type="number" min="1" max="600" step="1" class="mt-1 text-sm bg-slate-100" placeholder="Si calcola da residuo e rata" readonly aria-readonly="true"></label>
           <p id="v22-loan-estimate" class="sm:col-span-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] font-semibold text-amber-900">Inserisci importo residuo e rata mensile per calcolare i mesi necessari.</p>
           <label class="text-[10px] font-bold text-slate-600">Prima scadenza<input id="v22-loan-first" type="date" class="mt-1 text-sm"></label>
@@ -4692,7 +4692,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
-<!-- V22.5 Personal Finance & DDT VAT Master: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
+<!-- V22.6 Ammiraglio Integrity Edition: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
 </body>
 </html>`;
 
@@ -4937,30 +4937,35 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       y = doc.lastAutoTable.finalY + 10;
       if (y > 245) { doc.addPage(); y = 18; }
 
-      // Riepilogo Liquidazione IVA
+      // Riepilogo IVA: griglia a colonne separate, senza sovrapposizioni.
+      // Le etichette sono volutamente brevi; i dettagli DDT restano nella tabella 2C.
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(114, y, 82, 28, 3, 3, 'FD');
+      doc.roundedRect(108, y, 88, 34, 3, 3, 'FD');
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(51, 65, 85);
-      doc.text('IVA a Debito (Vendite):', 118, y + 7);
+      doc.text('IVA a debito (vendite)', 112, y + 7);
       doc.text(`+ ${fmtE(sIV)}`, 192, y + 7, { align: 'right' });
 
-      doc.text('IVA credito gestionale (fatture + DDT aperti):', 118, y + 13);
-      doc.text(`- ${fmtE(fix(sIA + pdfDdtVat.openVat))}`, 192, y + 13, { align: 'right' });
+      doc.text('IVA a credito gestionale', 112, y + 14);
+      doc.setFontSize(6.6);
+      doc.setTextColor(100, 116, 139);
+      doc.text('Fatture + DDT aperti (quota gestionale)', 112, y + 18);
+      doc.setFontSize(8);
+      doc.setTextColor(51, 65, 85);
+      doc.text(`- ${fmtE(fix(sIA + pdfDdtVat.openVat))}`, 192, y + 14, { align: 'right' });
 
       doc.setDrawColor(148, 163, 184);
-      doc.line(118, y + 16.5, 192, y + 16.5);
+      doc.line(112, y + 22, 192, y + 22);
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
+      doc.setFontSize(7.5);
       doc.setTextColor(29, 78, 216);
-      // Etichetta ridotta per mantenere una distanza netta dall'importo sulla stessa riga.
-      doc.text('DIFFERENZA IVA INDICATIVA:', 118, y + 23.5);
+      doc.text('DIFFERENZA INDICATIVA', 112, y + 29);
       doc.setFontSize(9);
-      doc.text(fmtE(sIV - sIA - pdfDdtVat.openVat), 192, y + 23.5, { align: 'right' });
+      doc.text(fmtE(sIV - sIA - pdfDdtVat.openVat), 192, y + 29, { align: 'right' });
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
@@ -6511,17 +6516,32 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     const V22_LOANS_KEY='ce_commander_loans_v22';
     let commanderLoans=(()=>{try{const a=JSON.parse(localStorage.getItem(V22_LOANS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}})();
     function saveCommanderLoans(){try{localStorage.setItem(V22_LOANS_KEY,JSON.stringify(commanderLoans));if(typeof idbKvPut==='function')idbKvPut(V22_LOANS_KEY,commanderLoans).catch(()=>{});return true;}catch(e){alert('Salvataggio prestiti non riuscito. Esporta subito un backup.');return false;}}
+    function v22ParseMoney(value){
+      let raw=String(value??'').trim().replace(/[€\s]/g,'');
+      if(!raw)return 0;
+      // Formato italiano: 100.000,50. Accetta anche 100000.50 e 100000.
+      if(raw.includes(',')){raw=raw.replace(/\./g,'').replace(',','.');}
+      else if(/^[-+]?\d{1,3}(\.\d{3})+$/.test(raw)){raw=raw.replace(/\./g,'');}
+      const n=Number(raw);
+      return Number.isFinite(n)?n:NaN;
+    }
+    function v22FormatMoneyInput(el){
+      if(!el)return;
+      const n=v22ParseMoney(el.value);
+      if(!Number.isFinite(n)||el.value.trim()==='')return;
+      el.value=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+    }
     function v22Money(n){return euro(Number.isFinite(Number(n))?Number(n):0);}
     function v22DateAddMonths(date,months){const d=new Date(date+'T12:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d.toISOString().slice(0,10);}
     function v22AddLoan(){
-      const name=document.getElementById('v22-loan-name')?.value.trim(),type=document.getElementById('v22-loan-type')?.value||'personale',principal=Number(document.getElementById('v22-loan-principal')?.value),remaining=Number(document.getElementById('v22-loan-remaining')?.value),monthly=Number(document.getElementById('v22-loan-payment')?.value),first=document.getElementById('v22-loan-first')?.value,note=document.getElementById('v22-loan-note')?.value.trim()||'';
+      const name=document.getElementById('v22-loan-name')?.value.trim(),type=document.getElementById('v22-loan-type')?.value||'personale',principal=v22ParseMoney(document.getElementById('v22-loan-principal')?.value),remaining=v22ParseMoney(document.getElementById('v22-loan-remaining')?.value),monthly=v22ParseMoney(document.getElementById('v22-loan-payment')?.value),first=document.getElementById('v22-loan-first')?.value,note=document.getElementById('v22-loan-note')?.value.trim()||'';
       const count=remaining>0&&monthly>0?Math.ceil((remaining-0.000001)/monthly):0;
       if(!name||!(principal>0)||!(remaining>0)||!(monthly>0)||!Number.isInteger(count)||count<1||count>600||!/\d{4}-\d{2}-\d{2}/.test(first||'')){alert('Verifica nome, importo iniziale, residuo, rata e prima scadenza. Il residuo deve essere rimborsabile in massimo 600 rate.');return;}
       const id='LN-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);let balance=fix(remaining);const payments=Array.from({length:count},(_,i)=>{const amount=fix(Math.min(monthly,balance));balance=fix(Math.max(0,balance-amount));return {id:id+'-'+(i+1),number:i+1,dueDate:v22DateAddMonths(first,i),amount,paid:false,paidAt:null};});
       commanderLoans.push({id,name,type,principal:fix(principal),remainingAtEntry:fix(remaining),monthlyPayment:fix(monthly),installmentsTotal:count,firstDueDate:first,note,createdAt:new Date().toISOString(),payments});if(!saveCommanderLoans()){commanderLoans.pop();return;}
       ['v22-loan-name','v22-loan-principal','v22-loan-remaining','v22-loan-payment','v22-loan-count','v22-loan-note'].forEach(x=>{const e=document.getElementById(x);if(e)e.value='';});const estimate=document.getElementById('v22-loan-estimate');if(estimate)estimate.textContent='Inserisci importo residuo e rata mensile per calcolare i mesi necessari.';v22RenderFinance();
     }
-    function v22PreviewLoanMonths(){const r=Number(document.getElementById('v22-loan-remaining')?.value),m=Number(document.getElementById('v22-loan-payment')?.value),countEl=document.getElementById('v22-loan-count'),out=document.getElementById('v22-loan-estimate');const n=r>0&&m>0?Math.ceil((r-0.000001)/m):0;if(countEl)countEl.value=n&&n<=600?n:'';if(out){if(!(r>0)||!(m>0))out.textContent='Completa sia l’importo residuo sia la rata mensile.';else if(n>600)out.textContent='La durata supera 600 rate: verifica importo e rata.';else{const last=fix(r-m*(n-1));out.textContent=`Durata stimata: ${n} ${n===1?'rata':'rate'} · ultima rata stimata ${v22Money(last)}. Calcolo nominale senza interessi o spese future.`;}}return n;}
+    function v22PreviewLoanMonths(){const r=v22ParseMoney(document.getElementById('v22-loan-remaining')?.value),m=v22ParseMoney(document.getElementById('v22-loan-payment')?.value),countEl=document.getElementById('v22-loan-count'),out=document.getElementById('v22-loan-estimate');const n=r>0&&m>0?Math.ceil((r-0.000001)/m):0;if(countEl)countEl.value=n&&n<=600?n:'';if(out){if(!(r>0)||!(m>0))out.textContent='Completa sia l’importo residuo sia la rata mensile.';else if(n>600)out.textContent='La durata supera 600 rate: verifica importo e rata.';else{const last=fix(r-m*(n-1));out.textContent=`Durata stimata: ${n} ${n===1?'rata':'rate'} · ultima rata stimata ${v22Money(last)}. Calcolo nominale senza interessi o spese future.`;}}return n;}
     function v22RebuildUnpaidSchedule(l,newBalance,monthly,newFirstDate){
       const old=Array.isArray(l.payments)?l.payments:[],paid=old.filter(p=>p.paid),unpaid=old.filter(p=>!p.paid).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
       const first=newFirstDate||unpaid[0]?.dueDate||l.firstDueDate||new Date().toISOString().slice(0,10);
@@ -6537,7 +6557,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const l=commanderLoans.find(x=>x.id===loanId);if(!l)return;
       const unpaid=(l.payments||[]).filter(p=>!p.paid),balance=fix(unpaid.reduce((a,p)=>a+Number(p.amount||0),0));if(!balance){alert('Questo prestito non ha più rate da modificare.');return;}
       const raw=prompt('Inserisci la nuova rata mensile. Il residuo nominale non pagato resta invariato e le rate future vengono ricalcolate.',String(l.monthlyPayment||''));if(raw===null)return;
-      const rate=Number(raw.replace(',','.'));if(!Number.isFinite(rate)||rate<=0){alert('Importo rata non valido.');return;}
+      const rate=v22ParseMoney(raw);if(!Number.isFinite(rate)||rate<=0){alert('Importo rata non valido.');return;}
       const snapshot=JSON.stringify(l);try{v22RebuildUnpaidSchedule(l,balance,rate);if(!saveCommanderLoans()){Object.assign(l,JSON.parse(snapshot));return;}v22RenderFinance();alert('Nuova rata salvata. Piano residuo aggiornato senza modificare le rate già pagate.');}catch(e){Object.assign(l,JSON.parse(snapshot));alert(e.message||'Impossibile aggiornare il piano.');}
     }
     function v22AddExtraPayment(loanId){
@@ -6581,6 +6601,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       return base.concat(extra).filter(x=>x.remaining>0.009&&x.dueDate);
     };
     function v22Init(){const f=document.getElementById('v22-loan-first');if(f&&!f.value)f.value=new Date().toISOString().slice(0,10);v22RenderFinance();v22RenderDdtVatSummary();try{if(typeof masterRenderCashflow==='function')masterRenderCashflow();}catch(e){console.warn('V22 cashflow render:',e);}}
+    ['v22-loan-principal','v22-loan-remaining','v22-loan-payment'].forEach(id=>{
+      const el=document.getElementById(id);if(!el)return;
+      el.addEventListener('focus',()=>{const n=v22ParseMoney(el.value);if(Number.isFinite(n)&&el.value.trim()!=='')el.value=String(n.toFixed(2));});
+      el.addEventListener('blur',()=>v22FormatMoneyInput(el));
+    });
     try{v22Init();}catch(e){console.warn('V22 init:',e);}
   </script>
 
@@ -6591,4 +6616,4 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 </body>
 </html>
 
-<!-- V22.5 Personal Finance & DDT Management VAT: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
+<!-- V22.6 Ammiraglio Integrity Edition: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
