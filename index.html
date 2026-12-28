@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V21.2 Ammiraglio Final Integrity Rent</title>
+  <title>Commander Elite PRO V22.2 Final Master Integrity</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -192,6 +192,70 @@
       .nav-bottom { min-height: 64px; }
       .nav-item { line-height: 1.15; }
     }
+
+/* V22.2 FINAL MASTER INTEGRITY TEST CANDIDATE — restyling non distruttivo, funzioni e ID invariati */
+:root{--ui-ink:#17243a;--ui-muted:#64748b;--ui-line:#e2e8f0;--ui-paper:#fff;--ui-bg:#eef2f7;--ui-blue:#2457d6;--ui-navy:#101b31;--ui-radius:18px}
+html{background:var(--ui-bg)}
+body{background:linear-gradient(180deg,#f5f7fb 0%,#edf2f8 100%)!important;color:var(--ui-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid #dce4ef!important;box-shadow:0 5px 24px rgba(15,23,42,.06);padding:14px 20px!important}
+header h1{letter-spacing:-.035em!important;color:#17243a!important}
+header .w-8{box-shadow:0 5px 12px rgba(37,87,214,.25)}
+main.max-w-2xl{max-width:1080px!important;padding:24px clamp(12px,2.4vw,28px) 112px!important}
+.page{min-height:60vh}
+.page>h2{font-size:clamp(22px,3vw,30px)!important;letter-spacing:-.04em;margin:4px 0 20px!important;color:#17243a!important}
+.card{border:1px solid #e1e8f1!important;border-radius:20px!important;box-shadow:0 5px 18px rgba(15,23,42,.045)!important;padding:clamp(15px,2vw,24px)!important;margin-bottom:16px!important;background-color:#fff}
+.card h3,.card h4{letter-spacing:-.015em}
+.card input,.card select,.card textarea{border:1px solid #d7e0eb!important;border-radius:11px!important;min-height:43px;background:#fff!important;color:#17243a!important}
+.card input:focus,.card select:focus,.card textarea:focus{border-color:#6b91ed!important;box-shadow:0 0 0 3px rgba(37,87,214,.12);outline:0!important}
+/* Campi scuri del Break-even: priorità esplicita su Safari/iOS anche dentro .card. */
+#generalissimo-panel #gen-fixed-costs,#generalissimo-panel #gen-contribution{background:#0f172a!important;background-color:#0f172a!important;color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important;caret-color:#f8fafc!important;color-scheme:dark!important;border-color:#475569!important;opacity:1!important}
+#generalissimo-panel #gen-fixed-costs::placeholder,#generalissimo-panel #gen-contribution::placeholder{color:#94a3b8!important;-webkit-text-fill-color:#94a3b8!important;opacity:1!important}
+#generalissimo-panel #gen-fixed-costs:focus,#generalissimo-panel #gen-contribution:focus{border-color:#93c5fd!important;box-shadow:0 0 0 3px rgba(147,197,253,.22)!important;outline:0!important}
+button{border-radius:11px;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-offset:2px}
+.nav-bottom{left:50%!important;transform:translateX(-50%);width:min(100%,1080px)!important;bottom:10px!important;border:1px solid #dce4ef!important;border-radius:18px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 12px 35px rgba(15,23,42,.14)!important;padding:9px 8px calc(9px + env(safe-area-inset-bottom))!important}
+.nav-item{gap:4px;min-height:42px;justify-content:center;color:#718096!important;border-radius:12px;transition:background .15s,color .15s}
+.nav-item.active{color:#1f55cf!important;background:#edf3ff}
+#page-oggi>.card:first-child{background:linear-gradient(120deg,#1d4ed8,#183b83)!important;box-shadow:0 12px 28px rgba(29,78,216,.18)!important;color:#fff}
+#page-oggi>.card:first-child input{background:rgba(255,255,255,.13)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+/* Coach: gerarchia chiara, pannelli distinti, contrasto coerente */
+#page-coach{max-width:100%}
+#page-coach>h2{display:flex;align-items:center;gap:10px;padding:2px 2px 12px;border-bottom:1px solid #dce4ef}
+#page-coach #v22-loan-manager,#page-coach #v22-working-capital{border-left:0!important;position:relative;overflow:hidden}
+#page-coach #v22-loan-manager{border-top:4px solid #d69a22!important}
+#page-coach #v22-working-capital{border-top:4px solid #315bd5!important}
+#page-coach #commander-v16-suite{background:linear-gradient(145deg,#101b31,#1c2d4d)!important;border:1px solid #263d62!important;border-top:4px solid #5279e8!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(16,27,49,.16)!important}
+#page-coach #coach-box{background:linear-gradient(145deg,#14213a,#1c2e4c)!important;border:1px solid #2a4268!important;border-top:4px solid #5b7fe2!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(16,27,49,.15)!important}
+#page-coach #coach-box>div:first-child{align-items:center}
+#page-coach #coach-box section{border-radius:16px!important}
+#page-coach #coach-box .grid>div,#page-coach #coach-box .rounded-xl{border-radius:13px}
+#page-coach #coach-box p{line-height:1.55}
+#page-coach #coach-box .text-\[9px\],#page-coach #coach-box .text-\[10px\]{letter-spacing:.015em}
+#page-coach #v22-loan-manager button,#page-coach #v22-working-capital button{min-height:42px}
+#page-coach #v22-loan-list article{background:#fbfcfe;border-color:#e1e8f1!important;border-radius:15px!important}
+#page-coach #v22-loan-list details>summary{padding:9px 10px;background:#f1f5fb;border-radius:10px}
+#page-coach .cmd-tab{border-radius:10px!important;padding:10px 12px!important}
+#page-coach .cmd-tab.active{background:#5579e4!important;border-color:#7895ed!important;box-shadow:0 4px 12px rgba(85,121,228,.22)}
+#page-coach #coach-household-finance,#page-coach #coach-director-panel{border-radius:17px!important}
+#page-coach #coach-alerts-list>div{border-radius:13px!important}
+/* Tabelle, liste e pannelli dinamici */
+.card table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--ui-line);border-radius:12px}
+.card th{background:#f3f6fb;color:#475569;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.card td,.card th{padding:10px 9px;border-bottom:1px solid #e8edf4}
+.card tr:last-child td{border-bottom:0}
+@media(min-width:900px){#page-coach #coach-box .grid.grid-cols-2{gap:12px}#page-coach #coach-box .grid.grid-cols-2>div{padding:14px!important}}
+@media(max-width:640px){
+ main.max-w-2xl{padding:14px 12px 108px!important}
+ .card{padding:15px!important;border-radius:17px!important;margin-bottom:13px!important}
+ #page-coach>h2{font-size:22px!important}
+ #page-coach #commander-v16-suite,#page-coach #coach-box{padding:15px!important;border-radius:18px!important}
+ #page-coach .cmd-tab{font-size:9px!important;padding:9px 10px!important}
+ .nav-bottom{bottom:6px!important;width:calc(100% - 12px)!important;border-radius:15px!important}
+ .nav-item{font-size:8px!important;letter-spacing:0!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -203,7 +267,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V21.2 AMMIRAGLIO FINAL INTEGRITY + RENT</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V22.2 FINAL MASTER INTEGRITY</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -215,7 +279,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V21.2 AMMIRAGLIO FINAL INTEGRITY + RENT</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V22.2 FINAL MASTER INTEGRITY</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -324,8 +388,8 @@
         <input type="file" id="purchase-document-csv-file" accept=".csv,text/csv" class="hidden" onchange="handlePurchaseDocumentCsv(this.files && this.files[0])">
         <p class="text-[10px] text-slate-500 mt-2">Dopo aver scelto il file, indica se archiviarlo come DDT provvisorio o fattura. La tipologia selezionata determina il trattamento contabile: un DDT non viene trasformato in fattura.</p>
         <div class="mt-3 border-t border-slate-200 pt-3">
-          <div class="text-[10px] font-black uppercase text-amber-700 mb-2">Documento di trasporto – archivio non fiscale</div>
-          <p class="text-[10px] text-slate-500 mb-2">I DDT possono contenere articoli senza prezzo: verranno segnalati come 'PREZZO DA INSERIRE'. Non generano IVA a credito, fatture o spese fiscali finché non viene registrata la relativa fattura.</p>
+          <div class="text-[10px] font-black uppercase text-amber-700 mb-2">Documento di trasporto – IVA gestionale provvisoria</div>
+          <p class="text-[10px] text-slate-500 mb-2">Il DDT genera imponibile, IVA stimata gestionale e totale per controllo costi e impegno economico. L’IVA del DDT NON è credito IVA detraibile: la detrazione si consolida solo con la fattura valida. Il carico magazzino avviene una sola volta; la fattura successiva riconcilia il DDT senza duplicare merce o costi. Prezzi mancanti restano evidenziati e non vengono inventati.</p>
           <div id="ddt-import-status" class="text-[10px] text-slate-500 mt-2" aria-live="polite">Nessun DDT importato.</div>
           <div id="ddt-archive-count" class="text-[10px] font-bold text-amber-800 mt-2">DDT provvisori archiviati: 0</div>
           <div id="ddt-archive-list" class="mt-2 space-y-2"></div>
@@ -729,12 +793,31 @@
       <h2 class="font-black text-2xl text-slate-800 mb-4 flex items-center gap-2">
         <i class="fa-solid fa-user-tie text-indigo-600"></i> Coach &amp; Fiscale 2026
       </h2>
+      <section id="v22-loan-manager" class="card border-l-4 border-amber-500">
+        <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-[10px] font-black uppercase tracking-widest text-amber-700">V22 · Loan & Debt Manager</p><h3 class="text-lg font-black text-slate-900">Prestiti, finanziamenti e rate</h3></div><span class="text-[9px] font-black bg-amber-100 text-amber-800 rounded-full px-2 py-1">GESTIONE PERSONALE / AZIENDALE</span></div>
+        <p class="text-[11px] text-slate-600 mb-3">Registra capitale, rata, numero rate, scadenza e pagamenti effettivi. Il residuo rateale è una previsione: per il debito residuo finanziario esatto serve il piano di ammortamento della banca, soprattutto in presenza di interessi, TAN, TAEG o spese.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="text-[10px] font-bold text-slate-600">Nome / finanziatore<input id="v22-loan-name" maxlength="100" placeholder="Es. Finanziamento attrezzatura" class="mt-1 text-sm"></label>
+          <label class="text-[10px] font-bold text-slate-600">Tipologia<select id="v22-loan-type" class="mt-1 text-sm"><option value="personale">Prestito personale</option><option value="aziendale">Finanziamento aziendale</option><option value="leasing">Leasing</option><option value="altro">Altro debito</option></select></label>
+          <label class="text-[10px] font-bold text-slate-600">Importo iniziale (€)<input id="v22-loan-principal" type="number" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="0,00"></label>
+          <label class="text-[10px] font-bold text-slate-600">Rata mensile (€)<input id="v22-loan-payment" type="number" min="0.01" step="0.01" class="mt-1 text-sm" placeholder="0,00"></label>
+          <label class="text-[10px] font-bold text-slate-600">Numero rate totali<input id="v22-loan-count" type="number" min="1" max="600" step="1" class="mt-1 text-sm" placeholder="Es. 60"></label>
+          <label class="text-[10px] font-bold text-slate-600">Prima scadenza<input id="v22-loan-first" type="date" class="mt-1 text-sm"></label>
+          <label class="text-[10px] font-bold text-slate-600 sm:col-span-2">Note / riferimento (facoltativo)<input id="v22-loan-note" maxlength="240" class="mt-1 text-sm" placeholder="Banca, contratto, TAN o riferimento piano"></label>
+        </div>
+        <button type="button" onclick="v22AddLoan()" class="mt-3 w-full rounded-xl bg-amber-600 text-white py-3 text-xs font-black">AGGIUNGI PRESTITO / FINANZIAMENTO</button>
+        <div id="v22-loan-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div><div id="v22-loan-list" class="space-y-2 mt-3"></div>
+      </section>
+      <section id="v22-working-capital" class="card border-l-4 border-indigo-500">
+        <p class="text-[10px] font-black uppercase tracking-widest text-indigo-700">V22 · Liquidità e impegni</p><h3 class="text-lg font-black text-slate-900">Quadro prudenziale degli impegni</h3>
+        <p class="text-[10px] text-slate-500 mb-3">Somma DDT non riconciliati e rate future registrate. È un impegno gestionale, non saldo bancario e non previsione completa: non include scadenze non inserite.</p><div id="v22-cash-obligations" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </section>
       <!-- COACH RAGIONIERE & INTELLIGENCE GESTIONALE V14.1 -->
             <!-- V15.1 - V16.0 COMMANDER INTELLIGENCE SUITE (FULL) -->
       <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V21.2 Ammiraglio Final Integrity + Rent · Master Edition</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V22 Ammiraglio Command Center · Master Edition</p>
             <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
           </div>
           <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
@@ -1009,8 +1092,16 @@
           <div id="tax-scenarios" class="mt-3 text-[10px] text-slate-200 leading-5">Inserisci il reddito d'impresa annuo per calcolare gli scenari.</div>
           <div id="tax-engine-notes" class="mt-3 rounded-xl bg-amber-500/10 border border-amber-400/20 p-3 text-[10px] text-amber-100 leading-4">Acconti, crediti, contributi pagati e addizionali sono da verificare. Il saldo netto non viene determinato finché i dati non sono confermati.</div>
         </section>
-        <!-- Briefing 3 righe -->
-        <div id="coach-briefing" class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs leading-5 space-y-1.5 mb-4"></div>
+        <!-- Coach: sintesi immediata a 4 pilastri + spiegazione operativa -->
+        <div id="coach-briefing" class="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 mb-4">
+          <div id="coach-briefing-pillars" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3" aria-live="polite">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-emerald-300">Situazione attuale</div><div class="text-[11px] text-slate-100 mt-1">In attesa dei dati</div></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-amber-300">Criticità</div><div class="text-[11px] text-slate-100 mt-1">In attesa dei dati</div></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-sky-300">Previsioni</div><div class="text-[11px] text-slate-100 mt-1">In attesa dei dati</div></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-indigo-300">Suggerimenti</div><div class="text-[11px] text-slate-100 mt-1">In attesa dei dati</div></div>
+          </div>
+          <div id="coach-briefing-details" class="text-xs leading-5 space-y-1.5"></div>
+        </div>
 
         <!-- Parametri fiscali configurabili -->
         <details class="bg-white/5 border border-white/10 rounded-2xl p-4 mb-4">
@@ -1266,7 +1357,7 @@
 
     <section id="page-agenda" class="page">
       <div class="card bg-gradient-to-r from-slate-900 to-emerald-950 border-none text-white">
-        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-300">V21.2 · Agenda autonoma</p>
+        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-300">V22 · Agenda autonoma</p>
         <h2 class="text-2xl font-black mt-1">Impegni, scadenze, rinnovi e compleanni</h2>
         <div class="grid grid-cols-3 gap-2 mt-4">
           <div class="rounded-xl bg-white/10 p-3"><div class="text-[9px] uppercase text-slate-300">In ritardo</div><b id="ag-kpi-overdue" class="text-xl text-rose-300">0</b></div>
@@ -1324,7 +1415,7 @@
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '21.0-AMMIRAGLIO-DEFINITIVA';
+    const MASTER_EDITION = '22.2-FINAL-MASTER-INTEGRITY';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -1565,6 +1656,7 @@
           purchaseCatalog: Array.isArray(purchaseCatalog) ? purchaseCatalog : [],
           purchaseInvoices: Array.isArray(purchaseInvoices) ? purchaseInvoices : [],
           purchaseDdts: Array.isArray(purchaseDdts) ? purchaseDdts : [],
+          commanderLoans: Array.isArray(commanderLoans) ? commanderLoans : [],
           warehouseState: warehouseState,
           payments: getPaymentNames(),
           suppliers: getSupplierNames(),
@@ -2725,8 +2817,8 @@
       }
     }
 
-    // Importazione DDT separata: aggiorna catalogo, storico prezzi e giacenze,
-    // ma NON crea fatture, spese giornaliere, righe IVA fiscali o record Cassa/Fisco.
+    // Importazione DDT: aggiorna catalogo, storico prezzi e giacenze una sola volta;
+    // IVA e totale sono esposti come stima gestionale provvisoria, mai come credito IVA detraibile.
     function renderDdtArchive(){
       const list=document.getElementById('ddt-archive-list'), count=document.getElementById('ddt-archive-count');
       if(count) count.textContent='DDT provvisori archiviati: '+purchaseDdts.length;
@@ -2737,10 +2829,14 @@
         return `<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px]">
           <div class="font-black text-amber-900">DDT ${escapeHtml(d.number)} · ${escapeHtml(d.supplier)}</div>
           <div class="text-slate-600">${escapeHtml(d.date)} · ${(d.lines||[]).length} articoli · ${pending?`<strong class="text-rose-700">${pending} prezzi da inserire</strong>`:'prezzi completati'}</div>
-          <div class="font-bold mt-1">Totale documento: ${Number.isFinite(Number(d.grossTotal))?euro(d.grossTotal):'non disponibile'}</div>
+          <div class="font-bold mt-1">Imponibile gestionale: ${Number.isFinite(Number(d.netTotal))?euro(d.netTotal):'incompleto'} · IVA stimata DDT: ${Number.isFinite(Number(d.vatTotal))?euro(d.vatTotal):'incompleta'} · Totale: ${Number.isFinite(Number(d.grossTotal))?euro(d.grossTotal):'non disponibile'}</div>
+          <div class="text-[9px] text-amber-800 font-bold mt-1">IVA DDT PROVVISORIA · NON DETRAIBILE FINO ALLA FATTURA</div>
+          <div class="text-[9px] text-slate-500 mt-1">Stato: ${d.linkedInvoiceId?'COLLEGATO · quadratura da verificare con fattura '+escapeHtml(d.linkedInvoiceNumber||''):'IN ATTESA DI FATTURA'} · Carico magazzino già registrato una sola volta</div>
+          ${!d.linkedInvoiceId?`<button type="button" onclick="v22LinkDdtInvoice('${encodeURIComponent(String(d.id))}')" class="mt-2 rounded-lg bg-indigo-600 text-white px-3 py-2 font-black">COLLEGA FATTURA RIEPILOGATIVA</button>`:''}
           ${pending?`<button type="button" onclick="completeDdtPrices('${String(d.id).replace(/'/g,"\\'")}')" class="mt-2 rounded-lg bg-amber-600 text-white px-3 py-2 font-black">COMPLETA PREZZI MANCANTI</button>`:''}
         </div>`;
       }).join('');
+      try{v22RenderDdtVatSummary();v22RenderFinance();}catch(_){}
     }
 
     function completeDdtPrices(id){
@@ -2828,7 +2924,7 @@
         const declaredNet=readDocTotal('docNet'), declaredVat=readDocTotal('docVat'), declaredGross=readDocTotal('docGross');
         const hasDeclaredTotals=Number.isFinite(declaredGross) && declaredGross>=0;
         const displayGross=hasDeclaredTotals?declaredGross:(pendingCount?NaN:linesGrossTotal);
-        const preview=`ANTEPRIMA DDT – NON FISCALE\nFornitore: ${supplier}\nDocumento: DDT ${number} del ${date}\nArticoli: ${parsed.length}\nPrezzi mancanti: ${pendingCount}\nTotale documento: ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}\n\nGli articoli senza prezzo saranno importati con stato PREZZO DA INSERIRE. Non verrà inventato alcun importo. Il documento resterà separato da Fatture, Cassa e Fisco. Confermi?`;
+        const preview=`ANTEPRIMA DDT – NON FISCALE\nFornitore: ${supplier}\nDocumento: DDT ${number} del ${date}\nArticoli: ${parsed.length}\nPrezzi mancanti: ${pendingCount}\nTotale documento: ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}\n\nGli articoli senza prezzo saranno importati con stato PREZZO DA INSERIRE. Non verrà inventato alcun importo. Il documento alimenta controllo costi, magazzino e impegni previsionali; IVA marcata come STIMATA DDT, non detraibile fiscalmente. Confermi?`;
         if(!confirm(preview)) return;
         const alerts=[];
         for(const item of parsed){
@@ -4122,7 +4218,7 @@
         }
       }
 
-      // Briefing 3 righe
+      // Briefing: quattro indicatori sintetici, seguiti dalle tre note operative.
       const forza = p7.lordo > 0
         ? `Trend 7gg ${a7.lordo >= p7.lordo ? 'in crescita' : 'in calo'} (${(((a7.lordo - p7.lordo) / p7.lordo) * 100).toFixed(1)}%) con media ${euro(avgActive)}/giorno attivo.`
         : `Raccolti ${euro(am.lordo)} su ${am.activeDays} giornate attive nel mese.`;
@@ -4133,14 +4229,25 @@
         ? `Indicatore gestionale: considera una riserva provvisoria di ${euro(setAsideDay)}/giorno attivo sul solo saldo IVA stimato (${euro(ivaSaldo)}). Imposte e INPS vanno calcolate separatamente dal commercialista.`
         : `Monitora il saldo IVA gestionale (${euro(ivaSaldo)}) e verifica le fatture in ingresso prima della chiusura mensile. Imposte e INPS non sono stimate dall'app.`;
 
-      const briefEl = document.getElementById('coach-briefing');
-      if (briefEl) {
-        briefEl.innerHTML = `
-          <div class="text-[12px] leading-5"><strong class="text-emerald-300">Cosa va bene:</strong> ${escapeHtml(forza)}</div>
-          <div class="text-[12px] leading-5"><strong class="text-amber-300">Cosa controllare:</strong> ${rischio}</div>
-          <div class="text-[12px] leading-5"><strong class="text-indigo-300">Prossima mossa consigliata:</strong> ${escapeHtml(azione)}</div>
+      const pillarsEl = document.getElementById('coach-briefing-pillars');
+      if (pillarsEl) {
+        const situazione = `${euro(am.lordo)} incassati • ${am.activeDays} gg attivi • spese ${speseRatio.toFixed(1)}%`;
+        const criticita = monthIssues.length ? `${monthIssues.length} giornate con anomalie` : (speseRatio > cfg.expCap ? `Spese al ${speseRatio.toFixed(1)}% (soglia ${cfg.expCap}%)` : 'Nessuna anomalia critica rilevata');
+        const previsione = `Run-rate ${euro(runRate)} • cassa cumulata ${euro(cashCum)}`;
+        const suggerimento = ivaSaldo > 0 ? `Riserva IVA indicativa ${euro(setAsideDay)}/giorno attivo` : 'Verifica IVA e fatture prima della chiusura';
+        pillarsEl.innerHTML = `
+          <div class="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-emerald-300">Situazione attuale</div><div class="text-[11px] leading-4 text-slate-100 mt-1">${escapeHtml(situazione)}</div></div>
+          <div class="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-amber-300">Criticità</div><div class="text-[11px] leading-4 text-slate-100 mt-1">${escapeHtml(criticita)}</div></div>
+          <div class="rounded-xl border border-sky-400/20 bg-sky-400/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-sky-300">Previsioni</div><div class="text-[11px] leading-4 text-slate-100 mt-1">${escapeHtml(previsione)}</div></div>
+          <div class="rounded-xl border border-indigo-400/20 bg-indigo-400/5 p-3"><div class="text-[9px] uppercase tracking-wider font-black text-indigo-300">Suggerimenti</div><div class="text-[11px] leading-4 text-slate-100 mt-1">${escapeHtml(suggerimento)}</div></div>
         `;
       }
+      const briefDetails = document.getElementById('coach-briefing-details');
+      if (briefDetails) briefDetails.innerHTML = `
+        <div class="text-[12px] leading-5"><strong class="text-emerald-300">Andamento:</strong> ${escapeHtml(forza)}</div>
+        <div class="text-[12px] leading-5"><strong class="text-amber-300">Da controllare:</strong> ${rischio}</div>
+        <div class="text-[12px] leading-5"><strong class="text-indigo-300">Prossima mossa:</strong> ${escapeHtml(azione)}</div>
+      `;
 
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
       setTxt('coach-avg-active', euro(avgActive));
@@ -4557,6 +4664,7 @@
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
+<!-- V22.2 Final Master Integrity: allineamento versione, contrasto campi, Coach briefing a 4 pilastri; moduli gestionali precedenti preservati. -->
 </body>
 </html>`;
 
@@ -4937,6 +5045,7 @@
   <\/script>
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
+<!-- V22 Ammiraglio Command Center: loan manager, DDT VAT provisional ledger, manual invoice reconciliation, obligation overview, backup integration. -->
 </body>
 </html>`);
       win.document.close();
@@ -5232,6 +5341,8 @@
       if (payload.data.purchaseCatalog !== undefined && !Array.isArray(payload.data.purchaseCatalog)) return { ok: false, msg: 'Catalogo acquisti non valido.' };
       if (payload.data.purchaseInvoices !== undefined && !Array.isArray(payload.data.purchaseInvoices)) return { ok: false, msg: 'Registro fatture non valido.' };
       if (payload.data.purchaseDdts !== undefined && !Array.isArray(payload.data.purchaseDdts)) return { ok: false, msg: 'Archivio DDT non valido.' };
+      if (payload.data.commanderLoans !== undefined && !Array.isArray(payload.data.commanderLoans)) return { ok: false, msg: 'Archivio prestiti/finanziamenti non valido.' };
+      const loanIds=new Set(); for(const l of (payload.data.commanderLoans||[])){ if(!l||!String(l.id||'').trim()||loanIds.has(l.id)||!String(l.name||'').trim()||!(Number(l.monthlyPayment)>0)||!(Number(l.installmentsTotal)>0)||!Array.isArray(l.payments)) return {ok:false,msg:'Prestito o piano rate non valido/duplicato.'}; loanIds.add(l.id); if(l.payments.some(x=>!x||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.dueDate||''))||!Number.isFinite(Number(x.amount))||Number(x.amount)<0)) return {ok:false,msg:'Rata prestito non valida.'}; }
       const ddtIds = new Set(); for (const d of (payload.data.purchaseDdts || [])) { if (!d || d.documentType !== 'DDT' || !String(d.id || '').trim() || ddtIds.has(d.id) || !String(d.supplier || '').trim() || !String(d.number || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) || !Array.isArray(d.lines) || !d.lines.length) return {ok:false,msg:'DDT non valido o duplicato.'}; ddtIds.add(d.id); const hasPending=Number(d.pendingPriceCount||0)>0 || d.lines.some(x=>x.pricePending); const n=fix(d.lines.filter(x=>!x.pricePending && Number.isFinite(Number(x.net))).reduce((a,x)=>a+Number(x.net||0),0)); const declared=!!d.totalsDeclared; if((!declared && !hasPending && Math.abs(n-Number(d.netTotal||0))>MONEY_QUADRATURE_TOLERANCE) || (Number.isFinite(Number(d.netTotal)) && Number.isFinite(Number(d.vatTotal)) && Number.isFinite(Number(d.grossTotal)) && Math.abs(Number(d.grossTotal)-Number(d.netTotal)-Number(d.vatTotal))>MONEY_QUADRATURE_TOLERANCE)) return {ok:false,msg:'Quadratura DDT non valida.'}; }
       const invoiceIds=new Set(); for(const inv of (payload.data.purchaseInvoices||[])){ if(!inv||typeof inv.id!=='string'||!inv.id||invoiceIds.has(inv.id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(inv.date||''))||!String(inv.supplier||'').trim()||!String(inv.number||'').trim()||!Array.isArray(inv.lines)||!inv.lines.length) return {ok:false,msg:'Fattura importata non valida o duplicata.'}; invoiceIds.add(inv.id); const n=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.net||0),0)),v=fix((inv.lines||[]).reduce((a,x)=>a+Number(x.vatAmount||0),0)),g=fix(n+v); if(Math.abs(n-Number(inv.netTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(v-Number(inv.vatTotal||0))>MONEY_QUADRATURE_TOLERANCE||Math.abs(g-Number(inv.grossTotal||0))>MONEY_QUADRATURE_TOLERANCE) return {ok:false,msg:'Quadratura fattura non valida: imponibile + IVA deve coincidere con il lordo.'}; } 
       if (payload.data.warehouseState !== undefined && (!payload.data.warehouseState || typeof payload.data.warehouseState !== 'object' || Array.isArray(payload.data.warehouseState))) return { ok: false, msg: 'Magazzino non valido.' };
@@ -5274,12 +5385,13 @@
       const incomingCatalog = Array.isArray(payload.data.purchaseCatalog) ? payload.data.purchaseCatalog : [];
       const incomingInvoices = Array.isArray(payload.data.purchaseInvoices) ? payload.data.purchaseInvoices : [];
       const incomingDdts = Array.isArray(payload.data.purchaseDdts) ? payload.data.purchaseDdts : [];
+      const incomingLoans = Array.isArray(payload.data.commanderLoans) ? payload.data.commanderLoans : [];
       const incomingPayments = Array.isArray(payload.data.payments) ? payload.data.payments : [];
       const incomingSuppliers = Array.isArray(payload.data.suppliers) ? payload.data.suppliers : [];
 
       const sortedDates = incomingDB.map(r => r && r.data).filter(Boolean).sort();
       const rangeInfo = sortedDates.length ? `dal ${sortedDates[0]} al ${sortedDates[sortedDates.length - 1]}` : 'nessuna giornata';
-      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Fatture importate: ${incomingInvoices.length}\n• DDT non fiscali: ${incomingDdts.length}\n• Articoli magazzino: ${Object.keys((payload.data.warehouseState && payload.data.warehouseState.items) || {}).length}\n• Movimenti magazzino: ${((payload.data.warehouseState && payload.data.warehouseState.movements) || []).length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
+      const okPreview = confirm(`Riepilogo Backup:\n• Giornate trovate: ${incomingDB.length} (${rangeInfo})\n• Articoli storico acquisti: ${incomingCatalog.length}\n• Fatture importate: ${incomingInvoices.length}\n• DDT registrati: ${incomingDdts.length}\n• Prestiti/finanziamenti: ${incomingLoans.length}\n• Articoli magazzino: ${Object.keys((payload.data.warehouseState && payload.data.warehouseState.items) || {}).length}\n• Movimenti magazzino: ${((payload.data.warehouseState && payload.data.warehouseState.movements) || []).length}\n• Pagamenti: ${incomingPayments.length}\n• Fornitori: ${incomingSuppliers.length}\n\nConfermi la sovrascrittura dell'archivio sul dispositivo?`);
       if (!okPreview) return;
 
       db = incomingDB;
@@ -5292,6 +5404,7 @@
       purchaseCatalog = incomingCatalog;
       purchaseInvoices = incomingInvoices; savePurchaseInvoices();
       purchaseDdts = incomingDdts; savePurchaseDdts();
+      commanderLoans = incomingLoans; saveCommanderLoans();
       warehouseState = payload.data.warehouseState && typeof payload.data.warehouseState === 'object' ? payload.data.warehouseState : {items:{},movements:[]};
       try { localStorage.setItem(LS_WAREHOUSE, JSON.stringify(warehouseState)); } catch(_) {}
       try { await idbKvPut(LS_WAREHOUSE, warehouseState); } catch(_) {}
@@ -6351,10 +6464,51 @@
       return checks;
     };
 
+
+    /* V22.2 FINAL MASTER INTEGRITY — moduli incrementali, archivi separati e backup compatibile */
+    const V22_LOANS_KEY='ce_commander_loans_v22';
+    let commanderLoans=(()=>{try{const a=JSON.parse(localStorage.getItem(V22_LOANS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}})();
+    function saveCommanderLoans(){try{localStorage.setItem(V22_LOANS_KEY,JSON.stringify(commanderLoans));if(typeof idbKvPut==='function')idbKvPut(V22_LOANS_KEY,commanderLoans).catch(()=>{});return true;}catch(e){alert('Salvataggio prestiti non riuscito. Esporta subito un backup.');return false;}}
+    function v22Money(n){return euro(Number.isFinite(Number(n))?Number(n):0);}
+    function v22DateAddMonths(date,months){const d=new Date(date+'T12:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d.toISOString().slice(0,10);}
+    function v22AddLoan(){
+      const name=document.getElementById('v22-loan-name')?.value.trim(),type=document.getElementById('v22-loan-type')?.value||'personale',principal=Number(document.getElementById('v22-loan-principal')?.value),monthly=Number(document.getElementById('v22-loan-payment')?.value),count=Number(document.getElementById('v22-loan-count')?.value),first=document.getElementById('v22-loan-first')?.value,note=document.getElementById('v22-loan-note')?.value.trim()||'';
+      if(!name||!(principal>0)||!(monthly>0)||!Number.isInteger(count)||count<1||count>600||!/^\d{4}-\d{2}-\d{2}$/.test(first||'')){alert('Compila nome, importo, rata, numero rate e prima scadenza con valori validi.');return;}
+      const id='LN-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);const payments=Array.from({length:count},(_,i)=>({id:id+'-'+(i+1),number:i+1,dueDate:v22DateAddMonths(first,i),amount:fix(monthly),paid:false,paidAt:null}));
+      commanderLoans.push({id,name,type,principal:fix(principal),monthlyPayment:fix(monthly),installmentsTotal:count,firstDueDate:first,note,createdAt:new Date().toISOString(),payments});if(!saveCommanderLoans()){commanderLoans.pop();return;}
+      ['v22-loan-name','v22-loan-principal','v22-loan-payment','v22-loan-count','v22-loan-note'].forEach(x=>{const e=document.getElementById(x);if(e)e.value='';});v22RenderFinance();
+    }
+    function v22ToggleInstallment(loanId,paymentId){const l=commanderLoans.find(x=>x.id===loanId),p=l?.payments.find(x=>x.id===paymentId);if(!p)return;if(!p.paid&&!confirm('Confermi che questa rata è stata effettivamente pagata?'))return;p.paid=!p.paid;p.paidAt=p.paid?new Date().toISOString():null;if(!saveCommanderLoans()){p.paid=!p.paid;p.paidAt=null;return;}v22RenderFinance();}
+    function v22DeleteLoan(id){const l=commanderLoans.find(x=>x.id===id);if(!l)return;if(!confirm('Eliminare questo finanziamento e tutto il suo storico rate? Operazione non annullabile senza backup.'))return;commanderLoans=commanderLoans.filter(x=>x.id!==id);saveCommanderLoans();v22RenderFinance();}
+    function v22RenderFinance(){
+      const host=document.getElementById('v22-loan-list'),k=document.getElementById('v22-loan-kpis'),ob=document.getElementById('v22-cash-obligations');if(!host)return;
+      const all=commanderLoans.flatMap(l=>l.payments||[]),unpaid=all.filter(p=>!p.paid),paid=all.filter(p=>p.paid),future=unpaid.filter(p=>p.dueDate>=new Date().toISOString().slice(0,10));
+      const remaining=future.reduce((a,p)=>a+Number(p.amount||0),0),monthly=commanderLoans.reduce((a,l)=>a+Number(l.monthlyPayment||0),0);
+      if(k)k.innerHTML=[['Contratti',commanderLoans.length],['Rate residue',unpaid.length],['Rate future',v22Money(remaining)],['Impegno mensile',v22Money(monthly)]].map(x=>`<div class="rounded-xl bg-slate-50 p-2"><div class="text-[9px] uppercase text-slate-500 font-bold">${x[0]}</div><strong class="text-sm text-slate-900">${x[1]}</strong></div>`).join('');
+      if(ob){const pendingDdts=(purchaseDdts||[]).filter(d=>!d.linkedInvoiceId&&Number.isFinite(Number(d.grossTotal)));const ddtSum=pendingDdts.reduce((a,d)=>a+Number(d.grossTotal||0),0);const overdue=unpaid.filter(p=>p.dueDate<new Date().toISOString().slice(0,10)).reduce((a,p)=>a+Number(p.amount||0),0);ob.innerHTML=[['DDT in attesa fattura',v22Money(ddtSum)],['Rate future',v22Money(remaining)],['Rate scadute non confermate',v22Money(overdue)]].map(x=>`<div class="rounded-xl bg-indigo-50 p-3"><div class="text-[9px] uppercase font-bold text-indigo-700">${x[0]}</div><strong class="text-sm text-indigo-950">${x[1]}</strong></div>`).join('');}
+      if(!commanderLoans.length){host.innerHTML='<p class="text-xs text-slate-500">Nessun prestito o finanziamento registrato.</p>';return;}
+      host.innerHTML=commanderLoans.map(l=>{const ps=l.payments||[],left=ps.filter(p=>!p.paid),next=left.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0],paidN=ps.length-left.length;return `<article class="rounded-xl border border-slate-200 p-3"><div class="flex justify-between gap-2"><div><strong class="text-sm text-slate-900">${escapeHtml(l.name)}</strong><div class="text-[9px] uppercase text-slate-500">${escapeHtml(l.type)} · Capitale iniziale ${v22Money(l.principal)}</div></div><button type="button" onclick="v22DeleteLoan('${l.id}')" class="text-[10px] text-rose-700 font-bold">ELIMINA</button></div><div class="grid grid-cols-3 gap-2 mt-2 text-[10px]"><div><span class="text-slate-500">Rata</span><b class="block">${v22Money(l.monthlyPayment)}</b></div><div><span class="text-slate-500">Pagate</span><b class="block">${paidN}/${ps.length}</b></div><div><span class="text-slate-500">Rate residue</span><b class="block">${left.length}</b></div></div><div class="text-[10px] text-slate-600 mt-2">${next?'Prossima rata: '+next.dueDate+' · '+v22Money(next.amount):'Piano rate completato'} ${l.note?'· '+escapeHtml(l.note):''}</div><details class="mt-2"><summary class="text-[10px] font-black text-indigo-700 cursor-pointer">APRl / STORICO RATE</summary><div class="mt-2 space-y-1">${ps.map(p=>`<div class="flex items-center justify-between gap-2 border-b border-slate-100 py-1 text-[10px]"><span>Rata ${p.number} · ${p.dueDate} · ${v22Money(p.amount)} ${p.paid?'· PAGATA':'· DA PAGARE'}</span><button type="button" onclick="v22ToggleInstallment('${l.id}','${p.id}')" class="rounded-lg px-2 py-1 ${p.paid?'bg-slate-100 text-slate-700':'bg-emerald-600 text-white'}">${p.paid?'ANNULLA PAGAMENTO':'SEGNA PAGATA'}</button></div>`).join('')}</div></details><p class="text-[9px] text-amber-700 mt-2">Residuo rateale nominale; non equivale al debito estintivo bancario.</p></article>`;}).join('');
+    }
+    function v22LinkDdtInvoice(id){try{id=decodeURIComponent(id);}catch(_){}const d=purchaseDdts.find(x=>x.id===id);if(!d)return;const candidates=(purchaseInvoices||[]).filter(i=>String(i.supplier||'').trim().toLowerCase()===String(d.supplier||'').trim().toLowerCase()&&!i.linkedDdtIds?.includes(id));if(!candidates.length){alert('Non trovo fatture dello stesso fornitore da collegare. Importa prima la fattura riepilogativa.');return;}const choices=candidates.map((x,i)=>`${i+1}) ${x.number} · ${x.date} · ${v22Money(x.grossTotal)}`).join('\n');const raw=prompt('Seleziona la fattura da collegare al DDT '+d.number+'.\n'+choices+'\n\nNumero scelta:');if(raw===null)return;const ix=Number(raw)-1;if(!Number.isInteger(ix)||ix<0||ix>=candidates.length){alert('Selezione non valida.');return;}const inv=candidates[ix];if(!confirm(`Collegare DDT ${d.number} (${v22Money(d.grossTotal)}) alla fattura ${inv.number} (${v22Money(inv.grossTotal)})?\n\nIl collegamento non genera nuovi carichi di magazzino e non duplica costi. Verifica che la fattura riepiloghi effettivamente questo DDT.`))return;d.linkedInvoiceId=inv.id;d.linkedInvoiceNumber=inv.number;d.linkedAt=new Date().toISOString();inv.linkedDdtIds=Array.isArray(inv.linkedDdtIds)?inv.linkedDdtIds:[];if(!inv.linkedDdtIds.includes(id))inv.linkedDdtIds.push(id);savePurchaseDdts();savePurchaseInvoices();renderDdtArchive();v22RenderFinance();alert('Collegamento registrato come abbinamento documentale. La quadratura economica resta da verificare: non è stata dichiarata automaticamente la riconciliazione contabile.');}
+    function v22RenderDdtVatSummary(){const el=document.getElementById('ddt-import-status');if(!el)return;const total=(purchaseDdts||[]).reduce((a,d)=>a+(Number(d.vatTotal)||0),0);const pending=(purchaseDdts||[]).filter(d=>!d.linkedInvoiceId).length;el.textContent=`DDT: ${purchaseDdts.length} · IVA stimata gestionale complessiva: ${v22Money(total)} · in attesa fattura: ${pending}. Importi non qualificati come IVA detraibile.`;}
+    // Integra gli impegni DDT e le rate non pagate nel motore di previsione esistente.
+    // La fattura sostituisce il DDT solo dopo un abbinamento esplicito: mai doppio conteggio automatico.
+    const _v22BaseAutoCommitments=masterAutoInvoiceCommitments;
+    masterAutoInvoiceCommitments=function(){
+      const base=_v22BaseAutoCommitments();const today=new Date().toISOString().slice(0,10);const extra=[];
+      (purchaseDdts||[]).filter(d=>d&&!d.linkedInvoiceId&&Number.isFinite(Number(d.grossTotal))&&Number(d.grossTotal)>0).forEach(d=>{const due=v22DateAddMonths(d.date,1);extra.push({id:'v22_ddt_'+d.id,invoiceId:'',supplier:d.supplier||'Fornitore DDT',invoiceNumber:'DDT '+(d.number||''),amount:fix(Number(d.grossTotal)),paidAmount:0,remaining:fix(Number(d.grossTotal)),dueDate:due,estimated:true,source:'ddt-provvisorio',linkedManual:false,manualDueMismatch:false});});
+      commanderLoans.forEach(l=>(l.payments||[]).filter(p=>!p.paid).forEach(p=>extra.push({id:'v22_loan_'+p.id,invoiceId:'',supplier:l.name||'Finanziamento',invoiceNumber:'Rata '+p.number,amount:fix(Number(p.amount)||0),paidAmount:0,remaining:fix(Number(p.amount)||0),dueDate:p.dueDate,estimated:false,source:'rata-finanziamento',linkedManual:false,manualDueMismatch:false})));
+      return base.concat(extra).filter(x=>x.remaining>0.009&&x.dueDate);
+    };
+    function v22Init(){const f=document.getElementById('v22-loan-first');if(f&&!f.value)f.value=new Date().toISOString().slice(0,10);v22RenderFinance();v22RenderDdtVatSummary();try{if(typeof masterRenderCashflow==='function')masterRenderCashflow();}catch(e){console.warn('V22 cashflow render:',e);}}
+    try{v22Init();}catch(e){console.warn('V22 init:',e);}
   </script>
 
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
+<!-- V22 Ammiraglio Command Center: loan manager, DDT VAT provisional ledger, manual invoice reconciliation, obligation overview, backup integration. -->
 </body>
 </html>
+
+<!-- V22.2: version label only; no claim of end-to-end certification. Based on V22.1 source. -->
