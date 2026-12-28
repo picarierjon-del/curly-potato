@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V22.6 Ammiraglio Integrity Edition</title>
+  <title>Commander Elite PRO V22.7 Ammiraglio Personal Balance Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -814,7 +814,28 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       <h2 class="font-black text-2xl text-slate-800 mb-4 flex items-center gap-2">
         <i class="fa-solid fa-user-tie text-indigo-600"></i> Coach &amp; Fiscale 2026
       </h2>
-      <section id="v22-loan-manager" class="card border-l-4 border-amber-500">
+      
+<section id="admiral-personal-balance" class="card border-l-4 border-indigo-500" style="margin-bottom:16px">
+  <div class="flex items-center justify-between gap-2 mb-2">
+    <div><p class="text-[10px] font-black uppercase tracking-widest text-indigo-700">AMMIRAGLIO · QUADRO PATRIMONIALE PERSONALE</p><h3 class="text-lg font-black text-slate-900">Debiti, mutui e impegni</h3></div>
+    <span class="text-[9px] font-black bg-indigo-100 text-indigo-800 rounded-full px-2 py-1">CONTROLLO TOTALE</span>
+  </div>
+  <p class="text-[11px] text-slate-600 mb-3">Riepilogo personale di mutui, prestiti e progetti già avviati. Le spese già pagate e gli importi ancora da versare restano distinti.</p>
+  <div id="admiral-debt-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3"></div>
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 mb-3">
+    <h4 class="text-sm font-black text-slate-800 mb-2">Aggiungi progetto o impegno personale</h4>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <label class="text-[11px] font-bold text-slate-600">Descrizione<input id="admiral-project-name" maxlength="100" placeholder="Es. Piscina" class="mt-1 text-sm"></label>
+      <label class="text-[11px] font-bold text-slate-600">Importo totale previsto (€)<input id="admiral-project-total" inputmode="decimal" placeholder="Es. 25.000,00" class="mt-1 text-sm"></label>
+      <label class="text-[11px] font-bold text-slate-600">Già anticipato / pagato (€)<input id="admiral-project-paid" inputmode="decimal" placeholder="Es. 5.000,00" class="mt-1 text-sm"></label>
+      <label class="text-[11px] font-bold text-slate-600">Ancora da pagare (€)<input id="admiral-project-open" inputmode="decimal" placeholder="Calcolato automaticamente" class="mt-1 text-sm" readonly></label>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-3"><button type="button" onclick="admiralAddProject()" class="rounded-lg bg-indigo-700 text-white px-4 py-2 font-black text-xs">REGISTRA IMPEGNO</button><button type="button" onclick="admiralClearProjectForm()" class="rounded-lg bg-slate-200 text-slate-800 px-4 py-2 font-bold text-xs">ANNULLA</button></div>
+  </div>
+  <div id="admiral-project-list" class="space-y-2"></div>
+  <p class="text-[10px] text-slate-500 mt-3">Nota: il debito residuo dei mutui e prestiti è distinto dagli impegni di progetto. Un anticipo già pagato è una spesa sostenuta, non un debito residuo.</p>
+</section>
+<section id="v22-loan-manager" class="card border-l-4 border-amber-500">
         <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-[10px] font-black uppercase tracking-widest text-amber-700">V22 · Loan & Debt Manager</p><h3 class="text-lg font-black text-slate-900">Prestiti, finanziamenti e rate</h3></div><span class="text-[9px] font-black bg-amber-100 text-amber-800 rounded-full px-2 py-1">GESTIONE PERSONALE</span></div>
         <p class="text-[11px] text-slate-600 mb-3">Gestione dedicata ai tuoi prestiti personali. Puoi modificare la rata quando vuoi oppure registrare un versamento straordinario: il piano delle rate non pagate viene ricalcolato automaticamente. Il calcolo è nominale e non sostituisce il conteggio estintivo della finanziaria.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1438,7 +1459,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '22.5-PERSONAL-FINANCE-DDT-VAT-MASTER';
+    const MASTER_EDITION = '22.7-AMMIRAGLIO-PERSONAL-BALANCE';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -4692,7 +4713,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
-<!-- V22.6 Ammiraglio Integrity Edition: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
+<!-- V22.7 Ammiraglio Personal Balance Edition: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
+
+
 </body>
 </html>`;
 
@@ -6613,7 +6636,40 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
 <!-- V22 Ammiraglio Command Center: loan manager, DDT VAT provisional ledger, manual invoice reconciliation, obligation overview, backup integration. -->
+
+<script>
+(function(){
+'use strict';
+const ADMIRAL_PROJECTS_KEY='ce_admiral_personal_projects_v1';
+let admiralProjects=[];
+function admiralRead(){try{const x=JSON.parse(localStorage.getItem(ADMIRAL_PROJECTS_KEY)||'[]');return Array.isArray(x)?x:[];}catch(_){return [];}}
+function admiralSave(){try{localStorage.setItem(ADMIRAL_PROJECTS_KEY,JSON.stringify(admiralProjects));if(typeof idbKvPut==='function')idbKvPut(ADMIRAL_PROJECTS_KEY,admiralProjects).catch(()=>{});return true;}catch(e){alert('Salvataggio impegni non riuscito. Esporta un backup.');return false;}}
+function admiralMoney(v){if(typeof v==='number')return Number.isFinite(v)?v:0;let s=String(v??'').trim().replace(/[€\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?n:NaN;}
+function admiralFmt(v){return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(v)||0);}
+function admiralEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function admiralLoanBalance(){try{return (typeof commanderLoans!=='undefined'&&Array.isArray(commanderLoans)?commanderLoans:[]).reduce((sum,l)=>sum+(Array.isArray(l.payments)?l.payments.filter(p=>!p.paid).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):Math.max(0,Number(l.remaining)||0)),0);}catch(_){return 0;}}
+function admiralRender(){
+ const k=document.getElementById('admiral-debt-kpis'),list=document.getElementById('admiral-project-list');if(!k||!list)return;
+ const loans=admiralLoanBalance(),projectsOpen=admiralProjects.reduce((a,p)=>a+Math.max(0,p.total-p.paid),0),projectsPaid=admiralProjects.reduce((a,p)=>a+p.paid,0),projectsTotal=admiralProjects.reduce((a,p)=>a+p.total,0);
+ const box=(label,val,sub)=>`<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="text-[9px] uppercase font-black tracking-wide text-slate-500">${label}</div><div class="text-base sm:text-lg font-black text-slate-900">${admiralFmt(val)}</div><div class="text-[9px] text-slate-500">${sub}</div></div>`;
+ k.innerHTML=box('Mutui e prestiti · residuo',loans,'Rate non ancora pagate')+box('Progetti · da pagare',projectsOpen,'Impegni personali aperti')+box('Progetti · già pagato',projectsPaid,'Anticipi e pagamenti registrati')+box('Progetti · valore totale',projectsTotal,'Valore complessivo registrato');
+ list.innerHTML=admiralProjects.length?admiralProjects.map(p=>`<article class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex items-start justify-between gap-2"><div><div class="font-black text-slate-900">${admiralEsc(p.name)}</div><div class="text-[10px] text-slate-500">Registrato ${admiralEsc(p.date)}</div></div><button type="button" class="text-xs font-bold text-red-700 underline" onclick="admiralDeleteProject('${p.id}')">Elimina</button></div><div class="grid grid-cols-3 gap-2 mt-2 text-xs"><div><div class="text-slate-500">Totale</div><b>${admiralFmt(p.total)}</b></div><div><div class="text-slate-500">Pagato</div><b>${admiralFmt(p.paid)}</b></div><div><div class="text-slate-500">Residuo</div><b class="text-indigo-700">${admiralFmt(Math.max(0,p.total-p.paid))}</b></div></div></article>`).join(''):'<p class="text-xs text-slate-500">Nessun progetto personale registrato.</p>';
+}
+window.admiralAddProject=function(){const name=document.getElementById('admiral-project-name')?.value.trim(),total=admiralMoney(document.getElementById('admiral-project-total')?.value),paid=admiralMoney(document.getElementById('admiral-project-paid')?.value);if(!name){alert('Inserisci la descrizione del progetto.');return;}if(!Number.isFinite(total)||!Number.isFinite(paid)||total<=0||paid<0||paid>total){alert('Controlla gli importi: il pagato deve essere compreso tra zero e il totale.');return;}admiralProjects.push({id:'AP-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,total:Number(total.toFixed(2)),paid:Number(paid.toFixed(2)),date:new Date().toISOString().slice(0,10)});if(!admiralSave()){admiralProjects.pop();return;}admiralClearProjectForm();admiralRender();};
+window.admiralClearProjectForm=function(){['admiral-project-name','admiral-project-total','admiral-project-paid','admiral-project-open'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});};
+window.admiralDeleteProject=function(id){const i=admiralProjects.findIndex(p=>p.id===id);if(i<0||!confirm('Eliminare questo impegno personale?'))return;const old=admiralProjects.splice(i,1)[0];if(!admiralSave()){admiralProjects.splice(i,0,old);return;}admiralRender();};
+function admiralRefresh(){const t=admiralMoney(document.getElementById('admiral-project-total')?.value),p=admiralMoney(document.getElementById('admiral-project-paid')?.value),o=document.getElementById('admiral-project-open');if(o&&Number.isFinite(t)&&Number.isFinite(p))o.value=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.max(0,t-p));}
+document.addEventListener('input',e=>{if(e.target?.id==='admiral-project-total'||e.target?.id==='admiral-project-paid')admiralRefresh();});
+admiralProjects=admiralRead();
+const _build=window.buildBackupPayload;
+if(typeof _build==='function'){window.buildBackupPayload=function(){const p=_build.apply(this,arguments);p.data=p.data||{};p.data.settings=p.data.settings||{};p.data.settings.admiralPersonalProjects=admiralProjects;return p;};}
+const _apply=window.applyBackupPayload;
+if(typeof _apply==='function'){window.applyBackupPayload=async function(payload){const r=await _apply.apply(this,arguments);const a=payload?.data?.settings?.admiralPersonalProjects;if(Array.isArray(a)){admiralProjects=a.filter(p=>p&&typeof p.name==='string'&&Number.isFinite(Number(p.total))&&Number.isFinite(Number(p.paid)));admiralSave();admiralRender();}return r;};}
+document.addEventListener('DOMContentLoaded',()=>{admiralRender();const old=window.v22RenderFinance; if(typeof old==='function')window.v22RenderFinance=function(){const r=old.apply(this,arguments);admiralRender();return r;};});
+window.__ADMIRAL_PERSONAL_BALANCE_TEST__={parse:admiralMoney,render:admiralRender,projects:()=>admiralProjects.slice(),loanBalance:admiralLoanBalance};
+})();
+</script>
 </body>
 </html>
 
-<!-- V22.6 Ammiraglio Integrity Edition: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
+<!-- V22.7 Ammiraglio Personal Balance Edition: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
