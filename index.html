@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V17.9 – Generalissimo Ultimate</title>
+  <title>Commander Elite Pro V21 Ammiraglio Definitiva</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -101,6 +101,12 @@
       -webkit-text-fill-color: #94a3b8 !important;
       opacity: 1;
     }
+    /* V18.2 Coach UX: card ordinate, leggibili e facili da aprire su mobile */
+    .coach-acc { border-radius: 16px; overflow: hidden; }
+    .coach-acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .coach-acc > summary::-webkit-details-marker { display: none; }
+    .coach-acc > summary::after { content: '▾'; font-size: 14px; opacity: .75; transition: transform .15s; }
+    .coach-acc[open] > summary::after { transform: rotate(180deg); }
   </style>
 </head>
 <body>
@@ -112,7 +118,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V17.9 GENERALISSIMO ULTIMATE</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V21 AMMIRAGLIO DEFINITIVA</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -124,7 +130,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V17.9 GENERALISSIMO ULTIMATE</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V21 AMMIRAGLIO DEFINITIVA</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -637,7 +643,7 @@
       <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V17.9 Generalissimo Ultimate · Commander Intelligence</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V21 Ammiraglio Definitiva · Master Edition</p>
             <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
           </div>
           <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
@@ -649,6 +655,8 @@
           <button type="button" onclick="switchCmdTab('financial')" data-cmd-tab="financial" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">3. Financial Intel</button>
           <button type="button" onclick="switchCmdTab('document')" data-cmd-tab="document" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">4. Document Intel</button>
           <button type="button" onclick="switchCmdTab('alerts')" data-cmd-tab="alerts" class="cmd-tab bg-white/10 border border-white/15 text-slate-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">5. Notifiche Reali</button>
+          <button type="button" onclick="switchCmdTab('ask')" data-cmd-tab="ask" class="cmd-tab bg-amber-500/20 border border-amber-400/40 text-amber-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">6. Chiedi al Coach</button>
+          <button type="button" onclick="showPage('agenda')" data-cmd-tab="agenda" class="cmd-tab bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase">7. Agenda Personale</button>
         </div>
 
         <!-- V15.1 COMMAND CENTER -->
@@ -751,6 +759,105 @@
             <button type="button" onclick="enableCoachBrowserNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">Attiva Avvisi Browser</button>
           </div>
           <div id="coach-alerts-list" class="space-y-2 text-[11px]">Nessun avviso attivo.</div>
+        </div>
+
+        <!-- V19.0 PANE 6: CHIEDI AL COACH (RISPOSTE CON NUMERI, FORMULA E DATI MANCANTI) + PREVISIONI 30/60/90/365 -->
+        <div id="cmd-pane-ask" class="cmd-pane space-y-3">
+          <div class="rounded-xl bg-white/5 border border-amber-400/30 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <p class="text-[9px] font-black uppercase tracking-widest text-amber-300">Motore V19.0 · Analisi Verificabile</p>
+                <h4 class="text-sm font-black text-white">Chiedi al Coach</h4>
+              </div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">Numeri + Formula + Dati mancanti</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2">
+              <button type="button" onclick="v19AskCoach('spend')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quanto posso spendere questo mese senza rischiare?»</button>
+              <button type="button" onclick="v19AskCoach('save_week')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quanto devo accantonare questa settimana?»</button>
+              <button type="button" onclick="v19AskCoach('due_30')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quali pagamenti mi aspettano nei prossimi 30 giorni?»</button>
+              <button type="button" onclick="v19AskCoach('increased')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quali spese sono aumentate?»</button>
+              <button type="button" onclick="v19AskCoach('net_left')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quanto mi resta realmente dopo tutti gli impegni?»</button>
+              <button type="button" onclick="v19AskCoach('drop_20')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Se il prossimo mese incasso il 20% in meno, cosa succede?»</button>
+              <button type="button" onclick="v19AskCoach('heaviest_loan')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quale finanziamento mi pesa di più?»</button>
+              <button type="button" onclick="v19AskCoach('owner_transfer')" class="text-left bg-white/10 hover:bg-indigo-600/60 border border-white/10 rounded-lg px-2.5 py-2 text-[10px] font-bold">«Quanto posso trasferire dalla pizzeria al conto personale?»</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="v19-ask-input" type="text" placeholder="Scrivi una domanda al Coach..." class="!p-2 text-xs text-slate-900 bg-white rounded-lg" onkeydown="if(event.key==='Enter')v19AskCoachFree()">
+              <button type="button" onclick="v19AskCoachFree()" class="shrink-0 bg-amber-400 text-slate-950 px-3 py-2 rounded-lg text-[10px] font-black uppercase">Analizza</button>
+            </div>
+            <div id="v19-ask-answer" class="mt-3 rounded-xl bg-slate-950/70 border border-white/10 p-3 text-[11px] leading-5 text-slate-100">Seleziona una domanda qui sopra per ottenere risposta verificabile con numeri reali, formula utilizzata ed eventuali dati mancanti.</div>
+          </div>
+
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <b class="text-[10px] uppercase text-cyan-300">Previsioni di liquidità 30 / 60 / 90 / 365 giorni</b>
+              <button type="button" onclick="v19RenderForecasts()" class="text-[9px] underline text-slate-300">Aggiorna</button>
+            </div>
+            <div id="v19-forecast-table" class="overflow-x-auto text-[10px]">In attesa di calcolo...</div>
+            <p class="text-[9px] text-slate-400 mt-2">Scenari basati sulla media giornaliera degli ultimi 90 giorni: <b>Prudente (-15% incassi)</b>, <b>Realistico (media attuale)</b>, <b>Favorevole (+10% incassi)</b>. Le stime non sostituiscono un saldo bancario certificato.</p>
+          </div>
+        </div>
+
+        <!-- V19.1 PANE 7: AGENDA PERSONALE COMPLETA (APPUNTAMENTI, SCADENZE, RINNOVI, COMPLEANNI, PRIORITÀ, NOTIFICHE) -->
+        <div id="cmd-pane-agenda" class="cmd-pane space-y-3">
+          <div class="rounded-xl bg-white/5 border border-emerald-400/30 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <p class="text-[9px] font-black uppercase tracking-widest text-emerald-300">Agenda Personale V20</p>
+                <h4 class="text-sm font-black text-white">Appuntamenti, scadenze, rinnovi, compleanni e attività</h4>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="v19-agenda-count" class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">0 eventi</span>
+                <button type="button" onclick="agEnableNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[9px] font-black uppercase">Notifiche</button>
+              </div>
+            </div>
+            <input type="hidden" id="ag-edit-id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 text-slate-900">
+              <input id="ag-title" type="text" maxlength="100" placeholder="Titolo (es. Compleanno Leonardo, Rinnovo assicurazione, Bolletta...)" class="!p-2 text-xs bg-white sm:col-span-2">
+              <input id="ag-date" type="date" class="!p-2 text-xs bg-white">
+              <input id="ag-time" type="time" class="!p-2 text-xs bg-white">
+              <select id="ag-cat" class="!p-2 text-xs bg-white">
+                <option value="Impegno">Impegno / Appuntamento</option>
+                <option value="Scadenza">Scadenza pagamento</option>
+                <option value="Rinnovo">Rinnovo</option>
+                <option value="Attività">Attività da fare</option>
+                <option value="Compleanno">Compleanno</option>
+                <option value="Famiglia">Famiglia</option>
+                <option value="Lavoro">Lavoro</option>
+                <option value="Altro">Altro</option>
+              </select>
+              <select id="ag-priority" class="!p-2 text-xs bg-white">
+                <option value="media">Priorità: Media</option>
+                <option value="alta">Priorità: Alta</option>
+                <option value="bassa">Priorità: Bassa</option>
+              </select>
+              <select id="ag-repeat" class="!p-2 text-xs bg-white">
+                <option value="none">Singolo</option>
+                <option value="annual">Annuale (es. compleanni, rinnovi)</option>
+                <option value="monthly">Mensile</option>
+                <option value="weekly">Settimanale</option>
+              </select>
+              <select id="ag-remind" class="!p-2 text-xs bg-white" title="Anticipo avviso">
+                <option value="0">Avviso: il giorno stesso</option>
+                <option value="1">Avviso: 1 giorno prima</option>
+                <option value="3">Avviso: 3 giorni prima</option>
+                <option value="7">Avviso: 7 giorni prima</option>
+              </select>
+              <input id="ag-note" type="text" maxlength="180" placeholder="Note facoltative..." class="!p-2 text-xs bg-white sm:col-span-2">
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <button type="button" id="ag-save-btn" onclick="agAdd()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">+ Aggiungi all'agenda</button>
+              <button type="button" id="ag-cancel-edit-btn" onclick="agCancelEdit()" class="hidden bg-slate-600 hover:bg-slate-500 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase">Annulla</button>
+              <select id="ag-filter" onchange="agRender()" class="!w-auto !p-2 text-[10px] font-bold bg-slate-800 text-white border border-white/15 rounded-lg">
+                <option value="upcoming">Prossimi &amp; Oggi</option>
+                <option value="week">Prossimi 7 giorni</option>
+                <option value="high">Solo priorità Alta</option>
+                <option value="all">Tutti</option>
+                <option value="done">Completati</option>
+              </select>
+            </div>
+          </div>
+          <div id="ag-list" class="space-y-2 text-[11px]">Nessun impegno registrato.</div>
         </div>
       </div>
 
@@ -911,6 +1018,64 @@
         </section>
 
         <!-- COACH DIREZIONE: risparmio, fornitori, sostenibilità gestionale -->
+        <section id="coach-household-finance" class="bg-slate-900 border border-amber-400/30 rounded-2xl p-4 mb-4 text-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div><p class="text-[10px] font-black uppercase tracking-wider text-amber-300">Generalissimo · Personal & Business</p><h3 class="text-base font-black">Patrimonio, impegni e accantonamenti</h3></div>
+            <span class="text-[9px] rounded-full px-2 py-1 bg-amber-400/10 text-amber-200">Dati separati · nessun doppio conteggio</span>
+          </div>
+          <p class="text-[10px] text-slate-300 mb-3">Registra il trasferimento effettivo dalla pizzeria al titolare e gli affitti realmente incassati. Il fatturato della pizzeria non viene mai trattato come reddito personale. Le previsioni non sono movimenti pagati.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Trasferimento titolare dalla pizzeria (€ / mese)</label><input id="pf-owner-transfer" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Solo importo realmente trasferibile"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Affitto mensile previsto (€)</label><input id="pf-rent-expected" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Canone contrattuale"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Riserva emergenza già disponibile (€)</label><input id="pf-emergency-current" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Fondo già accantonato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Obiettivo fondo emergenza (mesi)</label><input id="pf-emergency-months" type="number" min="1" max="24" step="1" value="3" class="!p-2 mt-1 text-sm"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Spese variabili personali mensili (€)</label><input id="pf-variable-personal" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Inserisci importo verificato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Liquidità personale disponibile (€)</label><input id="pf-cash-personal" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Saldo effettivo aggiornato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Spese variabili attività mensili (€)</label><input id="pf-variable-business" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Inserisci importo verificato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Liquidità attività disponibile (€)</label><input id="pf-cash-business" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Saldo effettivo aggiornato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Accantonamento fiscale mensile verificato (€)</label><input id="pf-tax-monthly" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Solo dato confermato dal commercialista"></div>
+          </div>
+          <div class="rounded-xl bg-white/5 p-3 mb-3">
+            <h4 class="text-xs font-black text-amber-200 mb-2">Registra entrata effettiva</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="pf-income-type" class="!p-2 text-sm"><option value="owner">Trasferimento pizzeria</option><option value="rent">Affitto inquilino</option><option value="other">Altra entrata</option></select>
+              <input id="pf-income-date" type="date" class="!p-2 text-sm">
+              <input id="pf-income-amount" type="number" min="0.01" step="0.01" placeholder="Importo €" class="!p-2 text-sm">
+              <button type="button" onclick="pfAddIncome()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black">REGISTRA INCASSO</button>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white/5 p-3 mb-3">
+            <h4 class="text-xs font-black text-amber-200 mb-2">Aggiungi una voce semplice</h4><p class="text-[10px] text-slate-300 mb-2">Inserisci nome, importo, frequenza e prossima scadenza. Per mutui e finanziamenti puoi indicare anche la durata o la data di fine. Ogni voce può essere modificata o disattivata.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="pf-item-name" type="text" maxlength="80" placeholder="Es. Mutuo casa, luce, assicurazione auto" class="!p-2 text-sm">
+              <select id="pf-item-type" class="!p-2 text-sm"><option value="expense">Uscita ricorrente</option><option value="debt">Mutuo / finanziamento</option><option value="asset">Bene / patrimonio</option></select>
+              <select id="pf-item-scope" class="!p-2 text-sm"><option value="personal">Personale / famiglia</option><option value="business">Pizzeria / attività</option></select>
+              <input id="pf-item-amount" type="number" min="0.01" step="0.01" placeholder="Importo rata / costo €" class="!p-2 text-sm">
+              <select id="pf-item-frequency" class="!p-2 text-sm"><option value="monthly">Mensile</option><option value="bimonthly">Bimestrale</option><option value="quarterly">Trimestrale</option><option value="semiannual">Semestrale</option><option value="annual">Annuale</option><option value="oneoff">Una tantum</option></select>
+              <input id="pf-item-next" type="date" class="!p-2 text-sm" title="Prossima scadenza / data di riferimento">
+              <input id="pf-item-balance" type="number" min="0" step="0.01" placeholder="Debito residuo (facoltativo) €" class="!p-2 text-sm">
+              <input id="pf-item-provider" type="text" maxlength="80" placeholder="Banca / fornitore (facoltativo)" class="!p-2 text-sm">
+              <input id="pf-item-end" type="date" class="!p-2 text-sm" title="Data fine contratto / ultima rata (facoltativa)">
+              <button type="button" onclick="pfAddItem()" class="rounded-lg bg-amber-600 px-3 py-2 text-xs font-black">AGGIUNGI VOCE</button>
+            </div>
+            <p class="text-[9px] text-slate-400 mt-2">Esempio: “Mutuo casa” · € 650 · mensile · prossima rata · data ultima rata. Il debito residuo è facoltativo. Puoi modificare o disattivare ogni voce in qualsiasi momento.</p>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+            <div class="rounded-lg bg-white/5 p-3"><p class="text-[9px] text-slate-400">Entrate effettive ultimi 90 gg</p><b id="pf-kpi-income" class="text-sm">€ 0,00</b></div>
+            <div class="rounded-lg bg-white/5 p-3"><p class="text-[9px] text-slate-400">Impegni mensili normalizzati</p><b id="pf-kpi-costs" class="text-sm">€ 0,00</b></div>
+            <div class="rounded-lg bg-white/5 p-3"><p class="text-[9px] text-slate-400">Accantonamento mensile</p><b id="pf-kpi-reserve" class="text-sm text-amber-200">€ 0,00</b></div>
+            <div class="rounded-lg bg-white/5 p-3"><p class="text-[9px] text-slate-400">Fondo emergenza obiettivo</p><b id="pf-kpi-emergency" class="text-sm">€ 0,00</b></div>
+          </div>
+          <div class="rounded-xl border border-amber-400/20 p-3 mb-3">
+            <div class="flex justify-between gap-2 items-center"><h4 class="text-xs font-black text-amber-200">Consiglio del Coach · piano prudenziale</h4><button type="button" onclick="pfRender()" class="text-[10px] underline">AGGIORNA ANALISI</button></div>
+            <div id="pf-advice" class="text-[11px] leading-5 text-slate-200 mt-2">Inserisci entrate effettive e impegni per ricevere un piano verificabile.</div>
+            <p class="text-[9px] text-slate-400 mt-2">Le imposte non vengono stimate da questa sezione: inserisci un accantonamento fiscale prudenziale come voce separata dopo aver verificato i dati con il commercialista. Non confondere saldo operativo, reddito, patrimonio e liquidità bancaria.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white/5 p-3"><h4 class="text-xs font-black mb-2">Entrate registrate</h4><div id="pf-income-list" class="text-[10px] space-y-1">Nessuna entrata registrata.</div></div>
+            <div class="rounded-xl bg-white/5 p-3"><h4 class="text-xs font-black mb-2">Impegni e patrimonio</h4><div id="pf-items-list" class="text-[10px] space-y-1">Nessuna voce registrata.</div></div>
+          </div>
+        </section>
         <section class="bg-slate-800 border border-emerald-400/25 rounded-2xl p-4 mb-4" id="coach-director-panel">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
             <div><p class="text-[10px] uppercase tracking-wider font-black text-emerald-300">Coach Direzione &amp; Risparmio</p><h4 class="text-sm font-black text-white">Impara a migliorare la redditività</h4></div>
@@ -991,11 +1156,32 @@
       </div>
     </section>
 
+    <section id="page-agenda" class="page">
+      <div class="card bg-gradient-to-r from-slate-900 to-emerald-950 border-none text-white">
+        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-300">V21 · Agenda autonoma</p>
+        <h2 class="text-2xl font-black mt-1">Impegni, scadenze, rinnovi e compleanni</h2>
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="rounded-xl bg-white/10 p-3"><div class="text-[9px] uppercase text-slate-300">In ritardo</div><b id="ag-kpi-overdue" class="text-xl text-rose-300">0</b></div>
+          <div class="rounded-xl bg-white/10 p-3"><div class="text-[9px] uppercase text-slate-300">Oggi</div><b id="ag-kpi-today" class="text-xl text-amber-300">0</b></div>
+          <div class="rounded-xl bg-white/10 p-3"><div class="text-[9px] uppercase text-slate-300">Prossimi 7 gg</div><b id="ag-kpi-week" class="text-xl text-emerald-300">0</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="flex flex-wrap gap-2 items-center justify-between">
+          <label class="text-xs font-black uppercase text-slate-700" for="ag-search-v21">Cerca negli impegni</label>
+          <input id="ag-search-v21" type="search" placeholder="Titolo, categoria o note…" class="!w-full sm:!w-64 !p-2 text-sm" oninput="agRender()">
+        </div>
+        <p class="text-[10px] text-slate-500 mt-2">La scheda Agenda utilizza gli stessi dati e le stesse funzioni già presenti nel Coach: nessun archivio duplicato.</p>
+      </div>
+      <div id="agenda-v21-host" class="space-y-3"></div>
+    </section>
+
   </main>
 
   <nav class="nav-bottom no-print">
     <button type="button" onclick="showPage('oggi')" class="nav-item active" id="btn-oggi"><i class="fa-solid fa-cash-register text-xl mb-1"></i>Cassa</button>
     <button type="button" onclick="showPage('magazzino')" class="nav-item" id="btn-magazzino"><i class="fa-solid fa-boxes-stacked text-xl mb-1"></i>Magazzino</button>
+    <button type="button" onclick="showPage('agenda')" class="nav-item" id="btn-agenda"><i class="fa-solid fa-calendar-days text-xl mb-1"></i>Agenda</button>
     <button type="button" onclick="showPage('coach')" class="nav-item" id="btn-coach"><span id="nav-coach-badge" class="nav-badge hidden" aria-label="Avvisi critici">0</span><i class="fa-solid fa-brain text-xl mb-1"></i>Commander</button>
     <button type="button" onclick="showPage('riepilogo')" class="nav-item" id="btn-riepilogo"><i class="fa-solid fa-chart-line text-xl mb-1"></i>Analisi</button>
     <button type="button" onclick="showPage('stampa')" class="nav-item" id="btn-stampa"><i class="fa-solid fa-file-invoice-dollar text-xl mb-1"></i>Fisco</button>
@@ -1029,7 +1215,7 @@
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '17.9-GENERALISSIMO-ULTIMATE';
+    const MASTER_EDITION = '21.0-AMMIRAGLIO-DEFINITIVA';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -1867,13 +2053,18 @@
     }
 
     function showPage(p) {
+      const target = document.getElementById('page-' + p);
+      if (!target) { console.warn('Schermata non trovata:', p); return false; }
       document.querySelectorAll('.page').forEach(el => el.classList.remove('active-page'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      document.getElementById('page-' + p).classList.add('active-page');
-      document.getElementById('btn-' + p).classList.add('active');
+      target.classList.add('active-page');
+      const nav = document.getElementById('btn-' + p);
+      if (nav) nav.classList.add('active');
       if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
       if (p === 'stampa') loadSetupUI();
       if (p === 'magazzino') renderWarehouse();
+      if (p === 'agenda' && typeof agRender === 'function') agRender();
+      return true;
     }
 
     function addSalesVatRow(rate = 10, value = "") {
@@ -3669,6 +3860,36 @@
         items.push(`<div class="rounded-xl bg-amber-500/10 border border-amber-400/20 p-2.5">• <strong>Controllo operativo:</strong> ${escapeHtml(extra.join(' · '))}.</div>`);
       }
 
+      // 5. Riepilogo Chiaro del Coach (linguaggio semplice, concreto e basato solo sui numeri reali)
+      const genOrders = [];
+      const curRev = fix(am.lordo || 0);
+      const curSp = fix(am.spese || 0);
+      const curEle = fix(am.ele || 0);
+      const curCashOut = fix(am.uscCash || 0);
+      const curEntCash = fix(curRev - curEle);
+      const curCashGap = fix(curEntCash - curCashOut);
+      if (curRev > 0) {
+        const incPct = (curSp / curRev) * 100;
+        const elePct = (curEle / curRev) * 100;
+        const avgDay = am.activeDays ? fix(curRev / am.activeDays) : 0;
+        genOrders.push(`<div><strong>Come sta andando il mese:</strong> hai incassato <b>${euro(curRev)}</b> in <b>${am.activeDays}</b> giornate lavorate (media <b>${euro(avgDay)}</b> al giorno). Il <b>${elePct.toFixed(1)}%</b> è entrato con POS/app (${euro(curEle)}).</div>`);
+        genOrders.push(`<div><strong>Quanto pesano i fornitori:</strong> hai registrato <b>${euro(curSp)}</b> di fatture, pari al <b>${incPct.toFixed(1)}%</b> dell'incasso${incPct > 35 ? ' <span class="text-amber-300">(alto: controlla se ci sono scorte o rincari)</span>' : ' <span class="text-emerald-300">(in linea)</span>'}.</div>`);
+      } else {
+        genOrders.push(`<div><strong>Come sta andando il mese:</strong> non ci sono ancora incassi Z registrati. Appena chiudi la prima giornata ti mostro subito medie, incidenza fornitori e cassa.</div>`);
+      }
+      if (curCashGap < -0.01) {
+        genOrders.push(`<div class="rounded-lg bg-red-500/20 border border-red-400/30 p-2 text-red-100"><strong>Attenzione alla cassa:</strong> risultano usciti in contanti <b>${euro(curCashOut)}</b>, ma ne sono entrati <b>${euro(curEntCash)}</b> (mancano <b>${euro(Math.abs(curCashGap))}</b>). Probabilmente hai pagato un fornitore con il fondo cassa o hai segnato contanti invece di POS/bonifico.</div>`);
+      } else if (curRev > 0) {
+        genOrders.push(`<div class="text-emerald-200"><strong>Cassa in ordine:</strong> dai contanti incassati (${euro(curEntCash)}) meno quelli spesi (${euro(curCashOut)}) restano <b>${euro(curCashGap)}</b> in cassetto.</div>`);
+      }
+      const unrecDocs = typeof masterDocumentReconciliation === 'function' ? masterDocumentReconciliation() : { unlinked: 0, ambiguous: 0 };
+      if ((unrecDocs.unlinked || 0) > 0 || (unrecDocs.ambiguous || 0) > 0) {
+        genOrders.push(`<div class="text-amber-200"><strong>Controllo fatture:</strong> ci sono <b>${unrecDocs.unlinked || 0}</b> fatture importate che non risultano ancora nella chiusura giornaliera${unrecDocs.ambiguous ? ` e <b>${unrecDocs.ambiguous}</b> da chiarire` : ''}. Controllale nella scheda <em>Document Intel</em> per non saltare o doppiare nulla.</div>`);
+      }
+      if (genOrders.length) {
+        items.unshift(`<div class="rounded-2xl bg-indigo-950/90 border border-indigo-400/40 p-3.5 space-y-2 text-[12px] leading-5"><div class="text-[10px] font-black uppercase tracking-wider text-amber-300">Il punto del Coach (in parole semplici)</div>${genOrders.join('')}</div>`);
+      }
+
       box.innerHTML = items.length
         ? items.join('')
         : 'Registra chiusure e fatture per ricevere consigli operativi.';
@@ -3806,9 +4027,9 @@
       const briefEl = document.getElementById('coach-briefing');
       if (briefEl) {
         briefEl.innerHTML = `
-          <div><strong class="text-emerald-300">Punto di forza:</strong> ${escapeHtml(forza)}</div>
-          <div><strong class="text-amber-300">Rischio / scostamento:</strong> ${rischio}</div>
-          <div><strong class="text-indigo-300">Azione ragioniere:</strong> ${escapeHtml(azione)}</div>
+          <div class="text-[12px] leading-5"><strong class="text-emerald-300">Cosa va bene:</strong> ${escapeHtml(forza)}</div>
+          <div class="text-[12px] leading-5"><strong class="text-amber-300">Cosa controllare:</strong> ${rischio}</div>
+          <div class="text-[12px] leading-5"><strong class="text-indigo-300">Prossima mossa consigliata:</strong> ${escapeHtml(azione)}</div>
         `;
       }
 
@@ -4225,6 +4446,7 @@
   </div>
   ${reportEl.outerHTML}
 
+<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 </body>
 </html>`;
 
@@ -4603,6 +4825,7 @@
       }
     });
   <\/script>
+<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 </body>
 </html>`);
       win.document.close();
@@ -4907,6 +5130,23 @@
       if (payload.data.settings?.taxEngine !== undefined && (!payload.data.settings.taxEngine || typeof payload.data.settings.taxEngine !== 'object' || Array.isArray(payload.data.settings.taxEngine))) return { ok: false, msg: 'Configurazione fiscale non valida.' };
       if (payload.data.settings?.coachAdvisor !== undefined && (!payload.data.settings.coachAdvisor || typeof payload.data.settings.coachAdvisor !== 'object' || Array.isArray(payload.data.settings.coachAdvisor))) return { ok: false, msg: 'Configurazione Coach Direzione non valida.' };
       if (payload.data.settings?.reportHeader !== undefined && (!payload.data.settings.reportHeader || typeof payload.data.settings.reportHeader !== 'object' || Array.isArray(payload.data.settings.reportHeader))) return { ok: false, msg: 'Intestazione report non valida.' };
+      if (payload.data.settings?.personalFinanceV18 !== undefined) {
+        const pf = payload.data.settings.personalFinanceV18;
+        if (!pf || typeof pf !== 'object' || Array.isArray(pf)) return { ok: false, msg: 'Archivio Personal & Business non valido.' };
+        if (pf.incomes !== undefined && !Array.isArray(pf.incomes)) return { ok: false, msg: 'Entrate Personal & Business non valide.' };
+        for (const inc of (pf.incomes || [])) {
+          if (!inc || typeof inc !== 'object' || !['owner','rent','other'].includes(inc.type) || !/^\d{4}-\d{2}-\d{2}$/.test(String(inc.date || '')) || !Number.isFinite(Number(inc.amount)) || Number(inc.amount) <= 0) {
+            return { ok: false, msg: 'Entrata Personal & Business non valida nel backup.' };
+          }
+        }
+        if (pf.items !== undefined && !Array.isArray(pf.items)) return { ok: false, msg: 'Voci Personal & Business non valide.' };
+        for (const it of (pf.items || [])) {
+          if (!it || typeof it !== 'object' || !String(it.name || '').trim() || !['expense','debt','asset'].includes(it.type) || !['personal','business'].includes(it.scope) || !['monthly','bimonthly','quarterly','semiannual','annual','oneoff'].includes(it.frequency) || !Number.isFinite(Number(it.amount)) || Number(it.amount) <= 0) {
+            return { ok: false, msg: 'Voce Personal & Business non valida nel backup.' };
+          }
+        }
+        if (pf.cfg !== undefined && (!pf.cfg || typeof pf.cfg !== 'object' || Array.isArray(pf.cfg))) return { ok: false, msg: 'Configurazione Personal & Business non valida.' };
+      }
       return { ok: true };
     }
 
@@ -5080,13 +5320,6 @@
       document.querySelectorAll('.cmd-pane').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('cmd-pane-' + tab);
       if (target) target.classList.add('active');
-      if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
-    }
-
-    function saveFinancialBudget() {
-      const rev = Math.max(0, Number(document.getElementById('fi-budget-rev')?.value) || 0);
-      const exp = Math.max(0, Number(document.getElementById('fi-budget-exp')?.value) || 0);
-      try { localStorage.setItem(LS_FIN_BUDGET, JSON.stringify({ rev, exp })); } catch(_) {}
       if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
     }
 
@@ -5428,8 +5661,517 @@
     // Generalissimo UI is refreshed by the shared aggiornaStatsDash lifecycle.
     window.__COMMANDER_GENERALISSIMO_TEST__={version:MASTER_EDITION,render:generalissimoRender,integrity:generalissimoRunIntegrity,breakEven:(f,m)=>f/(m/100),audit:genAudit,backup:()=>buildBackupPayload(),config:genCfg,normalizeDue:masterNormalizeDueItem,projection:masterCashProjection,autoCommitments:masterAutoInvoiceCommitments,addPayment:masterRegisterDuePayment};
 
-</script>
+
+    /* V18.0 PERSONAL & BUSINESS FINANCIAL INTELLIGENCE */
+    const PF_KEY='ce_personal_finance_v18';
+    function pfRead(){try{const x=JSON.parse(localStorage.getItem(PF_KEY)||'{}');return {incomes:Array.isArray(x.incomes)?x.incomes:[],items:Array.isArray(x.items)?x.items:[],cfg:x.cfg&&typeof x.cfg==='object'?x.cfg:{}};}catch(_){return {incomes:[],items:[],cfg:{}};}}
+    function pfSave(d){try{localStorage.setItem(PF_KEY,JSON.stringify(d));if(typeof idbKvPut==='function')idbKvPut(PF_KEY,d).catch(e=>console.warn('PF IndexedDB:',e));return true;}catch(e){alert('Salvataggio non riuscito: esporta un backup e libera spazio.');return false;}}
+    function pfMoney(n){return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);}
+    function pfNum(id){const v=String(document.getElementById(id)?.value??'').trim().replace(',','.');return v===''?0:Number(v);}
+    function pfId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);}
+    function pfAddIncome(){const type=document.getElementById('pf-income-type').value,date=document.getElementById('pf-income-date').value,amount=pfNum('pf-income-amount');if(!date||!/^(\d{4})-(\d{2})-(\d{2})$/.test(date)||!Number.isFinite(amount)||amount<=0){alert('Inserisci data valida e importo maggiore di zero.');return;}const d=pfRead();d.incomes.push({id:pfId(),type,date,amount:Math.round(amount*100)/100,createdAt:new Date().toISOString()});if(pfSave(d)){document.getElementById('pf-income-amount').value='';pfRender();}}
+    function pfEditIncome(id){const d=pfRead(),x=d.incomes.find(v=>v.id===id);if(!x)return;const type=prompt('Tipo: owner = trasferimento pizzeria, rent = affitto, other = altra entrata',x.type);if(type===null)return;if(!['owner','rent','other'].includes(type.trim())){alert('Tipo non valido.');return;}const date=prompt('Data incasso (AAAA-MM-GG)',x.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())){alert('Data non valida.');return;}const raw=prompt('Importo incassato (€)',String(x.amount));if(raw===null)return;const amount=Number(raw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0){alert('Importo non valido.');return;}Object.assign(x,{type:type.trim(),date:date.trim(),amount:Math.round(amount*100)/100,updatedAt:new Date().toISOString()});pfSave(d);pfRender();}
+    function pfDeleteIncome(id){if(!confirm('Eliminare questa entrata?'))return;const d=pfRead();d.incomes=d.incomes.filter(x=>x.id!==id);pfSave(d);pfRender();}
+    function pfAddItem(){const name=String(document.getElementById('pf-item-name').value||'').trim(),type=document.getElementById('pf-item-type').value,scope=document.getElementById('pf-item-scope').value,amount=pfNum('pf-item-amount'),frequency=document.getElementById('pf-item-frequency').value,next=document.getElementById('pf-item-next').value,balance=pfNum('pf-item-balance'),provider=String(document.getElementById('pf-item-provider').value||'').trim(),end=String(document.getElementById('pf-item-end')?.value||'');if(!name||!Number.isFinite(amount)||amount<=0){alert('Inserisci descrizione e importo valido maggiore di zero.');return;}if(!['monthly','bimonthly','quarterly','semiannual','annual','oneoff'].includes(frequency)){alert('Frequenza non valida.');return;}if(type!=='asset'&&(!next||!/^\d{4}-\d{2}-\d{2}$/.test(next))){alert('Inserisci la prossima scadenza.');return;}if(end&&(!/^\d{4}-\d{2}-\d{2}$/.test(end)||(next&&end<next))){alert('La data di fine non può precedere la prossima scadenza.');return;}if(!Number.isFinite(balance)||balance<0){alert('Debito residuo non valido.');return;}const d=pfRead();d.items.push({id:pfId(),name,type,scope,amount:Math.round(amount*100)/100,frequency,next:next||'',end,balance:Math.round(balance*100)/100,provider,active:true,createdAt:new Date().toISOString()});if(pfSave(d)){['pf-item-name','pf-item-amount','pf-item-next','pf-item-balance','pf-item-provider','pf-item-end'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});pfRender();}}
+    function pfEditItem(id){const d=pfRead(),x=d.items.find(v=>v.id===id);if(!x)return;const name=prompt('Nome della voce',x.name);if(name===null)return;if(!name.trim()){alert('Il nome è obbligatorio.');return;}const raw=prompt('Importo per singola scadenza (€)',String(x.amount));if(raw===null)return;const amount=Number(raw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0){alert('Importo non valido.');return;}const frequency=prompt('Frequenza: monthly, bimonthly, quarterly, semiannual, annual, oneoff',x.frequency);if(frequency===null)return;if(!['monthly','bimonthly','quarterly','semiannual','annual','oneoff'].includes(frequency.trim())){alert('Frequenza non valida.');return;}const next=prompt('Prossima scadenza (AAAA-MM-GG)',x.next||'');if(next===null)return;if(next.trim()&&!/^\d{4}-\d{2}-\d{2}$/.test(next.trim())){alert('Data non valida.');return;}const end=prompt('Data fine / ultima rata (AAAA-MM-GG, vuoto se non prevista)',x.end||'');if(end===null)return;if(end.trim()&&!/^\d{4}-\d{2}-\d{2}$/.test(end.trim())){alert('Data fine non valida.');return;}if(end.trim()&&next.trim()&&end.trim()<next.trim()){alert('La data fine precede la prossima scadenza.');return;}const braw=prompt('Debito residuo (€), 0 se non applicabile',String(x.balance||0));if(braw===null)return;const balance=Number(braw.replace(',','.'));if(!Number.isFinite(balance)||balance<0){alert('Debito residuo non valido.');return;}const provider=prompt('Banca / fornitore (facoltativo)',x.provider||'');if(provider===null)return;Object.assign(x,{name:name.trim(),amount:Math.round(amount*100)/100,frequency:frequency.trim(),next:next.trim(),end:end.trim(),balance:Math.round(balance*100)/100,provider:provider.trim(),updatedAt:new Date().toISOString()});pfSave(d);pfRender();}
+    function pfToggleItem(id){const d=pfRead(),x=d.items.find(v=>v.id===id);if(!x)return;x.active=x.active===false;pfSave(d);pfRender();}
+    function pfDeleteItem(id){if(!confirm('Eliminare definitivamente questa voce?'))return;const d=pfRead();d.items=d.items.filter(x=>x.id!==id);pfSave(d);pfRender();}
+    function pfMonthly(x){const k={monthly:1,bimonthly:1/2,quarterly:1/3,semiannual:1/6,annual:1/12,oneoff:0};return Math.round((Number(x.amount)||0)*(k[x.frequency]??0)*100)/100;}
+    function pfCalculate(d, now=new Date()){
+      const cents=n=>Math.round((Number(n)||0)*100), money=n=>Math.round(n)/100;
+      const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      const iso=v=>`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+      const since=new Date(today); since.setDate(since.getDate()-89);
+      const recent=(d.incomes||[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))&&x.date>=iso(since)&&x.date<=iso(today)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
+      const inc90=recent.reduce((a,x)=>a+cents(x.amount),0), monthlyIn=inc90/3;
+      const active=(d.items||[]).filter(x=>x&&x.active!==false&&x.type!=='asset'&&(!x.end||x.end>=iso(today)));
+      const monthly=x=>{const f={monthly:1,bimonthly:.5,quarterly:1/3,semiannual:1/6,annual:1/12,oneoff:0};return cents(x.amount)*(f[x.frequency]||0);};
+      const personal=active.filter(x=>x.scope==='personal'), business=active.filter(x=>x.scope==='business');
+      const personalMonthly=personal.reduce((a,x)=>a+monthly(x),0), businessMonthly=business.reduce((a,x)=>a+monthly(x),0);
+      const cfg=d.cfg||{}, val=k=>cfg[k]===undefined||cfg[k]===null||cfg[k]===''?null:Math.max(0,cents(cfg[k]));
+      const variablePersonal=val('variablePersonal'), variableBusiness=val('variableBusiness'), cashPersonal=val('cashPersonal'), cashBusiness=val('cashBusiness'), taxMonthly=val('taxMonthly');
+      const due=[]; const horizon=new Date(today);horizon.setDate(horizon.getDate()+90);
+      for(const x of active){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.next||'')))continue;let dt=new Date(x.next+'T12:00:00');const end=x.end?new Date(x.end+'T12:00:00'):null;const step={monthly:1,bimonthly:2,quarterly:3,semiannual:6,annual:12}[x.frequency]||0;let guard=0;
+        while(dt>=today&&dt<=horizon&&(!end||dt<=end)&&guard++<100){due.push({id:x.id,name:x.name,scope:x.scope,amount:cents(x.amount),date:iso(dt),days:Math.round((dt-today)/86400000),frequency:x.frequency});if(!step)break;const day=dt.getDate(),m=dt.getMonth()+step,y=dt.getFullYear()+Math.floor(m/12),mm=m%12;dt.setDate(1);dt.setFullYear(y,mm,1);dt.setDate(Math.min(day,new Date(y,mm+1,0).getDate()));}}
+      due.sort((a,b)=>a.date.localeCompare(b.date));
+      const due30=scope=>due.filter(x=>x.scope===scope&&x.days<=30).reduce((a,x)=>a+x.amount,0);
+      const emergencyMonths=Math.max(1,Math.min(24,Number(cfg.emergencyMonths)||3));
+      const emergencyTarget=Math.round(personalMonthly*emergencyMonths), currentEmergency=val('emergencyCurrent')||0, emergencyGap=Math.max(0,emergencyTarget-currentEmergency);
+      const personalMargin=variablePersonal===null||taxMonthly===null?null:monthlyIn-personalMonthly-variablePersonal-taxMonthly;
+      const businessMargin=variableBusiness===null?null:-businessMonthly-variableBusiness;
+      const personalReserve=personalMargin===null||cashPersonal===null?null:Math.max(0,Math.min(personalMargin,cashPersonal-due30('personal')));
+      const businessReserve=businessMargin===null||cashBusiness===null?null:Math.max(0,Math.min(businessMargin,cashBusiness-due30('business')));
+      const suggestion=personalReserve===null?null:Math.max(0,Math.min(personalReserve,emergencyGap));
+      const missing=[];if(variablePersonal===null)missing.push('spese variabili personali');if(taxMonthly===null)missing.push('accantonamento fiscale verificato');if(cashPersonal===null)missing.push('liquidità personale aggiornata');if(variableBusiness===null)missing.push('spese variabili aziendali');if(cashBusiness===null)missing.push('liquidità aziendale aggiornata');
+      return {inc90:money(inc90),monthlyIn:money(monthlyIn),recentCount:recent.length,personalMonthly:money(personalMonthly),businessMonthly:money(businessMonthly),variablePersonal:variablePersonal===null?null:money(variablePersonal),variableBusiness:variableBusiness===null?null:money(variableBusiness),taxMonthly:taxMonthly===null?null:money(taxMonthly),cashPersonal:cashPersonal===null?null:money(cashPersonal),cashBusiness:cashBusiness===null?null:money(cashBusiness),personalMargin:personalMargin===null?null:money(personalMargin),businessMargin:businessMargin===null?null:money(businessMargin),due:due.map(x=>({...x,amount:money(x.amount)})),due30Personal:money(due30('personal')),due30Business:money(due30('business')),emergencyTarget:money(emergencyTarget),currentEmergency:money(currentEmergency),emergencyGap:money(emergencyGap),personalReserve:personalReserve===null?null:money(personalReserve),businessReserve:businessReserve===null?null:money(businessReserve),suggestion:suggestion===null?null:money(suggestion),missing};
+    }
+    function pfRender(){
+      const d=pfRead(),m=pfCalculate(d),fmt=pfMoney,set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      set('pf-kpi-income',fmt(m.inc90));set('pf-kpi-costs',fmt(m.personalMonthly+m.businessMonthly));set('pf-kpi-reserve',m.suggestion===null?'Dati insufficienti':fmt(m.suggestion));set('pf-kpi-emergency',fmt(m.emergencyTarget));
+      const il=document.getElementById('pf-income-list');if(il)il.innerHTML=d.incomes.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12).map(x=>`<div class="flex items-center justify-between gap-2 border-b border-white/10 py-2"><span>${escapeHtml(x.date)} · ${x.type==='owner'?'Trasferimento pizzeria':x.type==='rent'?'Affitto':'Altra entrata'} · <b>${fmt(x.amount)}</b></span><span class="flex gap-2"><button type="button" onclick="pfEditIncome('${escapeHtml(x.id)}')" class="text-amber-300 underline">Modifica</button><button type="button" onclick="pfDeleteIncome('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div>`).join('')||'Nessuna entrata registrata.';
+      const list=document.getElementById('pf-items-list');if(list)list.innerHTML=d.items.slice().sort((a,b)=>String(a.next||'9999').localeCompare(String(b.next||'9999'))).map(x=>`<div class="border-b border-white/10 py-2 ${x.active===false?'opacity-50':''}"><div class="flex items-start justify-between gap-2"><span><b>${escapeHtml(x.name)}</b> <small class="text-slate-400">${x.scope==='business'?'Attività':'Famiglia'} · ${x.type==='debt'?'Mutuo / finanziamento':x.type==='asset'?'Bene':'Uscita ricorrente'}</small><br><span>${fmt(x.amount)} · ${{monthly:'mensile',bimonthly:'ogni 2 mesi',quarterly:'trimestrale',semiannual:'semestrale',annual:'annuale',oneoff:'una tantum'}[x.frequency]||''}${x.next?' · prossima: '+escapeHtml(x.next):''}${x.end?' · fine: '+escapeHtml(x.end):''}${x.balance>0?' · residuo: '+fmt(x.balance):''}${x.provider?' · '+escapeHtml(x.provider):''}</span></span><span class="flex flex-col gap-1 text-right shrink-0"><button type="button" onclick="pfEditItem('${escapeHtml(x.id)}')" class="text-amber-300 underline">Modifica</button><button type="button" onclick="pfToggleItem('${escapeHtml(x.id)}')" class="text-slate-300 underline">${x.active===false?'Riattiva':'Disattiva'}</button><button type="button" onclick="pfDeleteItem('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div></div>`).join('')||'Nessuna voce registrata.';
+      const advice=document.getElementById('pf-advice');if(advice){const lines=[];lines.push(`<p>Entrate effettivamente registrate negli ultimi 90 giorni: <b>${fmt(m.inc90)}</b> (media mensile ${fmt(m.monthlyIn)}). Sono inclusi soltanto incassi registrati; affitti attesi e fatturato non incassato non vengono conteggiati.</p>`);lines.push(`<p>Impegni ricorrenti mensili: famiglia ${fmt(m.personalMonthly)} · attività ${fmt(m.businessMonthly)}. Scadenze nei prossimi 30 giorni: famiglia ${fmt(m.due30Personal)} · attività ${fmt(m.due30Business)}.</p>`);if(m.suggestion===null)lines.push(`<p class="text-amber-200"><b>Accantonamento non calcolabile.</b> Mancano: ${m.missing.map(escapeHtml).join(', ')}. Inserisci dati reali prima di decidere trasferimenti o riserve.</p>`);else if(m.suggestion<=0)lines.push('<p class="text-amber-200">Nessun accantonamento personale suggerito: il margine verificabile o la liquidità libera non coprono un ulteriore accantonamento.</p>');else lines.push(`<p class="text-emerald-200">Accantonamento personale massimo prudenziale calcolato: <b>${fmt(m.suggestion)}/mese</b>, limitato dal margine dopo impegni, variabili, imposte inserite, liquidità disponibile al netto delle scadenze a 30 giorni e fondo emergenza ancora da completare.</p>`);lines.push(`<p>Margine aziendale indicativo: ${m.businessReserve===null?'non calcolabile: servono spese variabili e liquidità aziendale':fmt(m.businessReserve)}. Non viene sommato al reddito personale.</p>`);lines.push('<p class="text-slate-400">Il risultato è una stima gestionale sui dati inseriti, non saldo bancario, utile netto o calcolo fiscale. Non registra pagamenti e non autorizza automaticamente trasferimenti.</p>');advice.innerHTML=lines.join('');}
+    }
+    function pfSaveCfg(){const d=pfRead(),read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==''?Math.max(0,Number(String(e.value).replace(',','.'))):null;};d.cfg={...d.cfg,ownerTransfer:read('pf-owner-transfer'),rentExpected:read('pf-rent-expected'),emergencyCurrent:read('pf-emergency-current')??0,emergencyMonths:Math.max(1,Math.min(24,read('pf-emergency-months')||3)),variablePersonal:read('pf-variable-personal'),cashPersonal:read('pf-cash-personal'),variableBusiness:read('pf-variable-business'),cashBusiness:read('pf-cash-business'),taxMonthly:read('pf-tax-monthly')};pfSave(d);pfRender();}
+    ['pf-owner-transfer','pf-rent-expected','pf-emergency-current','pf-emergency-months','pf-variable-personal','pf-cash-personal','pf-variable-business','pf-cash-business','pf-tax-monthly'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',pfSaveCfg);});
+    const _pfBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_pfBuildBackup();p.data.settings=p.data.settings||{};p.data.settings.personalFinanceV18=pfRead();return p;};
+    const _pfApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _pfApplyBackup(payload);const x=payload?.data?.settings?.personalFinanceV18;if(x&&typeof x==='object'&&Array.isArray(x.incomes)&&Array.isArray(x.items))pfSave(x);pfRender();return result;};
+    window.__COMMANDER_PERSONAL_FINANCE_TEST__={read:pfRead,render:pfRender,monthly:pfMonthly,calculate:pfCalculate,addIncome:pfAddIncome,editIncome:pfEditIncome,addItem:pfAddItem,editItem:pfEditItem,backup:()=>buildBackupPayload(),version:'21.0'};
+    document.addEventListener('DOMContentLoaded',()=>{const date=document.getElementById('pf-income-date'),next=document.getElementById('pf-item-next');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);if(next&&!next.value)next.value=new Date().toISOString().slice(0,10);const d=pfRead(),pairs=[['ownerTransfer','pf-owner-transfer'],['rentExpected','pf-rent-expected'],['emergencyCurrent','pf-emergency-current'],['emergencyMonths','pf-emergency-months'],['variablePersonal','pf-variable-personal'],['cashPersonal','pf-cash-personal'],['variableBusiness','pf-variable-business'],['cashBusiness','pf-cash-business'],['taxMonthly','pf-tax-monthly']];pairs.forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d.cfg[k]!==undefined&&d.cfg[k]!==null)el.value=d.cfg[k];});pfRender();});
 
 
+    /* ==================== V21 AMMIRAGLIO DEFINITIVA ENGINE ==================== */
+    const LS_AGENDA_V19 = 'ce_personal_agenda_v19';
+
+    function agRead() {
+      try {
+        let raw=localStorage.getItem(LS_AGENDA_V19), x=raw?JSON.parse(raw):null;
+        const legacy=JSON.parse(localStorage.getItem('ce_commander_agenda_v19')||'[]');
+        if(!Array.isArray(x) || (x.length===0 && Array.isArray(legacy) && legacy.length)){
+          if(Array.isArray(legacy)&&legacy.length){
+            x=legacy.map((v,i)=>({id:String(v.id||('migrated_'+Date.now()+'_'+i)),title:String(v.title||''),date:String(v.date||''),time:String(v.time||''),category:({appointment:'Impegno',task:'Attività',deadline:'Scadenza',birthday:'Compleanno',anniversary:'Compleanno',payment:'Scadenza',renewal:'Rinnovo',family:'Famiglia',work:'Lavoro',other:'Altro'})[v.type]||v.category||'Impegno',priority:({urgent:'alta',high:'alta',normal:'media',low:'bassa'})[v.priority]||v.priority||'media',repeat:({yearly:'annual',annual:'annual',monthly:'monthly',weekly:'weekly'})[v.repeat]||'none',remindDays:Number(v.remindDays)||0,note:[v.notes,v.person?'Referente: '+v.person:'',v.place?'Luogo: '+v.place:''].filter(Boolean).join(' · ')||v.note||'',done:!!v.done,createdAt:v.createdAt||new Date().toISOString(),updatedAt:v.updatedAt||new Date().toISOString()})).filter(v=>v.title&&/^\d{4}-\d{2}-\d{2}$/.test(v.date));
+            localStorage.setItem(LS_AGENDA_V19,JSON.stringify(x));
+            localStorage.setItem('ce_commander_agenda_v19_migrated','1');
+          } else x=Array.isArray(x)?x:[];
+        }
+        return Array.isArray(x)?x:[];
+      } catch (e) { console.warn('Agenda migration/read:',e); return []; }
+    }
+    function agSave(list) {
+      try {
+        localStorage.setItem(LS_AGENDA_V19, JSON.stringify(list));
+        if (typeof idbKvPut === 'function') idbKvPut(LS_AGENDA_V19, list).catch(() => {});
+        return true;
+      } catch (e) {
+        alert('Impossibile salvare l\'agenda: esporta un backup e libera spazio.');
+        return false;
+      }
+    }
+    function agAdd() {
+      const editId = String(document.getElementById('ag-edit-id')?.value || '').trim();
+      const title = String(document.getElementById('ag-title')?.value || '').trim();
+      const date = String(document.getElementById('ag-date')?.value || '').trim();
+      const time = String(document.getElementById('ag-time')?.value || '').trim();
+      const category = String(document.getElementById('ag-cat')?.value || 'Impegno');
+      const priority = String(document.getElementById('ag-priority')?.value || 'media');
+      const repeat = String(document.getElementById('ag-repeat')?.value || 'none');
+      const remindDays = Math.max(0, Math.min(30, parseInt(document.getElementById('ag-remind')?.value || '0', 10) || 0));
+      const note = String(document.getElementById('ag-note')?.value || '').trim();
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        alert('Inserisci titolo e data valida.');
+        return;
+      }
+      const list = agRead();
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], title, date, time, category, priority, repeat, remindDays, note, updatedAt: new Date().toISOString() };
+        }
+      } else {
+        list.push({
+          id: 'ag_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          title, date, time, category, priority, repeat, remindDays, note, done: false, createdAt: new Date().toISOString()
+        });
+      }
+      if (agSave(list)) {
+        agCancelEdit();
+        agRender();
+        agCheckAndNotify();
+      }
+    }
+    function agEdit(id) {
+      const item = agRead().find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('ag-edit-id').value = item.id;
+      document.getElementById('ag-title').value = item.title || '';
+      document.getElementById('ag-date').value = item.date || '';
+      document.getElementById('ag-time').value = item.time || '';
+      document.getElementById('ag-cat').value = item.category || 'Impegno';
+      document.getElementById('ag-priority').value = item.priority || 'media';
+      document.getElementById('ag-repeat').value = item.repeat || 'none';
+      document.getElementById('ag-remind').value = String(item.remindDays || 0);
+      document.getElementById('ag-note').value = item.note || '';
+      const btn = document.getElementById('ag-save-btn');
+      if (btn) btn.textContent = 'Salva modifica';
+      document.getElementById('ag-cancel-edit-btn')?.classList.remove('hidden');
+      document.getElementById('ag-title')?.focus();
+    }
+    function agCancelEdit() {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('ag-edit-id', '');
+      setV('ag-title', '');
+      setV('ag-note', '');
+      setV('ag-time', '');
+      setV('ag-priority', 'media');
+      setV('ag-repeat', 'none');
+      setV('ag-remind', '0');
+      const btn = document.getElementById('ag-save-btn');
+      if (btn) btn.textContent = "+ Aggiungi all'agenda";
+      document.getElementById('ag-cancel-edit-btn')?.classList.add('hidden');
+    }
+    function agPostpone(id, days) {
+      const list = agRead();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      const base = new Date((item.date || toISODate(new Date())) + 'T12:00:00');
+      base.setDate(base.getDate() + days);
+      item.date = toISODate(base);
+      item.updatedAt = new Date().toISOString();
+      agSave(list);
+      agRender();
+    }
+    function agToggle(id) {
+      const list = agRead();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      if(item.repeat && item.repeat!=='none'){
+        const key=agNextDate(item,toISODate(new Date()));
+        item.completedOccurrences=Array.isArray(item.completedOccurrences)?item.completedOccurrences:[];
+        item.completedOccurrences=item.completedOccurrences.includes(key)?item.completedOccurrences.filter(v=>v!==key):[...item.completedOccurrences,key];
+      } else item.done=!item.done;
+      item.updatedAt=new Date().toISOString();agSave(list);agRender();
+    }
+    function agDelete(id) {
+      if (!confirm('Eliminare questo impegno dall\'agenda?')) return;
+      agSave(agRead().filter(x => x.id !== id));
+      agRender();
+    }
+    function agNextDate(item, todayStr) {
+      if (!item.repeat || item.repeat === 'none' || item.date >= todayStr) return item.date;
+      let d = new Date(item.date + 'T12:00:00');
+      const today = new Date(todayStr + 'T12:00:00');
+      let guard = 0;
+      while (d < today && guard < 120) {
+        if (item.repeat === 'annual' || item.repeat === 'monthly') {
+          const day=d.getDate(), months=item.repeat==='annual'?12:1, targetMonth=d.getMonth()+months;
+          const targetYear=d.getFullYear()+Math.floor(targetMonth/12), normalizedMonth=targetMonth%12;
+          d.setDate(1); d.setFullYear(targetYear,normalizedMonth,1);
+          d.setDate(Math.min(day,new Date(targetYear,normalizedMonth+1,0).getDate()));
+        } else if (item.repeat === 'weekly') d.setDate(d.getDate() + 7);
+        else break;
+        guard++;
+      }
+      return toISODate(d);
+    }
+    async function agEnableNotifications() {
+      if (!('Notification' in window)) {
+        alert('Questo browser non supporta le notifiche locali.');
+        return;
+      }
+      const res = await Notification.requestPermission();
+      if (res === 'granted') {
+        localStorage.setItem('ce_agenda_notify_optin', '1');
+        agCheckAndNotify(true);
+        alert('Notifiche dell\'agenda attivate.');
+      } else {
+        alert('Permesso notifiche non concesso dal browser.');
+      }
+    }
+    function agCheckAndNotify(force = false) {
+      if (!force && localStorage.getItem('ce_agenda_notify_optin') !== '1') return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const todayStr = toISODate(new Date());
+      const todayMs = new Date(todayStr + 'T12:00:00').getTime();
+      const sentKey = 'ce_agenda_notified_v1';
+      let sent = {};
+      try { sent = JSON.parse(localStorage.getItem(sentKey) || '{}'); } catch (_) { sent = {}; }
+      let changed = false;
+      agRead().forEach(item => {
+        if (item.done) return;
+        const eff = agNextDate(item, todayStr);
+        const diffDays = Math.round((new Date(eff + 'T12:00:00').getTime() - todayMs) / 86400000);
+        const lead = Number(item.remindDays || 0);
+        const tag = `${item.id}_${eff}`;
+        if (diffDays >= 0 && diffDays <= lead && !sent[tag]) {
+          const when = diffDays === 0 ? 'OGGI' : (diffDays === 1 ? 'DOMANI' : `tra ${diffDays} giorni`);
+          try {
+            new Notification(`Agenda · ${item.category} (${when})`, {
+              body: `${item.title}${item.time ? ' ore ' + item.time : ''}${item.note ? ' — ' + item.note : ''}`,
+              tag
+            });
+            sent[tag] = new Date().toISOString();
+            changed = true;
+          } catch (_) {}
+        }
+      });
+      if (changed) {
+        try { localStorage.setItem(sentKey, JSON.stringify(sent)); } catch (_) {}
+      }
+    }
+    function agRender() {
+      const listEl = document.getElementById('ag-list');
+      const countEl = document.getElementById('v19-agenda-count');
+      const filter = document.getElementById('ag-filter')?.value || 'upcoming';
+      const todayStr = toISODate(new Date());
+      const weekEnd = toISODate(new Date(Date.now() + 7 * 86400000));
+      const all = agRead().map(x => ({ ...x, effectiveDate: agNextDate(x, todayStr) })).filter(x=>!(Array.isArray(x.completedOccurrences)&&x.completedOccurrences.includes(x.effectiveDate)));
+      if (countEl) countEl.textContent = all.filter(x => !x.done).length + ' attivi';
+      const dayDelta=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/86400000);
+      const open=all.filter(x=>!x.done);
+      const setKpi=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=String(val);};
+      setKpi('ag-kpi-overdue',open.filter(x=>x.effectiveDate<todayStr).length);
+      setKpi('ag-kpi-today',open.filter(x=>x.effectiveDate===todayStr).length);
+      setKpi('ag-kpi-week',open.filter(x=>x.effectiveDate>=todayStr&&dayDelta(x.effectiveDate,todayStr)<=7).length);
+      if (!listEl) return;
+      let rows = all;
+      if (filter === 'upcoming') rows = all.filter(x => !x.done && x.effectiveDate >= todayStr);
+      else if (filter === 'week') rows = all.filter(x => !x.done && x.effectiveDate >= todayStr && x.effectiveDate <= weekEnd);
+      else if (filter === 'high') rows = all.filter(x => !x.done && x.priority === 'alta');
+      else if (filter === 'done') rows = all.filter(x => x.done);
+      const search=String(document.getElementById('ag-search-v21')?.value||'').trim().toLocaleLowerCase('it-IT');
+      if(search) rows=rows.filter(x=>[x.title,x.category,x.note,x.effectiveDate,x.time].some(v=>String(v||'').toLocaleLowerCase('it-IT').includes(search)));
+      const priRank = { alta: 0, media: 1, bassa: 2 };
+      rows.sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || (priRank[a.priority] ?? 1) - (priRank[b.priority] ?? 1) || String(a.time || '').localeCompare(String(b.time || '')));
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="rounded-xl bg-white/5 p-3 text-slate-400">Nessun impegno in questa vista.</div>';
+        return;
+      }
+      const catColor = { Compleanno: 'bg-pink-500/20 text-pink-200', Scadenza: 'bg-red-500/20 text-red-200', Rinnovo: 'bg-cyan-500/20 text-cyan-200', 'Attività': 'bg-indigo-500/20 text-indigo-200', Famiglia: 'bg-emerald-500/20 text-emerald-200', Lavoro: 'bg-blue-500/20 text-blue-200', Impegno: 'bg-amber-500/20 text-amber-200', Altro: 'bg-slate-500/20 text-slate-200' };
+      const priColor = { alta: 'bg-red-500 text-white', media: 'bg-amber-500/30 text-amber-200', bassa: 'bg-slate-600/40 text-slate-200' };
+      listEl.innerHTML = rows.map(x => `
+        <div class="rounded-xl bg-white/5 border ${x.priority === 'alta' && !x.done ? 'border-red-400/50' : 'border-white/10'} p-3 flex items-start justify-between gap-2 ${x.done ? 'opacity-60' : ''}">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${catColor[x.category] || catColor.Altro}">${escapeHtml(x.category)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase ${priColor[x.priority] || priColor.media}">${escapeHtml(x.priority || 'media')}</span>
+              <b class="${x.done ? 'line-through' : ''}">${escapeHtml(x.title)}</b>
+              ${x.effectiveDate === todayStr && !x.done ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black">OGGI</span>' : ''}
+            </div>
+            <div class="text-[10px] text-slate-300 mt-1">${escapeHtml(x.effectiveDate)}${x.time ? ' · ' + escapeHtml(x.time) : ''}${x.repeat && x.repeat !== 'none' ? ' · ' + escapeHtml(x.repeat) : ''}${x.remindDays > 0 ? ' · avviso -' + x.remindDays + 'gg' : ''}</div>
+            ${x.note ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(x.note)}</div>` : ''}
+            ${!x.done ? `<div class="flex flex-wrap gap-2 mt-1.5 text-[9px]">
+              <button type="button" onclick="agPostpone('${escapeHtml(x.id)}', 1)" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">+1 gg</button>
+              <button type="button" onclick="agPostpone('${escapeHtml(x.id)}', 7)" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">+7 gg</button>
+            </div>` : ''}
+          </div>
+          <div class="flex flex-col gap-1 text-right shrink-0 text-[10px]">
+            <button type="button" onclick="agToggle('${escapeHtml(x.id)}')" class="text-emerald-300 underline">${x.done ? 'Riapri' : 'Fatto'}</button>
+            <button type="button" onclick="agEdit('${escapeHtml(x.id)}')" class="text-amber-300 underline">Modifica</button>
+            <button type="button" onclick="agDelete('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.__COMMANDER_AGENDA_TEST__={read:agRead,render:agRender,nextDate:agNextDate,toggle:agToggle,save:agSave,backup:()=>buildBackupPayload(),version:'21.0'};
+
+    function v19ForecastScenario(days, revMultiplier = 1) {
+      const base = masterCashProjection(days);
+      const revDelta = (base.dailyIn * days) * (revMultiplier - 1);
+      const balance = base.balance === null ? null : fix(base.balance + revDelta);
+      return { days, commitments: base.commitments, operating: fix(base.operating + revDelta), balance };
+    }
+    function v19RenderForecasts() {
+      const el = document.getElementById('v19-forecast-table');
+      if (!el) return;
+      const horizons = [30, 60, 90, 365];
+      const fmt = v => v === null ? '<span class="text-amber-300">Inserisci saldo</span>' : `<b class="${v < 0 ? 'text-red-300' : 'text-emerald-300'}">${euro(v)}</b>`;
+      const rows = horizons.map(d => {
+        const p = v19ForecastScenario(d, 0.85);
+        const r = v19ForecastScenario(d, 1.00);
+        const f = v19ForecastScenario(d, 1.10);
+        return `<tr class="border-b border-white/10">
+          <td class="py-2 text-left font-black">${d} gg</td>
+          <td class="py-2 text-right">${euro(r.commitments)}</td>
+          <td class="py-2 text-right">${fmt(p.balance)}</td>
+          <td class="py-2 text-right">${fmt(r.balance)}</td>
+          <td class="py-2 text-right">${fmt(f.balance)}</td>
+        </tr>`;
+      }).join('');
+      el.innerHTML = `<table class="w-full min-w-[420px]">
+        <thead class="text-slate-300 border-b border-white/15">
+          <tr><th class="py-1.5 text-left">Orizzonte</th><th class="py-1.5 text-right">Impegni</th><th class="py-1.5 text-right">Prudente -15%</th><th class="py-1.5 text-right">Realistico</th><th class="py-1.5 text-right">Favorevole +10%</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function v19BuildAnswer(title, summary, formula, missing = []) {
+      const missHtml = missing.length
+        ? `<div class="mt-2 rounded-lg bg-amber-500/15 border border-amber-400/30 p-2 text-[10px] text-amber-100"><b>Dati mancanti / da verificare:</b> ${missing.map(escapeHtml).join('; ')}.</div>`
+        : `<div class="mt-2 text-[10px] text-emerald-300">✓ Tutti i dati richiesti da questa formula risultano presenti.</div>`;
+      return `<div class="space-y-1.5">
+        <div class="text-amber-300 font-black uppercase text-[10px] tracking-wide">${escapeHtml(title)}</div>
+        <div class="text-[12px] leading-5">${summary}</div>
+        <div class="rounded-lg bg-white/5 px-2.5 py-1.5 text-[10px] text-cyan-200 font-mono"><b>Formula:</b> ${escapeHtml(formula)}</div>
+        ${missHtml}
+      </div>`;
+    }
+
+    function v19AskCoach(key) {
+      const box = document.getElementById('v19-ask-answer');
+      if (!box) return;
+      const now = new Date();
+      const am = getRangeAgg(toISODate(startOfMonth(now)), toISODate(now));
+      const pf = pfRead();
+      const plan = masterReadPlan();
+      const pfActive = (pf.items || []).filter(x => x.active !== false && x.type !== 'asset');
+      const persM = pfActive.filter(x => x.scope === 'personal').reduce((a, x) => a + pfMonthly(x), 0);
+      const bizM = pfActive.filter(x => x.scope === 'business').reduce((a, x) => a + pfMonthly(x), 0);
+      const recent90 = (pf.incomes || []).filter(x => x.date >= toISODate(new Date(Date.now() - 90 * 86400000)));
+      const inc90 = recent90.reduce((a, x) => a + Number(x.amount || 0), 0);
+      const avgInM = inc90 / 3;
+      const opening = plan.openingCash === null || plan.openingCash === undefined ? null : Number(plan.openingCash);
+      const proj30 = masterCashProjection(30);
+      const missing = [];
+      let html = '';
+
+      if (key === 'spend') {
+        const margin = fix(avgInM - persM);
+        if (inc90 === 0) missing.push('nessuna entrata personale registrata in Personal & Business negli ultimi 90 gg');
+        if (persM === 0) missing.push('impegni familiari ricorrenti non ancora inseriti');
+        html = v19BuildAnswer(
+          'Quanto posso spendere questo mese senza rischiare?',
+          `Sulle entrate personali medie (<b>${euro(avgInM)}</b>/mese) meno gli impegni ricorrenti familiari (<b>${euro(persM)}</b>/mese), il margine disponibile prudenziale è <b>${euro(margin)}</b> (prima di spese variabili e tasse non inserite).`,
+          'Entrate medie 90gg / 3 − Impegni mensili personali normalizzati',
+          missing
+        );
+      } else if (key === 'save_week') {
+        const monthNeed = fix(persM + bizM);
+        const weekNeed = fix(monthNeed / 4.33);
+        if (monthNeed === 0) missing.push('nessun impegno ricorrente inserito in Personal & Business');
+        html = v19BuildAnswer(
+          'Quanto devo accantonare questa settimana?',
+          `Per coprire tutti gli impegni ricorrenti inseriti (<b>${euro(monthNeed)}</b>/mese: famiglia ${euro(persM)} + attività ${euro(bizM)}), dovresti accantonare circa <b>${euro(weekNeed)}</b> a settimana.`,
+          '(Impegni personali + Impegni attività) / 4,33 settimane',
+          missing
+        );
+      } else if (key === 'due_30') {
+        const cut = toISODate(new Date(Date.now() + 30 * 86400000));
+        const today = toISODate(now);
+        const manual = plan.dueItems.filter(x => !x.invoiceId).map(masterNormalizeDueItem).filter(x => x.remaining > 0.009 && x.dueDate >= today && x.dueDate <= cut);
+        const auto = masterAutoInvoiceCommitments().filter(x => x.dueDate >= today && x.dueDate <= cut);
+        const tot = fix([...manual, ...auto].reduce((a, x) => a + x.remaining, 0));
+        const list = [...manual, ...auto].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 6)
+          .map(x => `• ${escapeHtml(x.dueDate)} — <b>${escapeHtml(x.supplier)}</b>: ${euro(x.remaining)}`).join('<br>');
+        html = v19BuildAnswer(
+          'Pagamenti previsti nei prossimi 30 giorni',
+          `Totale in scadenza: <b>${euro(tot)}</b> (${manual.length} manuali + ${auto.length} da fatture).${list ? '<br>' + list : ''}`,
+          'Somma residui scadenze manuali non collegate + fatture aperte entro +30 giorni',
+          auto.some(x => x.estimated) ? ['alcune fatture usano scadenza stimata a 30gg dalla data documento'] : []
+        );
+      } else if (key === 'increased') {
+        const rises = [];
+        (purchaseCatalog || []).forEach(p => {
+          const h = (p.history || []).filter(x => Number(x.unitPriceNet) > 0).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+          if (h.length >= 2 && h[0].unitPriceNet > h[1].unitPriceNet * 1.02) {
+            rises.push({ d: p.description, s: p.supplier, pct: ((h[0].unitPriceNet - h[1].unitPriceNet) / h[1].unitPriceNet) * 100, o: h[1].unitPriceNet, n: h[0].unitPriceNet });
+          }
+        });
+        rises.sort((a, b) => b.pct - a.pct);
+        html = v19BuildAnswer(
+          'Spese e prezzi aumentati',
+          rises.length
+            ? rises.slice(0, 5).map(x => `• <b>${escapeHtml(x.d)}</b> (${escapeHtml(x.s)}): <span class="text-red-300">+${x.pct.toFixed(1)}%</span> (${euro(x.o)} → ${euro(x.n)})`).join('<br>')
+            : 'Nessun rincaro ≥ 2% rilevato nello storico prezzi dei prodotti importati.',
+          '(Ultimo prezzo netto − Prezzo netto precedente) / Prezzo netto precedente × 100',
+          (purchaseCatalog || []).length === 0 ? ['nessun articolo presente nello storico acquisti CSV'] : []
+        );
+      } else if (key === 'net_left') {
+        const opNet = fix(am.lordo - am.spese);
+        const netAfterPf = fix(opNet - persM - bizM);
+        missing.push('il residuo non include imposte/INPS, personale e utenze non inserite come voci ricorrenti');
+        html = v19BuildAnswer(
+          'Quanto resta realmente dopo tutti gli impegni?',
+          `Incassi mese (${euro(am.lordo)}) − fornitori registrati (${euro(am.spese)}) = <b>${euro(opNet)}</b>. Togliendo le voci ricorrenti inserite (famiglia ${euro(persM)} + attività ${euro(bizM)}) restano <b>${euro(netAfterPf)}</b> indicativi.`,
+          'Incasso Lordo Z − Fornitori registrati − Impegni mensili normalizzati',
+          missing
+        );
+      } else if (key === 'drop_20') {
+        const dropRev = fix(am.lordo * 0.8);
+        const loss = fix(am.lordo - dropRev);
+        const newBal = proj30.balance === null ? null : fix(proj30.balance - loss);
+        if (opening === null) missing.push('liquidità iniziale non impostata in Financial Intel');
+        html = v19BuildAnswer(
+          'Scenario: incasso del -20% il prossimo mese',
+          `Un calo del 20% rispetto al mese corrente (${euro(am.lordo)}) porta gli incassi a <b>${euro(dropRev)}</b> (<b>−${euro(loss)}</b>).${newBal !== null ? ` La liquidità stimata a 30 giorni scenderebbe a <b class="${newBal < 0 ? 'text-red-300' : 'text-emerald-300'}">${euro(newBal)}</b>.` : ''}`,
+          'Incasso mese × 0,80; ΔLiquidità = Saldo previsto 30gg − (Incasso × 0,20)',
+          missing
+        );
+      } else if (key === 'heaviest_loan') {
+        const debts = (pf.items || []).filter(x => x.active !== false && x.type === 'debt').map(x => ({ ...x, m: pfMonthly(x) })).sort((a, b) => b.m - a.m);
+        if (!debts.length) missing.push('nessun mutuo o finanziamento registrato in Personal & Business');
+        html = v19BuildAnswer(
+          'Finanziamento più pesante',
+          debts.length
+            ? `Il più pesante è <b>${escapeHtml(debts[0].name)}</b>: <b>${euro(debts[0].m)}</b>/mese${debts[0].balance > 0 ? ` (debito residuo: ${euro(debts[0].balance)})` : ''}.`
+            : 'Non ci sono ancora finanziamenti o mutui inseriti nella sezione Personal & Business.',
+          'Ordinamento decrescente della rata mensile normalizzata (type = debt)',
+          missing
+        );
+      } else if (key === 'owner_transfer') {
+        missing.push('saldo bancario aziendale aggiornato','scadenze aziendali complete e pagamenti già effettuati','accantonamento fiscale e contributivo verificato','margine operativo al netto di personale, utenze e costi non registrati');
+        html = v19BuildAnswer(
+          'Quanto posso trasferire dalla pizzeria al conto personale?',
+          'Non propongo una cifra automatica né una percentuale fissa. Il trasferimento va deciso solo dopo aver verificato la liquidità aziendale reale, gli impegni in scadenza, i pagamenti già effettuati e gli accantonamenti fiscali. Il fatturato e il netto contanti della giornata non equivalgono a denaro libero.',
+          'Trasferibile = liquidità reale − impegni non pagati − riserva operativa − imposte/contributi verificati',
+          missing
+        );
+      }
+      box.innerHTML = html;
+    }
+
+    function v19AskCoachFree() {
+      const q = String(document.getElementById('v19-ask-input')?.value || '').toLowerCase();
+      if (!q.trim()) return;
+      if (q.includes('spend')) return v19AskCoach('spend');
+      if (q.includes('accanton') || q.includes('settiman')) return v19AskCoach('save_week');
+      if (q.includes('pagament') || q.includes('scadenz') || q.includes('30')) return v19AskCoach('due_30');
+      if (q.includes('aument') || q.includes('rincar') || q.includes('prezz')) return v19AskCoach('increased');
+      if (q.includes('20%') || q.includes('meno') || q.includes('calo')) return v19AskCoach('drop_20');
+      if (q.includes('mutu') || q.includes('finanziament') || q.includes('debit')) return v19AskCoach('heaviest_loan');
+      if (q.includes('trasfer') || q.includes('personale') || q.includes('stipend')) return v19AskCoach('owner_transfer');
+      return v19AskCoach('net_left');
+    }
+
+    // Hook Agenda into backup payload & restore
+    const _v19OrigBuildBackup = buildBackupPayload;
+    buildBackupPayload = function() {
+      const p = _v19OrigBuildBackup();
+      p.data.settings = p.data.settings || {};
+      p.data.settings.personalAgendaV21 = agRead(); p.data.settings.personalAgendaV20 = agRead(); p.data.settings.personalAgendaV19 = agRead(); p.data.settings.commanderAgendaV19 = agRead();
+      return p;
+    };
+    const _v19OrigApplyBackup = applyBackupPayload;
+    applyBackupPayload = async function(payload) {
+      const res = await _v19OrigApplyBackup(payload);
+      const restoredAgenda=payload?.data?.settings?.personalAgendaV21 ?? payload?.data?.settings?.personalAgendaV20 ?? payload?.data?.settings?.personalAgendaV19 ?? payload?.data?.settings?.commanderAgendaV19;
+      if (Array.isArray(restoredAgenda)) {
+        agSave(restoredAgenda);
+        agRender();
+      }
+      return res;
+    };
+
+    // Hook into switchCmdTab to auto-render forecasts and agenda
+    const _v19OrigSwitchCmdTab = switchCmdTab;
+    switchCmdTab = function(tab) {
+      _v19OrigSwitchCmdTab(tab);
+      if (tab === 'ask') v19RenderForecasts();
+      if (tab === 'agenda') agRender();
+    };
+
+    // V21: move the existing Agenda pane into its own page (single DOM instance, no duplicate IDs).
+    document.addEventListener('DOMContentLoaded',()=>{
+      const pane=document.getElementById('cmd-pane-agenda'),host=document.getElementById('agenda-v21-host');
+      if(pane&&host){pane.classList.add('active');pane.classList.remove('cmd-pane');host.appendChild(pane);}
+      const navAgenda=document.getElementById('btn-agenda');if(navAgenda)navAgenda.setAttribute('aria-label','Apri Agenda personale');
+      const search=document.getElementById('ag-search-v21');if(search)search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';agRender();}});
+      agRender();
+    });
+
+    // Init agenda date to today
+    try {
+      const agDateEl = document.getElementById('ag-date');
+      if (agDateEl && !agDateEl.value) agDateEl.value = toISODate(new Date());
+      agRender();
+      agCheckAndNotify();
+      v19RenderForecasts();
+    } catch (_) {}
+
+  </script>
+
+
+<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 </body>
 </html>
