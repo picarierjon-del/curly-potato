@@ -6059,6 +6059,7 @@
               ${x.effectiveDate === todayStr && !x.done ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black">OGGI</span>' : ''}
             </div>
             <div class="text-[10px] text-slate-300 mt-1">${escapeHtml(x.effectiveDate)}${x.time ? ' · ' + escapeHtml(x.time) : ''}${x.repeat && x.repeat !== 'none' ? ' · ' + escapeHtml(x.repeat) : ''}${x.remindDays > 0 ? ' · avviso -' + x.remindDays + 'gg' : ''}</div>
+            ${x.category === 'Compleanno' && !x.done ? (() => { const days = dayDelta(x.effectiveDate, todayStr); const label = days === 0 ? '🎂 OGGI È IL COMPLEANNO!' : days === 1 ? '🎂 Manca 1 giorno al compleanno' : `🎂 Mancano ${days} giorni al compleanno`; return `<div class="inline-flex mt-1.5 px-2 py-1 rounded-lg bg-pink-500/15 border border-pink-300/20 text-pink-200 text-[10px] font-black">${label}</div>`; })() : ''}
             ${x.note ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(x.note)}</div>` : ''}
             ${!x.done ? `<div class="flex flex-wrap gap-2 mt-1.5 text-[9px]">
               <button type="button" onclick="agPostpone('${escapeHtml(x.id)}', 1)" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">+1 gg</button>
@@ -6268,7 +6269,7 @@
       const items = agRead().filter(x => !x.done);
       if (!items.length) { alert('Nessun impegno attivo da esportare.'); return; }
       const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
-      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Commander Elite Pro V21.1 Ammiraglio Final Integrity//Agenda//IT'];
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Commander Elite Pro V21.2 Ammiraglio Final Integrity//Agenda//IT'];
       items.forEach(x => {
         const dt = String(x.date || '').replace(/-/g, '');
         if (!/^\d{8}$/.test(dt)) return;
