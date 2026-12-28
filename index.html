@@ -282,6 +282,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 <style id="ks-v23-styles">
   .ks-shell { background: linear-gradient(145deg, #0b1220, #132038); color: #f8fafc; border: 1px solid #263d62; border-top: 4px solid #f59e0b; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 14px 32px rgba(2,6,23,.28); }
   .ks-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .ks-tabs > .ks-tab { flex: 0 0 auto; position: relative; z-index: 1; pointer-events: auto; touch-action: pan-x; }
   .ks-tab { white-space: nowrap; padding: 9px 12px; border-radius: 10px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; background: rgba(255,255,255,.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
   .ks-tab.active { background: #f59e0b; color: #0f172a; border-color: #fbbf24; }
   .ks-pane { display: none; }
@@ -7660,11 +7661,23 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   function switchTab(tab) {
-    document.querySelectorAll('.ks-tab').forEach(b => b.classList.toggle('active', b.dataset.ksTab === tab));
-    document.querySelectorAll('.ks-pane').forEach(p => p.classList.remove('active'));
+    const allowed = ['cc','ledger','radar','whatif','shield','recon','alerts','report','master'];
+    if (!allowed.includes(tab)) return false;
     const el = document.getElementById('ks-pane-' + tab);
-    if (el) el.classList.add('active');
+    if (!el) return false;
+    document.querySelectorAll('#ks-v23-suite .ks-tab').forEach(b => {
+      const active = b.dataset.ksTab === tab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    document.querySelectorAll('#ks-v23-suite .ks-pane').forEach(p => {
+      const active = p === el;
+      p.classList.toggle('active', active);
+      p.setAttribute('aria-hidden', active ? 'false' : 'true');
+    });
     refreshAll();
+    return true;
   }
 
   function refreshAll() {
@@ -7696,7 +7709,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     if (document.getElementById('ks-r-draw') && r.draw != null) document.getElementById('ks-r-draw').value = r.draw;
     refreshAll();
   });
-  window.KS = { summary: computeDebtSummary, refreshAll, syncFromLegacy, addLedgerEntry, reverseEntry };
+  // API già esposta sopra: non sovrascrivere window.KS, altrimenti si perdono switchTab e gli altri comandi.
 })();
 </script>
 
