@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite Pro V21 Ammiraglio Definitiva</title>
+  <title>Commander Elite Pro V21.1 Ammiraglio Final Integrity</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -107,7 +107,92 @@
     .coach-acc > summary::-webkit-details-marker { display: none; }
     .coach-acc > summary::after { content: '▾'; font-size: 14px; opacity: .75; transition: transform .15s; }
     .coach-acc[open] > summary::after { transform: rotate(180deg); }
-  </style>
+
+    /* V21.1 FINAL INTEGRITY — contrasto, leggibilità e navigazione mobile */
+    #page-agenda #agenda-v21-host #cmd-pane-agenda {
+      background: #ecfdf5 !important; color: #0f172a !important;
+      border: 1px solid #6ee7b7 !important; border-radius: 20px !important;
+      padding: 16px !important;
+    }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda h4,
+    #page-agenda #agenda-v21-host #cmd-pane-agenda label,
+    #page-agenda #agenda-v21-host #cmd-pane-agenda p { color: #064e3b !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .text-white { color: #0f172a !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .text-emerald-300 { color: #047857 !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .text-emerald-200 { color: #065f46 !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .text-slate-400,
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .text-slate-500 { color: #475569 !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda input,
+    #page-agenda #agenda-v21-host #cmd-pane-agenda select { color: #0f172a !important; background-color: #fff !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda input::placeholder { color: #64748b !important; opacity: 1 !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda .bg-white\/5 { background: rgba(255,255,255,.82) !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list { color: #0f172a !important; }
+    #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list .text-slate-300,
+    #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list .text-slate-400 { color: #475569 !important; }
+    .nav-bottom { padding: 10px 4px calc(10px + env(safe-area-inset-bottom)) !important; }
+    .nav-item { min-width: 0 !important; flex: 1 1 0 !important; padding: 2px 1px !important; font-size: 9px !important; font-weight: 800 !important; letter-spacing: .25px !important; }
+    #page-agenda .card label { color: #334155 !important; }
+    #page-agenda .card p { line-height: 1.55; }
+    @media (max-width: 640px) {
+      #page-agenda .card { padding: 1.1rem !important; }
+      #page-agenda h2 { font-size: 1.35rem !important; line-height: 1.3 !important; }
+      .nav-item { font-size: 8px !important; }
+    }
+  
+    /* V21.1 FINAL READABILITY PASS — controlli uniformi e contrasto WCAG */
+    #coach-household-finance input,
+    #coach-household-finance select,
+    #coach-household-finance textarea,
+    select {
+      color: #0f172a !important;
+      -webkit-text-fill-color: #0f172a !important;
+      background-color: #ffffff !important;
+      color-scheme: light;
+      opacity: 1 !important;
+    }
+    #coach-household-finance input::placeholder,
+    #coach-household-finance textarea::placeholder,
+    input::placeholder,
+    textarea::placeholder {
+      color: #64748b !important;
+      -webkit-text-fill-color: #64748b !important;
+      opacity: 1 !important;
+    }
+    #coach-household-finance select option,
+    select option {
+      color: #0f172a !important;
+      background: #ffffff !important;
+    }
+    #coach-household-finance input:focus,
+    #coach-household-finance select:focus,
+    #coach-household-finance textarea:focus,
+    select:focus {
+      border-color: #2563eb !important;
+      outline: 3px solid rgba(37,99,235,.22) !important;
+      outline-offset: 1px;
+    }
+    /* Header compatto: evita che il nome versione vada a capo su iPhone */
+    header > div:first-child { min-width: 0; flex: 1 1 auto; }
+    header h1 {
+      min-width: 0;
+      font-size: clamp(13px, 3.8vw, 18px) !important;
+      line-height: 1.15 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header h1 span:last-child {
+      font-size: 9px !important;
+      letter-spacing: 0 !important;
+      white-space: nowrap;
+    }
+    @media (max-width: 430px) {
+      header h1 span:last-child { display: none !important; }
+      header { gap: 8px; padding: 12px !important; }
+      .nav-bottom { min-height: 64px; }
+      .nav-item { line-height: 1.15; }
+    }
+</style>
 </head>
 <body>
 
@@ -118,7 +203,7 @@
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V21 AMMIRAGLIO DEFINITIVA</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V21.1 AMMIRAGLIO FINAL INTEGRITY</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -130,7 +215,7 @@
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V21 AMMIRAGLIO DEFINITIVA</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V21.1 AMMIRAGLIO FINAL INTEGRITY</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -555,6 +640,12 @@
         </div>
       </div>
 
+      <div class="card no-print border-l-4 border-emerald-600">
+        <h3 class="font-black text-xs uppercase text-slate-700 mb-2">Diagnostica Admiral Final Integrity</h3>
+        <p class="text-[11px] text-slate-500 mb-3">Controlla identificativi, pagine, pulsanti, Agenda, Personal Finance e schema backup.</p>
+        <button type="button" onclick="runAdmiralDiagnosticsUI()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3 rounded-xl font-black uppercase text-xs">Esegui controllo integrità</button>
+        <div id="admiral-diagnostics-result" class="mt-3 text-xs space-y-2" aria-live="polite"></div>
+      </div>
       <div id="area-stampa" class="no-print"></div>
     </section>
 
@@ -643,7 +734,7 @@
       <div class="card bg-slate-900 text-white border-t-4 border-indigo-500 shadow-2xl mb-6" id="commander-v16-suite">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V21 Ammiraglio Definitiva · Master Edition</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-indigo-300">V21.1 Ammiraglio Final Integrity · Master Edition</p>
             <h3 class="text-base font-black text-white">Centro Decisionale Unificato</h3>
           </div>
           <span id="cmd-health-badge" class="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Salute: --/100</span>
@@ -1031,6 +1122,7 @@
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Obiettivo fondo emergenza (mesi)</label><input id="pf-emergency-months" type="number" min="1" max="24" step="1" value="3" class="!p-2 mt-1 text-sm"></div>
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Spese variabili personali mensili (€)</label><input id="pf-variable-personal" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Inserisci importo verificato"></div>
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Liquidità personale disponibile (€)</label><input id="pf-cash-personal" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Saldo effettivo aggiornato"></div>
+            <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Entrate mensili attività verificate (€)</label><input id="pf-business-income-monthly" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Media mensile effettivamente incassata"></div>
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Spese variabili attività mensili (€)</label><input id="pf-variable-business" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Inserisci importo verificato"></div>
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Liquidità attività disponibile (€)</label><input id="pf-cash-business" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Saldo effettivo aggiornato"></div>
             <div class="rounded-xl bg-white/5 p-3"><label class="text-[10px] font-bold text-slate-300">Accantonamento fiscale mensile verificato (€)</label><input id="pf-tax-monthly" type="number" min="0" step="0.01" class="!p-2 mt-1 text-sm" placeholder="Solo dato confermato dal commercialista"></div>
@@ -1158,7 +1250,7 @@
 
     <section id="page-agenda" class="page">
       <div class="card bg-gradient-to-r from-slate-900 to-emerald-950 border-none text-white">
-        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-300">V21 · Agenda autonoma</p>
+        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-300">V21.1 · Agenda autonoma</p>
         <h2 class="text-2xl font-black mt-1">Impegni, scadenze, rinnovi e compleanni</h2>
         <div class="grid grid-cols-3 gap-2 mt-4">
           <div class="rounded-xl bg-white/10 p-3"><div class="text-[9px] uppercase text-slate-300">In ritardo</div><b id="ag-kpi-overdue" class="text-xl text-rose-300">0</b></div>
@@ -1172,6 +1264,7 @@
           <input id="ag-search-v21" type="search" placeholder="Titolo, categoria o note…" class="!w-full sm:!w-64 !p-2 text-sm" oninput="agRender()">
         </div>
         <p class="text-[10px] text-slate-500 mt-2">La scheda Agenda utilizza gli stessi dati e le stesse funzioni già presenti nel Coach: nessun archivio duplicato.</p>
+        <button type="button" onclick="agExportICS()" class="mt-3 bg-slate-900 hover:bg-slate-800 text-white px-4 py-3 rounded-xl text-xs font-black uppercase">Esporta Agenda in Calendario (.ICS)</button>
       </div>
       <div id="agenda-v21-host" class="space-y-3"></div>
     </section>
@@ -4446,7 +4539,8 @@
   </div>
   ${reportEl.outerHTML}
 
-<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
 </body>
 </html>`;
 
@@ -4825,7 +4919,8 @@
       }
     });
   <\/script>
-<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
 </body>
 </html>`);
       win.document.close();
@@ -5689,7 +5784,7 @@
       const personal=active.filter(x=>x.scope==='personal'), business=active.filter(x=>x.scope==='business');
       const personalMonthly=personal.reduce((a,x)=>a+monthly(x),0), businessMonthly=business.reduce((a,x)=>a+monthly(x),0);
       const cfg=d.cfg||{}, val=k=>cfg[k]===undefined||cfg[k]===null||cfg[k]===''?null:Math.max(0,cents(cfg[k]));
-      const variablePersonal=val('variablePersonal'), variableBusiness=val('variableBusiness'), cashPersonal=val('cashPersonal'), cashBusiness=val('cashBusiness'), taxMonthly=val('taxMonthly');
+      const variablePersonal=val('variablePersonal'), variableBusiness=val('variableBusiness'), businessIncomeMonthly=val('businessIncomeMonthly'), cashPersonal=val('cashPersonal'), cashBusiness=val('cashBusiness'), taxMonthly=val('taxMonthly');
       const due=[]; const horizon=new Date(today);horizon.setDate(horizon.getDate()+90);
       for(const x of active){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.next||'')))continue;let dt=new Date(x.next+'T12:00:00');const end=x.end?new Date(x.end+'T12:00:00'):null;const step={monthly:1,bimonthly:2,quarterly:3,semiannual:6,annual:12}[x.frequency]||0;let guard=0;
         while(dt>=today&&dt<=horizon&&(!end||dt<=end)&&guard++<100){due.push({id:x.id,name:x.name,scope:x.scope,amount:cents(x.amount),date:iso(dt),days:Math.round((dt-today)/86400000),frequency:x.frequency});if(!step)break;const day=dt.getDate(),m=dt.getMonth()+step,y=dt.getFullYear()+Math.floor(m/12),mm=m%12;dt.setDate(1);dt.setFullYear(y,mm,1);dt.setDate(Math.min(day,new Date(y,mm+1,0).getDate()));}}
@@ -5698,12 +5793,12 @@
       const emergencyMonths=Math.max(1,Math.min(24,Number(cfg.emergencyMonths)||3));
       const emergencyTarget=Math.round(personalMonthly*emergencyMonths), currentEmergency=val('emergencyCurrent')||0, emergencyGap=Math.max(0,emergencyTarget-currentEmergency);
       const personalMargin=variablePersonal===null||taxMonthly===null?null:monthlyIn-personalMonthly-variablePersonal-taxMonthly;
-      const businessMargin=variableBusiness===null?null:-businessMonthly-variableBusiness;
+      const businessMargin=businessIncomeMonthly===null||variableBusiness===null?null:businessIncomeMonthly-businessMonthly-variableBusiness;
       const personalReserve=personalMargin===null||cashPersonal===null?null:Math.max(0,Math.min(personalMargin,cashPersonal-due30('personal')));
       const businessReserve=businessMargin===null||cashBusiness===null?null:Math.max(0,Math.min(businessMargin,cashBusiness-due30('business')));
       const suggestion=personalReserve===null?null:Math.max(0,Math.min(personalReserve,emergencyGap));
-      const missing=[];if(variablePersonal===null)missing.push('spese variabili personali');if(taxMonthly===null)missing.push('accantonamento fiscale verificato');if(cashPersonal===null)missing.push('liquidità personale aggiornata');if(variableBusiness===null)missing.push('spese variabili aziendali');if(cashBusiness===null)missing.push('liquidità aziendale aggiornata');
-      return {inc90:money(inc90),monthlyIn:money(monthlyIn),recentCount:recent.length,personalMonthly:money(personalMonthly),businessMonthly:money(businessMonthly),variablePersonal:variablePersonal===null?null:money(variablePersonal),variableBusiness:variableBusiness===null?null:money(variableBusiness),taxMonthly:taxMonthly===null?null:money(taxMonthly),cashPersonal:cashPersonal===null?null:money(cashPersonal),cashBusiness:cashBusiness===null?null:money(cashBusiness),personalMargin:personalMargin===null?null:money(personalMargin),businessMargin:businessMargin===null?null:money(businessMargin),due:due.map(x=>({...x,amount:money(x.amount)})),due30Personal:money(due30('personal')),due30Business:money(due30('business')),emergencyTarget:money(emergencyTarget),currentEmergency:money(currentEmergency),emergencyGap:money(emergencyGap),personalReserve:personalReserve===null?null:money(personalReserve),businessReserve:businessReserve===null?null:money(businessReserve),suggestion:suggestion===null?null:money(suggestion),missing};
+      const missing=[];if(variablePersonal===null)missing.push('spese variabili personali');if(taxMonthly===null)missing.push('accantonamento fiscale verificato');if(cashPersonal===null)missing.push('liquidità personale aggiornata');if(businessIncomeMonthly===null)missing.push('entrate mensili aziendali verificate');if(variableBusiness===null)missing.push('spese variabili aziendali');if(cashBusiness===null)missing.push('liquidità aziendale aggiornata');
+      return {inc90:money(inc90),monthlyIn:money(monthlyIn),recentCount:recent.length,personalMonthly:money(personalMonthly),businessMonthly:money(businessMonthly),variablePersonal:variablePersonal===null?null:money(variablePersonal),variableBusiness:variableBusiness===null?null:money(variableBusiness),businessIncomeMonthly:businessIncomeMonthly===null?null:money(businessIncomeMonthly),taxMonthly:taxMonthly===null?null:money(taxMonthly),cashPersonal:cashPersonal===null?null:money(cashPersonal),cashBusiness:cashBusiness===null?null:money(cashBusiness),personalMargin:personalMargin===null?null:money(personalMargin),businessMargin:businessMargin===null?null:money(businessMargin),due:due.map(x=>({...x,amount:money(x.amount)})),due30Personal:money(due30('personal')),due30Business:money(due30('business')),emergencyTarget:money(emergencyTarget),currentEmergency:money(currentEmergency),emergencyGap:money(emergencyGap),personalReserve:personalReserve===null?null:money(personalReserve),businessReserve:businessReserve===null?null:money(businessReserve),suggestion:suggestion===null?null:money(suggestion),missing};
     }
     function pfRender(){
       const d=pfRead(),m=pfCalculate(d),fmt=pfMoney,set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
@@ -5712,15 +5807,15 @@
       const list=document.getElementById('pf-items-list');if(list)list.innerHTML=d.items.slice().sort((a,b)=>String(a.next||'9999').localeCompare(String(b.next||'9999'))).map(x=>`<div class="border-b border-white/10 py-2 ${x.active===false?'opacity-50':''}"><div class="flex items-start justify-between gap-2"><span><b>${escapeHtml(x.name)}</b> <small class="text-slate-400">${x.scope==='business'?'Attività':'Famiglia'} · ${x.type==='debt'?'Mutuo / finanziamento':x.type==='asset'?'Bene':'Uscita ricorrente'}</small><br><span>${fmt(x.amount)} · ${{monthly:'mensile',bimonthly:'ogni 2 mesi',quarterly:'trimestrale',semiannual:'semestrale',annual:'annuale',oneoff:'una tantum'}[x.frequency]||''}${x.next?' · prossima: '+escapeHtml(x.next):''}${x.end?' · fine: '+escapeHtml(x.end):''}${x.balance>0?' · residuo: '+fmt(x.balance):''}${x.provider?' · '+escapeHtml(x.provider):''}</span></span><span class="flex flex-col gap-1 text-right shrink-0"><button type="button" onclick="pfEditItem('${escapeHtml(x.id)}')" class="text-amber-300 underline">Modifica</button><button type="button" onclick="pfToggleItem('${escapeHtml(x.id)}')" class="text-slate-300 underline">${x.active===false?'Riattiva':'Disattiva'}</button><button type="button" onclick="pfDeleteItem('${escapeHtml(x.id)}')" class="text-red-300 underline">Elimina</button></span></div></div>`).join('')||'Nessuna voce registrata.';
       const advice=document.getElementById('pf-advice');if(advice){const lines=[];lines.push(`<p>Entrate effettivamente registrate negli ultimi 90 giorni: <b>${fmt(m.inc90)}</b> (media mensile ${fmt(m.monthlyIn)}). Sono inclusi soltanto incassi registrati; affitti attesi e fatturato non incassato non vengono conteggiati.</p>`);lines.push(`<p>Impegni ricorrenti mensili: famiglia ${fmt(m.personalMonthly)} · attività ${fmt(m.businessMonthly)}. Scadenze nei prossimi 30 giorni: famiglia ${fmt(m.due30Personal)} · attività ${fmt(m.due30Business)}.</p>`);if(m.suggestion===null)lines.push(`<p class="text-amber-200"><b>Accantonamento non calcolabile.</b> Mancano: ${m.missing.map(escapeHtml).join(', ')}. Inserisci dati reali prima di decidere trasferimenti o riserve.</p>`);else if(m.suggestion<=0)lines.push('<p class="text-amber-200">Nessun accantonamento personale suggerito: il margine verificabile o la liquidità libera non coprono un ulteriore accantonamento.</p>');else lines.push(`<p class="text-emerald-200">Accantonamento personale massimo prudenziale calcolato: <b>${fmt(m.suggestion)}/mese</b>, limitato dal margine dopo impegni, variabili, imposte inserite, liquidità disponibile al netto delle scadenze a 30 giorni e fondo emergenza ancora da completare.</p>`);lines.push(`<p>Margine aziendale indicativo: ${m.businessReserve===null?'non calcolabile: servono spese variabili e liquidità aziendale':fmt(m.businessReserve)}. Non viene sommato al reddito personale.</p>`);lines.push('<p class="text-slate-400">Il risultato è una stima gestionale sui dati inseriti, non saldo bancario, utile netto o calcolo fiscale. Non registra pagamenti e non autorizza automaticamente trasferimenti.</p>');advice.innerHTML=lines.join('');}
     }
-    function pfSaveCfg(){const d=pfRead(),read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==''?Math.max(0,Number(String(e.value).replace(',','.'))):null;};d.cfg={...d.cfg,ownerTransfer:read('pf-owner-transfer'),rentExpected:read('pf-rent-expected'),emergencyCurrent:read('pf-emergency-current')??0,emergencyMonths:Math.max(1,Math.min(24,read('pf-emergency-months')||3)),variablePersonal:read('pf-variable-personal'),cashPersonal:read('pf-cash-personal'),variableBusiness:read('pf-variable-business'),cashBusiness:read('pf-cash-business'),taxMonthly:read('pf-tax-monthly')};pfSave(d);pfRender();}
-    ['pf-owner-transfer','pf-rent-expected','pf-emergency-current','pf-emergency-months','pf-variable-personal','pf-cash-personal','pf-variable-business','pf-cash-business','pf-tax-monthly'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',pfSaveCfg);});
+    function pfSaveCfg(){const d=pfRead(),read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==''?Math.max(0,Number(String(e.value).replace(',','.'))):null;};d.cfg={...d.cfg,ownerTransfer:read('pf-owner-transfer'),rentExpected:read('pf-rent-expected'),emergencyCurrent:read('pf-emergency-current')??0,emergencyMonths:Math.max(1,Math.min(24,read('pf-emergency-months')||3)),variablePersonal:read('pf-variable-personal'),cashPersonal:read('pf-cash-personal'),businessIncomeMonthly:read('pf-business-income-monthly'),variableBusiness:read('pf-variable-business'),cashBusiness:read('pf-cash-business'),taxMonthly:read('pf-tax-monthly')};pfSave(d);pfRender();}
+    ['pf-owner-transfer','pf-rent-expected','pf-emergency-current','pf-emergency-months','pf-variable-personal','pf-cash-personal','pf-business-income-monthly','pf-variable-business','pf-cash-business','pf-tax-monthly'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',pfSaveCfg);});
     const _pfBuildBackup=buildBackupPayload;buildBackupPayload=function(){const p=_pfBuildBackup();p.data.settings=p.data.settings||{};p.data.settings.personalFinanceV18=pfRead();return p;};
     const _pfApplyBackup=applyBackupPayload;applyBackupPayload=async function(payload){const result=await _pfApplyBackup(payload);const x=payload?.data?.settings?.personalFinanceV18;if(x&&typeof x==='object'&&Array.isArray(x.incomes)&&Array.isArray(x.items))pfSave(x);pfRender();return result;};
     window.__COMMANDER_PERSONAL_FINANCE_TEST__={read:pfRead,render:pfRender,monthly:pfMonthly,calculate:pfCalculate,addIncome:pfAddIncome,editIncome:pfEditIncome,addItem:pfAddItem,editItem:pfEditItem,backup:()=>buildBackupPayload(),version:'21.0'};
-    document.addEventListener('DOMContentLoaded',()=>{const date=document.getElementById('pf-income-date'),next=document.getElementById('pf-item-next');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);if(next&&!next.value)next.value=new Date().toISOString().slice(0,10);const d=pfRead(),pairs=[['ownerTransfer','pf-owner-transfer'],['rentExpected','pf-rent-expected'],['emergencyCurrent','pf-emergency-current'],['emergencyMonths','pf-emergency-months'],['variablePersonal','pf-variable-personal'],['cashPersonal','pf-cash-personal'],['variableBusiness','pf-variable-business'],['cashBusiness','pf-cash-business'],['taxMonthly','pf-tax-monthly']];pairs.forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d.cfg[k]!==undefined&&d.cfg[k]!==null)el.value=d.cfg[k];});pfRender();});
+    document.addEventListener('DOMContentLoaded',()=>{const date=document.getElementById('pf-income-date'),next=document.getElementById('pf-item-next');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);if(next&&!next.value)next.value=new Date().toISOString().slice(0,10);const d=pfRead();let migrated=false;try{const legacy=JSON.parse(localStorage.getItem('ce_pf_v20_1_extra')||'{}'),map={'pf-owner-transfer':'ownerTransfer','pf-rent-expected':'rentExpected','pf-emergency-current':'emergencyCurrent','pf-emergency-months':'emergencyMonths','pf-variable-personal':'variablePersonal','pf-cash-personal':'cashPersonal','pf-variable-business':'variableBusiness','pf-cash-business':'cashBusiness','pf-tax-monthly':'taxMonthly'};Object.entries(map).forEach(([id,key])=>{if((d.cfg[key]===undefined||d.cfg[key]===null||d.cfg[key]==='')&&legacy[id]!==undefined&&legacy[id]!==''){const n=Number(String(legacy[id]).replace(',','.'));if(Number.isFinite(n)&&n>=0){d.cfg[key]=n;migrated=true;}}});}catch(e){console.warn('Migrazione campi V20.1:',e);}if(migrated)pfSave(d);const pairs=[['ownerTransfer','pf-owner-transfer'],['rentExpected','pf-rent-expected'],['emergencyCurrent','pf-emergency-current'],['emergencyMonths','pf-emergency-months'],['variablePersonal','pf-variable-personal'],['cashPersonal','pf-cash-personal'],['businessIncomeMonthly','pf-business-income-monthly'],['variableBusiness','pf-variable-business'],['cashBusiness','pf-cash-business'],['taxMonthly','pf-tax-monthly']];pairs.forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d.cfg[k]!==undefined&&d.cfg[k]!==null)el.value=d.cfg[k];});pfRender();});
 
 
-    /* ==================== V21 AMMIRAGLIO DEFINITIVA ENGINE ==================== */
+    /* ==================== V21.1 AMMIRAGLIO FINAL INTEGRITY ENGINE ==================== */
     const LS_AGENDA_V19 = 'ce_personal_agenda_v19';
 
     function agRead() {
@@ -5838,18 +5933,20 @@
     }
     function agNextDate(item, todayStr) {
       if (!item.repeat || item.repeat === 'none' || item.date >= todayStr) return item.date;
-      let d = new Date(item.date + 'T12:00:00');
+      const base = new Date(item.date + 'T12:00:00');
       const today = new Date(todayStr + 'T12:00:00');
-      let guard = 0;
-      while (d < today && guard < 120) {
+      const anchorDay = base.getDate();
+      let d = new Date(base), guard = 0;
+      while (d < today && guard++ < 1200) {
         if (item.repeat === 'annual' || item.repeat === 'monthly') {
-          const day=d.getDate(), months=item.repeat==='annual'?12:1, targetMonth=d.getMonth()+months;
-          const targetYear=d.getFullYear()+Math.floor(targetMonth/12), normalizedMonth=targetMonth%12;
-          d.setDate(1); d.setFullYear(targetYear,normalizedMonth,1);
-          d.setDate(Math.min(day,new Date(targetYear,normalizedMonth+1,0).getDate()));
-        } else if (item.repeat === 'weekly') d.setDate(d.getDate() + 7);
-        else break;
-        guard++;
+          const months = item.repeat === 'annual' ? 12 : 1;
+          const targetMonthIndex = d.getFullYear() * 12 + d.getMonth() + months;
+          const targetYear = Math.floor(targetMonthIndex / 12);
+          const targetMonth = targetMonthIndex % 12;
+          d = new Date(targetYear, targetMonth, Math.min(anchorDay, new Date(targetYear, targetMonth + 1, 0).getDate()), 12);
+        } else if (item.repeat === 'weekly') {
+          d.setDate(d.getDate() + 7);
+        } else break;
       }
       return toISODate(d);
     }
@@ -6143,6 +6240,32 @@
       return res;
     };
 
+    function agExportICS() {
+      const items = agRead().filter(x => !x.done);
+      if (!items.length) { alert('Nessun impegno attivo da esportare.'); return; }
+      const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Commander Elite Pro V21.1 Ammiraglio Final Integrity//Agenda//IT'];
+      items.forEach(x => {
+        const dt = String(x.date || '').replace(/-/g, '');
+        if (!/^\d{8}$/.test(dt)) return;
+        const tm = x.time ? x.time.replace(':', '') + '00' : '';
+        lines.push('BEGIN:VEVENT');
+        lines.push('UID:' + esc(x.id) + '@commander-elite');
+        lines.push(tm ? ('DTSTART:' + dt + 'T' + tm) : ('DTSTART;VALUE=DATE:' + dt));
+        lines.push('SUMMARY:' + esc('[' + (x.category || 'Impegno') + '] ' + x.title));
+        if (x.note) lines.push('DESCRIPTION:' + esc(x.note));
+        if (x.repeat === 'annual') lines.push('RRULE:FREQ=YEARLY');
+        else if (x.repeat === 'monthly') lines.push('RRULE:FREQ=MONTHLY');
+        else if (x.repeat === 'weekly') lines.push('RRULE:FREQ=WEEKLY');
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'commander_agenda_v21_1.ics'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     // Hook into switchCmdTab to auto-render forecasts and agenda
     const _v19OrigSwitchCmdTab = switchCmdTab;
     switchCmdTab = function(tab) {
@@ -6151,7 +6274,7 @@
       if (tab === 'agenda') agRender();
     };
 
-    // V21: move the existing Agenda pane into its own page (single DOM instance, no duplicate IDs).
+    // V21.1: move the existing Agenda pane into its own page (single DOM instance, no duplicate IDs).
     document.addEventListener('DOMContentLoaded',()=>{
       const pane=document.getElementById('cmd-pane-agenda'),host=document.getElementById('agenda-v21-host');
       if(pane&&host){pane.classList.add('active');pane.classList.remove('cmd-pane');host.appendChild(pane);}
@@ -6169,9 +6292,44 @@
       v19RenderForecasts();
     } catch (_) {}
 
+
+    /* V21.1 AMMIRAGLIO FINAL INTEGRITY — diagnostica unica */
+    window.runAdmiralDiagnosticsUI = function() {
+      const out=document.getElementById('admiral-diagnostics-result');
+      const results=window.admiralRunSelfCheck();
+      if(out)out.innerHTML=results.map(x=>`<div class="flex items-start justify-between gap-3 border-b border-slate-100 py-2"><b class="${x.ok?'text-emerald-700':'text-red-700'}">${x.ok?'✓':'✕'} ${escapeHtml(x.name)}</b><span class="text-right text-slate-600">${escapeHtml(x.detail)}</span></div>`).join('');
+      return results;
+    };
+    window.admiralRunSelfCheck = function() {
+      const checks = [];
+      const ids = Array.from(document.querySelectorAll('[id]')).map(el => el.id);
+      const dupIds = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+      checks.push({name:'ID HTML univoci',ok:dupIds.length===0,detail:dupIds.length?'Duplicati: '+dupIds.join(', '):ids.length+' ID univoci'});
+      const pages=['oggi','magazzino','coach','agenda','riepilogo','stampa'];
+      const missingPages=pages.filter(p=>!document.getElementById('page-'+p));
+      checks.push({name:'Pagine e navigazione',ok:missingPages.length===0,detail:missingPages.length?'Mancanti: '+missingPages.join(', '):pages.length+'/6 pagine presenti'});
+      const agendaFns=['agRead','agAdd','agRender','agExportICS','agNextDate','agSave'];
+      const missingFns=agendaFns.filter(fn=>typeof window[fn]!=='function');
+      checks.push({name:'Motore Agenda e calendario ICS',ok:missingFns.length===0,detail:missingFns.length?'Funzioni mancanti: '+missingFns.join(', '):'Funzioni principali attive'});
+      const navIds=['btn-oggi','btn-magazzino','btn-agenda','btn-coach','btn-riepilogo','btn-stampa'];
+      const missingNav=navIds.filter(id=>!document.getElementById(id));
+      checks.push({name:'Pulsanti navigazione',ok:missingNav.length===0,detail:missingNav.length?'Pulsanti mancanti: '+missingNav.join(', '):'6 pulsanti presenti'});
+      const payload=typeof buildBackupPayload==='function'?buildBackupPayload():null;
+      const valid=payload&&typeof validateBackupPayload==='function'?validateBackupPayload(payload):{ok:false,msg:'Backup non disponibile'};
+      checks.push({name:'Integrità backup JSON',ok:!!valid.ok,detail:valid.ok?'Schema backup valido ('+(payload.meta&&payload.meta.version||MASTER_EDITION)+')':(valid.msg||'Errore schema')});
+      const pf=window.__COMMANDER_PERSONAL_FINANCE_TEST__;
+      checks.push({name:'Personal Finance e migrazione',ok:!!(pf&&typeof pf.calculate==='function'&&document.getElementById('pf-business-income-monthly')),detail:pf?'Motore e campi finanziari presenti':'Motore/campi mancanti'});
+      const handlers=[...document.querySelectorAll('[onclick]')].map(e=>e.getAttribute('onclick')||'');
+      const refs=new Set(); handlers.forEach(h=>{const m=h.match(/^\s*([A-Za-z_$][\w$]*)\s*\(/);if(m)refs.add(m[1]);});
+      const missingHandlers=[...refs].filter(fn=>typeof window[fn]!=='function'&&!['alert','confirm','prompt'].includes(fn));
+      checks.push({name:'Collegamenti pulsanti',ok:missingHandlers.length===0,detail:missingHandlers.length?'Possibili handler non risolti: '+missingHandlers.join(', '):refs.size+' funzioni richiamate dai pulsanti risolte'});
+      return checks;
+    };
+
   </script>
 
 
-<!-- V21 Ammiraglio Definitiva: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
+<!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
 </body>
 </html>
