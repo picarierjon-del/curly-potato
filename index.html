@@ -883,16 +883,16 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   <div id="ks24-status-bar" class="ks24-box grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
 
   <div class="ks24-tabs" role="tablist">
-    <button type="button" class="ks24-tab active" data-ks24-tab="snapshot" onclick="KS24.switchTab('snapshot')">1. Command Center</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="debts" onclick="KS24.switchTab('debts')">2. Total Debt Intel</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="radar" onclick="KS24.switchTab('radar')">3. Cash Flow Radar Pro</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="whatif" onclick="KS24.switchTab('whatif')">4. What-If Simulator</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="recon" onclick="KS24.switchTab('recon')">5. Smart Recon</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="supplier" onclick="KS24.switchTab('supplier')">6. Supplier Intel</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="pizzeria" onclick="KS24.switchTab('pizzeria')">7. Pizzeria Intel</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="risk" onclick="KS24.switchTab('risk')">8. Early Warning</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="shield" onclick="KS24.switchTab('shield')">9. Integrity Shield</button>
-    <button type="button" class="ks24-tab" data-ks24-tab="ai" onclick="KS24.switchTab('ai')">10. Admiral AI</button>
+    <button type="button" role="tab" aria-selected="true" tabindex="0" class="ks24-tab active" data-ks24-tab="snapshot" onclick="KS24.switchTab('snapshot')">1. Command Center</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="debts" onclick="KS24.switchTab('debts')">2. Total Debt Intel</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="radar" onclick="KS24.switchTab('radar')">3. Cash Flow Radar Pro</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="whatif" onclick="KS24.switchTab('whatif')">4. What-If Simulator</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="recon" onclick="KS24.switchTab('recon')">5. Smart Recon</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="supplier" onclick="KS24.switchTab('supplier')">6. Supplier Intel</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="pizzeria" onclick="KS24.switchTab('pizzeria')">7. Pizzeria Intel</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="risk" onclick="KS24.switchTab('risk')">8. Early Warning</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="shield" onclick="KS24.switchTab('shield')">9. Integrity Shield</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" class="ks24-tab" data-ks24-tab="ai" onclick="KS24.switchTab('ai')">10. Admiral AI</button>
   </div>
 
   <div id="ks24-pane-snapshot" class="ks24-pane active">
@@ -7755,7 +7755,18 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     // Loan Manager: use only an explicitly stored current residual, never original principal or nominal future installments.
     loans.forEach(l=>{const residual=l.remainingTotal??l.remainingBalance??l.currentBalance??l.residualPrincipal;if(residual==null||residual===''||!Number.isFinite(Number(residual)))return;const category=l.type==='mutuo'?'mutui':'prestiti';addDebt({id:`loan_${l.id||norm(l.name)}`,name:l.name||'Finanziamento',category,principal:Number(residual),source:'loan'});});
     // Personal & Business: amount alone may be an installment, so only explicit balance fields qualify.
-    (pf.items||[]).filter(it=>it&&it.type==='debt'&&it.active!==false).forEach(it=>{const balance=it.balance??it.remainingBalance??it.debtResidual;if(balance==null||balance===''||!Number.isFinite(Number(balance)))return;const nm=String(it.name||'');const category=it.scope==='business'?'aziendali':(/mutu/i.test(nm+' '+String(it.category||it.subtype||''))?'mutui':(/affitt/i.test(nm)?'affitti':'personali'));addDebt({id:`pf_${it.id||norm(nm)}`,name:nm,category,scope:it.scope==='business'?'aziendale':'personale',principal:Number(balance),source:'personal-business'});});
+    (pf.items||[]).filter(it=>it&&it.active!==false).forEach(it=>{
+      const nm=String(it.name||'').trim();
+      const descriptor=(nm+' '+String(it.category||'')+' '+String(it.subtype||'')+' '+String(it.type||'')).toLocaleLowerCase('it-IT');
+      // Personal Finance stores recurring mortgages/loans as recurring outflows in some versions,
+      // not necessarily type='debt'. Include them only when an explicit residual balance exists.
+      const isFinancing=/mutu|prestito|finanziament|leasing|credito/.test(descriptor);
+      if(it.type!=='debt'&&!isFinancing)return;
+      const balance=it.balance??it.remainingBalance??it.debtResidual;
+      if(balance==null||balance===''||!Number.isFinite(Number(balance))||Number(balance)<=0)return;
+      const category=it.scope==='business'?'aziendali':(/mutu/.test(descriptor)?'mutui':'prestiti');
+      addDebt({id:`pf_${it.id||norm(nm)}`,name:nm||'Finanziamento',category,scope:it.scope==='business'?'aziendale':'personale',principal:Number(balance),source:'personal-business'});
+    });
     // Project commitments include only the unpaid amount, never amounts already paid.
     (Array.isArray(projs)?projs:[]).forEach(p=>{const paid=(Array.isArray(p.payments)?p.payments:[]).reduce((a,x)=>a+(Number(x.amount)||0),Number(p.legacyPaid??p.paid??0));const open=Math.max(0,Number(p.total||0)-paid);addDebt({id:`project_${p.id||norm(p.name)}`,name:p.name||'Impegno progetto',category:'personali',principal:open,source:'project-commitment'});});
     const consolidatedDebt=unified.length?r2(unified.reduce((a,x)=>a+Math.max(0,x.principal||0),0)):null;
@@ -7790,8 +7801,8 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     const bar = document.getElementById('ks24-status-bar');
     if (bar) {
       bar.innerHTML = `
-        <div><span class="text-slate-400">Debiti verificati:</span> <b>${st.verifiedDocs}</b></div>
-        <div><span class="text-slate-400">Da riconciliare:</span> <b>${st.unreconciledDebts}</b></div>
+        <div><span class="text-slate-400">Debiti consolidati:</span> <b>${st.unified.length}</b></div>
+        <div><span class="text-slate-400">Senza documento estintivo:</span> <b>${st.unreconciledDebts}</b></div>
         <div><span class="text-slate-400">Scadenze in ritardo:</span> <b class="${st.overdueCount?'text-rose-300':'text-emerald-300'}">${st.overdueCount}</b></div>
         <div><span class="text-slate-400">Progetti aperti:</span> <b>${eur(st.openProjects)}</b></div>
       `;
@@ -7811,7 +7822,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     if (!el) return;
     el.innerHTML = st.unified.length ? st.unified.map(d=>`
       <div class="ks24-card flex flex-wrap justify-between items-center gap-2">
-        <div><b>${esc(d.name)}</b> <span class="ks24-pill ${d.hasDoc?'ks24-ok':'ks24-warn'}">${d.hasDoc?'DOC VERIFICATA':'DA VERIFICARE'}</span>
+        <div><b>${esc(d.name)}</b> <span class="ks24-pill ${d.hasDoc?'ks24-ok':'ks24-warn'}">${d.hasDoc?'DOCUMENTO ESTINTIVO':'RESIDUO DA DOCUMENTARE'}</span>
         <div class="text-[10px] text-slate-300">Ambito: ${esc(d.scope)} · Fonte: ${esc(d.source)} · Conteggio estintivo: ${d.payoff!=null?eur(d.payoff):'N/D'}</div></div>
         <div class="font-black text-sky-300">${eur(d.principal)}</div>
       </div>`).join('') : '<div class="text-slate-300">Nessun debito registrato.</div>';
@@ -7964,16 +7975,33 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   function switchTab(tab) {
-    document.querySelectorAll('.ks24-tab').forEach(b=>b.classList.toggle('active', b.dataset.ks24Tab===tab));
-    document.querySelectorAll('.ks24-pane').forEach(p=>p.classList.remove('active'));
-    const pane = document.getElementById('ks24-pane-'+tab);
-    if (pane) pane.classList.add('active');
+    const allowed=['snapshot','debts','radar','whatif','recon','supplier','pizzeria','risk','shield','ai'];
+    if(!allowed.includes(tab)) return false;
+    const tabs=Array.from(document.querySelectorAll('#ks24-suite .ks24-tab'));
+    tabs.forEach(b=>{
+      const active=b.dataset.ks24Tab===tab;
+      b.classList.toggle('active',active);
+      b.setAttribute('aria-selected',active?'true':'false');
+      b.setAttribute('tabindex',active?'0':'-1');
+      if(active && typeof b.scrollIntoView==='function') b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+    });
+    document.querySelectorAll('#ks24-suite .ks24-pane').forEach(p=>{
+      const active=p.id==='ks24-pane-'+tab;
+      p.classList.toggle('active',active);
+      p.setAttribute('aria-hidden',active?'false':'true');
+    });
+    // Isolate render failures: one optional panel must never disable the other tabs.
     refreshAll();
+    return !!document.getElementById('ks24-pane-'+tab);
   }
 
   function refreshAll() {
-    renderSnapshot(); renderDebts(); renderRadar(); runWhatIf();
-    renderRecon(); renderSupplier(); renderPizzeria(); renderRisk(); renderShield(); renderAI();
+    const jobs=[renderSnapshot,renderDebts,renderRadar,runWhatIf,renderRecon,renderSupplier,renderPizzeria,renderRisk,renderShield,renderAI];
+    const failures=[];
+    jobs.forEach(fn=>{try{fn();}catch(err){failures.push({panel:fn.name||'panel',message:String(err&&err.message||err)});console.error('Commander V24 panel error:',fn.name,err);}});
+    const badge=document.getElementById('ks24-rules-badge');
+    if(badge){badge.textContent=failures.length?`Attenzione: ${failures.length} pannello/i`:'Pannelli aggiornati';badge.classList.toggle('ks24-crit',failures.length>0);badge.classList.toggle('ks24-ok',failures.length===0);}
+    return failures;
   }
 
   window.KS24 = { switchTab, refreshAll, reconcileDebtIds:()=>{ appendImmutableAudit('DEBT_RECON','Verifica ID & deduplica'); refreshAll(); }, renderRadar, runWhatIf, createSnapshot, exportVerifiedBackup, verifyAllTests, state:getConsolidatedState };
