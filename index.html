@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V22.3 Final Master Integrity</title>
+  <title>Commander Elite PRO V22.5 Personal Finance & DDT VAT Master</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -140,7 +140,7 @@
     }
   
 
-    /* V22.3 FINAL MASTER — contrasto Agenda leggibile su mobile/iOS */
+    /* V22.5 FINAL MASTER — contrasto Agenda leggibile su mobile/iOS */
     #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list > div { background:#ffffff !important; border-color:#cbd5e1 !important; color:#0f172a !important; box-shadow:0 1px 2px rgba(15,23,42,.06); }
     #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list > div .text-slate-300,
     #page-agenda #agenda-v21-host #cmd-pane-agenda #ag-list > div .text-slate-400 { color:#475569 !important; }
@@ -214,7 +214,7 @@
       .nav-item { line-height: 1.15; }
     }
 
-/* V22.2 FINAL MASTER INTEGRITY TEST CANDIDATE — restyling non distruttivo, funzioni e ID invariati */
+/* V22.5 PERSONAL FINANCE & DDT VAT MASTER — restyling non distruttivo, funzioni e ID invariati */
 :root{--ui-ink:#17243a;--ui-muted:#64748b;--ui-line:#e2e8f0;--ui-paper:#fff;--ui-bg:#eef2f7;--ui-blue:#2457d6;--ui-navy:#101b31;--ui-radius:18px}
 html{background:var(--ui-bg)}
 body{background:linear-gradient(180deg,#f5f7fb 0%,#edf2f8 100%)!important;color:var(--ui-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
@@ -288,7 +288,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   <div id="lock-screen">
     <div class="text-center mb-8">
       <i class="fa-solid fa-shield-halved text-5xl text-blue-500 mb-4"></i>
-      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V22.2 FINAL MASTER INTEGRITY</small></h1>
+      <h1 class="text-2xl font-black tracking-tighter uppercase">Commander Elite <span class="text-blue-500">PRO</span><small class="block text-[10px] tracking-[.25em] text-slate-400 mt-2">V22.5 PERSONAL FINANCE & DDT VAT MASTER</small></h1>
       <p id="lock-status-msg" class="text-xs text-slate-300 mt-2"></p>
     </div>
     <div class="w-72 bg-slate-800 p-6 rounded-3xl shadow-2xl">
@@ -300,7 +300,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 p-4 no-print flex justify-between items-center">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 bg-blue-600 rounded-lg text-white font-black italic flex items-center justify-center">C</div>
-      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V22.2 FINAL MASTER INTEGRITY</span></h1>
+      <h1 class="font-black text-slate-800 uppercase tracking-tight text-lg">Commander <span class="text-blue-600">Elite</span><span class="ml-2 text-[9px] text-slate-400">V22.5 PERSONAL FINANCE & DDT VAT MASTER</span></h1>
     </div>
     <button type="button" onclick="lockSystem()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" title="Blocca sistema">
       <i class="fa-solid fa-lock"></i>
@@ -1438,7 +1438,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '22.2-FINAL-MASTER-INTEGRITY';
+    const MASTER_EDITION = '22.5-PERSONAL-FINANCE-DDT-VAT-MASTER';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -2853,7 +2853,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           <div class="font-black text-amber-900">DDT ${escapeHtml(d.number)} · ${escapeHtml(d.supplier)}</div>
           <div class="text-slate-600">${escapeHtml(d.date)} · ${(d.lines||[]).length} articoli · ${pending?`<strong class="text-rose-700">${pending} prezzi da inserire</strong>`:'prezzi completati'}</div>
           <div class="font-bold mt-1">Imponibile gestionale: ${Number.isFinite(Number(d.netTotal))?euro(d.netTotal):'incompleto'} · IVA stimata DDT: ${Number.isFinite(Number(d.vatTotal))?euro(d.vatTotal):'incompleta'} · Totale: ${Number.isFinite(Number(d.grossTotal))?euro(d.grossTotal):'non disponibile'}</div>
-          <div class="text-[9px] text-amber-800 font-bold mt-1">IVA DDT PROVVISORIA · NON DETRAIBILE FINO ALLA FATTURA</div>
+          <div class="text-[9px] text-emerald-800 font-bold mt-1">IVA DDT INCLUSA NEL RIEPILOGO CREDITO GESTIONALE · DA RICONCILIARE CON FATTURA</div>
           <div class="text-[9px] text-slate-500 mt-1">Stato: ${d.linkedInvoiceId?'COLLEGATO · quadratura da verificare con fattura '+escapeHtml(d.linkedInvoiceNumber||''):'IN ATTESA DI FATTURA'} · Carico magazzino già registrato una sola volta</div>
           ${!d.linkedInvoiceId?`<button type="button" onclick="v22LinkDdtInvoice('${encodeURIComponent(String(d.id))}')" class="mt-2 rounded-lg bg-indigo-600 text-white px-3 py-2 font-black">COLLEGA FATTURA RIEPILOGATIVA</button>`:''}
           ${pending?`<button type="button" onclick="completeDdtPrices('${String(d.id).replace(/'/g,"\\'")}')" class="mt-2 rounded-lg bg-amber-600 text-white px-3 py-2 font-black">COMPLETA PREZZI MANCANTI</button>`:''}
@@ -2947,7 +2947,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const declaredNet=readDocTotal('docNet'), declaredVat=readDocTotal('docVat'), declaredGross=readDocTotal('docGross');
         const hasDeclaredTotals=Number.isFinite(declaredGross) && declaredGross>=0;
         const displayGross=hasDeclaredTotals?declaredGross:(pendingCount?NaN:linesGrossTotal);
-        const preview=`ANTEPRIMA DDT – NON FISCALE\nFornitore: ${supplier}\nDocumento: DDT ${number} del ${date}\nArticoli: ${parsed.length}\nPrezzi mancanti: ${pendingCount}\nTotale documento: ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}\n\nGli articoli senza prezzo saranno importati con stato PREZZO DA INSERIRE. Non verrà inventato alcun importo. Il documento alimenta controllo costi, magazzino e impegni previsionali; IVA marcata come STIMATA DDT, non detraibile fiscalmente. Confermi?`;
+        const preview=`ANTEPRIMA DDT – NON FISCALE\nFornitore: ${supplier}\nDocumento: DDT ${number} del ${date}\nArticoli: ${parsed.length}\nPrezzi mancanti: ${pendingCount}\nTotale documento: ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}\n\nGli articoli senza prezzo saranno importati con stato PREZZO DA INSERIRE. Non verrà inventato alcun importo. Il documento alimenta controllo costi, magazzino, liquidità e riepilogo IVA a credito gestionale DDT; il valore resta separato per la riconciliazione con la fattura. Confermi?`;
         if(!confirm(preview)) return;
         const alerts=[];
         for(const item of parsed){
@@ -2967,7 +2967,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         purchaseDdts.push(record);
         if(!savePurchaseCatalog() || !savePurchaseDdts() || !saveWarehouseState()) throw new Error('Salvataggio non confermato: ripristino degli archivi precedenti.');
         renderWarehouse(); renderPurchasePriceAlerts(alerts); renderDdtArchive();
-        if(status) status.textContent=`DDT ${number} archiviato come NON FISCALE: ${parsed.length} articoli · ${pendingCount} prezzi da inserire · totale ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'}.`;
+        if(status) status.textContent=`DDT ${number} archiviato: ${parsed.length} articoli · ${pendingCount} prezzi da inserire · totale ${Number.isFinite(displayGross)?euro(displayGross):'non disponibile'} · IVA inclusa nel riepilogo credito gestionale DDT.`;
         if(alerts.length) alert('Variazioni prezzo rilevate: '+alerts.map(a=>a.description+': '+a.change.toFixed(1)+'%').join('\n'));
       } catch(e) {
         let rollbackOk = true;
@@ -4617,6 +4617,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         </table>
       </div>`;
 
+      const ddtVatPeriod = v22DdtVatForPeriod(f,t);
+      const ddtRowsHtml = ddtVatPeriod.docs.map(d=>`<tr><td class="border p-2">${escapeHtml(d.date)}</td><td class="border p-2">${escapeHtml(d.supplier)} · DDT ${escapeHtml(d.number)}</td><td class="border p-2 text-right">${d.netTotal==null?'—':'€'+fix(d.netTotal).toFixed(2)}</td><td class="border p-2 text-right text-emerald-700">${d.vatTotal==null?'DA COMPLETARE':'€'+fix(d.vatTotal).toFixed(2)}</td><td class="border p-2">${d.linkedInvoiceId?'COLLEGATO · '+escapeHtml(d.linkedInvoiceNumber||'fattura'):'IN ATTESA FATTURA'}</td></tr>`).join('') || `<tr><td class="border p-2" colspan="5">Nessun DDT nel periodo</td></tr>`;
+      const ivaCreditoGestionale = fix(sIA + ddtVatPeriod.openVat);
+      h += `<div class="mb-10"><h3 class="bg-emerald-800 text-white text-[10px] px-3 py-1 font-black uppercase mb-3 inline-block">2C. IVA DDT – credito gestionale e riconciliazione</h3><table class="w-full text-[11px]"><thead class="bg-emerald-50"><tr><th class="border p-2">Data</th><th class="border p-2">Fornitore / documento</th><th class="border p-2 text-right">Imponibile</th><th class="border p-2 text-right">IVA DDT</th><th class="border p-2">Stato fattura</th></tr></thead><tbody>${ddtRowsHtml}<tr class="bg-emerald-50 font-black"><td class="border p-2" colspan="3">IVA DDT del periodo (tutti i documenti validi)</td><td class="border p-2 text-right">€${ddtVatPeriod.total.toFixed(2)}</td><td class="border p-2">${ddtVatPeriod.linked.length} collegati · ${ddtVatPeriod.open.length} in attesa</td></tr></tbody></table><p class="text-[9px] text-slate-600 mt-2">IVA DDT non ancora collegata inclusa nel credito gestionale. I DDT collegati restano esposti per confronto ma non vengono sommati una seconda volta rispetto alle fatture registrate. Documento di controllo gestionale, non liquidazione fiscale.</p></div>`;
+
       h += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center border-t-2 border-slate-900 pt-8 mt-12">
         <div>
           <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Riepilogo IVA</p>
@@ -4624,10 +4629,10 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         </div>
         <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1"><span>IVA a Debito (Vendite):</span> <span class="font-bold">+ €${sIV.toFixed(2)}</span></div>
-          <div class="flex justify-between text-xs mb-4"><span>IVA registrata sugli acquisti (da verificare):</span> <span class="font-bold">- €${sIA.toFixed(2)}</span></div>
+          <div class="flex justify-between text-xs mb-4"><span>IVA acquisti + DDT non collegati (credito gestionale):</span> <span class="font-bold">- €${ivaCreditoGestionale.toFixed(2)}</span></div>
           <div class="flex justify-between items-baseline gap-3 font-black border-t border-slate-300 pt-3">
             <span class="text-slate-800 tracking-tight uppercase text-[10px] leading-tight">DIFFERENZA IVA INDICATIVA:</span>
-            <span class="text-blue-700 font-black text-sm whitespace-nowrap">€${fix(sIV - sIA).toFixed(2)}</span>
+            <span class="text-blue-700 font-black text-sm whitespace-nowrap">€${fix(sIV - ivaCreditoGestionale).toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -4687,7 +4692,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
 <!-- V21.1 Ammiraglio Final Integrity: calcoli prudenziali, migrazione agenda legacy, backup retrocompatibile. Le notifiche browser non sono garantite ad app chiusa. -->
 <!-- V21.1 FINAL INTEGRITY: merged V20.1 recoveries, recurrence anchor fix, PF business margin input, contrast and diagnostics. -->
-<!-- V22.2 Final Master Integrity: allineamento versione, contrasto campi, Coach briefing a 4 pilastri; moduli gestionali precedenti preservati. -->
+<!-- V22.5 Personal Finance & DDT VAT Master: IVA DDT inclusa nel credito gestionale, prospetto di riconciliazione mensile e export CSV/PDF/HTML. -->
 </body>
 </html>`;
 
@@ -4922,6 +4927,14 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       });
 
       y = doc.lastAutoTable.finalY + 10;
+      const pdfDdtVat = v22DdtVatForPeriod(f,t);
+      if (y > 235) { doc.addPage(); y = 18; }
+      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(15,23,42);
+      doc.text('2C. IVA DDT – CREDITO GESTIONALE E RICONCILIAZIONE',14,y); y += 3;
+      const pdfDdtBody = pdfDdtVat.docs.map(d=>[String(d.date||''),`${d.supplier||'Fornitore'} · DDT ${d.number||''}`,d.netTotal==null?'—':fmtE(d.netTotal),d.vatTotal==null?'DA COMPLETARE':fmtE(d.vatTotal),d.linkedInvoiceId?`Collegato · ${d.linkedInvoiceNumber||''}`:'In attesa fattura']);
+      pdfDdtBody.push(['TOTALI','IVA DDT periodo','',fmtE(pdfDdtVat.total),`${pdfDdtVat.linked.length} collegati · ${pdfDdtVat.open.length} in attesa`]);
+      doc.autoTable({startY:y,head:[['Data','Fornitore / DDT','Imponibile','IVA DDT','Stato fattura']],body:pdfDdtBody,theme:'grid',styles:{fontSize:7.3,cellPadding:1.6,textColor:[15,23,42],lineColor:[203,213,225]},headStyles:{fillColor:[4,120,87],textColor:[255,255,255],fontStyle:'bold'},columnStyles:{0:{cellWidth:22},1:{cellWidth:54},2:{halign:'right',cellWidth:28},3:{halign:'right',cellWidth:25},4:{cellWidth:50}}});
+      y = doc.lastAutoTable.finalY + 10;
       if (y > 245) { doc.addPage(); y = 18; }
 
       // Riepilogo Liquidazione IVA
@@ -4935,8 +4948,8 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       doc.text('IVA a Debito (Vendite):', 118, y + 7);
       doc.text(`+ ${fmtE(sIV)}`, 192, y + 7, { align: 'right' });
 
-      doc.text('IVA registrata sugli acquisti (da verificare):', 118, y + 13);
-      doc.text(`- ${fmtE(sIA)}`, 192, y + 13, { align: 'right' });
+      doc.text('IVA credito gestionale (fatture + DDT aperti):', 118, y + 13);
+      doc.text(`- ${fmtE(fix(sIA + pdfDdtVat.openVat))}`, 192, y + 13, { align: 'right' });
 
       doc.setDrawColor(148, 163, 184);
       doc.line(118, y + 16.5, 192, y + 16.5);
@@ -4947,7 +4960,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       // Etichetta ridotta per mantenere una distanza netta dall'importo sulla stessa riga.
       doc.text('DIFFERENZA IVA INDICATIVA:', 118, y + 23.5);
       doc.setFontSize(9);
-      doc.text(fmtE(sIV - sIA), 192, y + 23.5, { align: 'right' });
+      doc.text(fmtE(sIV - sIA - pdfDdtVat.openVat), 192, y + 23.5, { align: 'right' });
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
@@ -5157,6 +5170,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         });
       });
 
+      const csvDdtVat = v22DdtVatForPeriod(f,t);
+      csvDdtVat.docs.forEach(d=>{
+        lines.push([csvCell('DDT_ACQUISTO'),csvCell(d.date),csvCell(`${d.supplier||'Fornitore'} · DDT ${d.number||''}`),csvCell(d.linkedInvoiceId?`COLLEGATO FATTURA ${d.linkedInvoiceNumber||''}`:'IN ATTESA FATTURA'),csvCell(numIt(d.grossTotal||0)),csvCell(d.vatTotal==null?'':numIt(d.vatTotal)),csvCell(numIt(0)),csvCell(numIt(-(d.grossTotal||0)))].join(sep));
+      });
+
       let cLordo = 0, cEle = 0, cIvaV = 0, cAcq = 0, cIvaA = 0;
       dataFil.forEach(r => {
         cLordo += fix(r.lordoZ || 0);
@@ -5167,7 +5185,8 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       lines.push('');
       lines.push([csvCell('TOTALI'), csvCell(`${f} -> ${t}`), csvCell('CORRISPETTIVI'), csvCell(''), csvCell(numIt(cLordo)), csvCell(numIt(cIvaV)), csvCell(numIt(cEle)), csvCell(numIt(cLordo - cEle))].join(sep));
       lines.push([csvCell('TOTALI'), csvCell(`${f} -> ${t}`), csvCell('ACQUISTI'), csvCell(''), csvCell(numIt(cAcq)), csvCell(numIt(cIvaA)), csvCell(numIt(0)), csvCell(numIt(0))].join(sep));
-      lines.push([csvCell('SALDO_IVA'), csvCell(`${f} -> ${t}`), csvCell('IVA_DEBITO_MENO_CREDITO'), csvCell(''), csvCell(numIt(0)), csvCell(numIt(cIvaV - cIvaA)), csvCell(numIt(0)), csvCell(numIt(0))].join(sep));
+      lines.push([csvCell('TOTALI'),csvCell(`${f} -> ${t}`),csvCell('IVA_DDT_TOTALE'),csvCell(`${csvDdtVat.linked.length} collegati; ${csvDdtVat.open.length} in attesa`),csvCell(numIt(csvDdtVat.docs.reduce((a,d)=>a+Number(d.grossTotal||0),0))),csvCell(numIt(csvDdtVat.total)),csvCell(numIt(0)),csvCell(numIt(0))].join(sep));
+      lines.push([csvCell('SALDO_IVA_GESTIONALE'), csvCell(`${f} -> ${t}`), csvCell('IVA_DEBITO_MENO_FATTURE_E_DDT_NON_COLLEGATI'), csvCell('I DDT collegati non si sommano due volte'), csvCell(numIt(0)), csvCell(numIt(cIvaV - cIvaA - csvDdtVat.openVat)), csvCell(numIt(0)), csvCell(numIt(0))].join(sep));
 
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -6488,7 +6507,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     };
 
 
-    /* V22.4 PERSONAL FINANCE MASTER — moduli incrementali, archivi separati e backup compatibile */
+    /* V22.5 PERSONAL FINANCE & DDT VAT MASTER — moduli incrementali, archivi separati e backup compatibile */
     const V22_LOANS_KEY='ce_commander_loans_v22';
     let commanderLoans=(()=>{try{const a=JSON.parse(localStorage.getItem(V22_LOANS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}})();
     function saveCommanderLoans(){try{localStorage.setItem(V22_LOANS_KEY,JSON.stringify(commanderLoans));if(typeof idbKvPut==='function')idbKvPut(V22_LOANS_KEY,commanderLoans).catch(()=>{});return true;}catch(e){alert('Salvataggio prestiti non riuscito. Esporta subito un backup.');return false;}}
@@ -6539,8 +6558,19 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       if(!commanderLoans.length){host.innerHTML='<p class="text-xs text-slate-500">Nessun prestito o finanziamento registrato.</p>';return;}
       host.innerHTML=commanderLoans.map(l=>{const ps=l.payments||[],left=ps.filter(p=>!p.paid),next=left.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0],paidN=ps.length-left.length,residual=fix(left.reduce((a,p)=>a+Number(p.amount||0),0));return `<article class="rounded-xl border border-slate-200 p-3"><div class="flex justify-between gap-2"><div><strong class="text-sm text-slate-900">${escapeHtml(l.name)}</strong><div class="text-[9px] uppercase text-slate-500">${escapeHtml(l.type)} · Capitale iniziale ${v22Money(l.principal)}</div></div><div class="flex flex-wrap gap-2"><button type="button" onclick="v22EditLoanPayment('${l.id}')" class="text-[10px] text-indigo-700 font-bold underline">MODIFICA RATA</button><button type="button" onclick="v22AddExtraPayment('${l.id}')" class="text-[10px] text-emerald-700 font-bold underline">VERSAMENTO EXTRA</button><button type="button" onclick="v22DeleteLoan('${l.id}')" class="text-[10px] text-rose-700 font-bold">ELIMINA</button></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-[10px]"><div><span class="text-slate-500">Rata</span><b class="block">${v22Money(l.monthlyPayment)}</b></div><div><span class="text-slate-500">Pagate</span><b class="block">${paidN}/${ps.length}</b></div><div><span class="text-slate-500">Rate residue</span><b class="block">${left.length}</b></div><div><span class="text-slate-500">Residuo nominale</span><b class="block">${v22Money(residual)}</b></div></div><div class="text-[10px] text-slate-600 mt-2">${next?'Prossima rata: '+next.dueDate+' · '+v22Money(next.amount):'Piano rate completato'} ${l.note?'· '+escapeHtml(l.note):''}</div><details class="mt-2"><summary class="text-[10px] font-black text-indigo-700 cursor-pointer">APRl / STORICO RATE</summary><div class="mt-2 space-y-1">${ps.map(p=>`<div class="flex items-center justify-between gap-2 border-b border-slate-100 py-1 text-[10px]"><span>Rata ${p.number} · ${p.dueDate} · ${v22Money(p.amount)} ${p.paid?'· PAGATA':'· DA PAGARE'}</span><button type="button" onclick="v22ToggleInstallment('${l.id}','${p.id}')" class="rounded-lg px-2 py-1 ${p.paid?'bg-slate-100 text-slate-700':'bg-emerald-600 text-white'}">${p.paid?'ANNULLA PAGAMENTO':'SEGNA PAGATA'}</button></div>`).join('')}</div></details><p class="text-[9px] text-amber-700 mt-2">Residuo rateale nominale; non equivale al debito estintivo bancario.</p></article>`;}).join('');
     }
+    // IVA DDT: importo gestionale immediato. Se il DDT è già collegato a fattura,
+    // resta visibile nel prospetto di confronto ma non viene sommato una seconda volta
+    // al totale gestionale fatture + DDT non ancora riconciliati.
+    function v22DdtVatForPeriod(from,to){
+      const docs=(purchaseDdts||[]).filter(d=>d&&d.date>=from&&d.date<=to);
+      const valid=docs.filter(d=>d.vatTotal!==null&&d.vatTotal!==''&&Number.isFinite(Number(d.vatTotal)));
+      const total=fix(valid.reduce((a,d)=>a+Number(d.vatTotal||0),0));
+      const open=valid.filter(d=>!d.linkedInvoiceId);
+      const linked=valid.filter(d=>!!d.linkedInvoiceId);
+      return {docs,valid,total,open,linked,openVat:fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0)),linkedVat:fix(linked.reduce((a,d)=>a+Number(d.vatTotal||0),0)),missing:docs.length-valid.length};
+    }
     function v22LinkDdtInvoice(id){try{id=decodeURIComponent(id);}catch(_){}const d=purchaseDdts.find(x=>x.id===id);if(!d)return;const candidates=(purchaseInvoices||[]).filter(i=>String(i.supplier||'').trim().toLowerCase()===String(d.supplier||'').trim().toLowerCase()&&!i.linkedDdtIds?.includes(id));if(!candidates.length){alert('Non trovo fatture dello stesso fornitore da collegare. Importa prima la fattura riepilogativa.');return;}const choices=candidates.map((x,i)=>`${i+1}) ${x.number} · ${x.date} · ${v22Money(x.grossTotal)}`).join('\n');const raw=prompt('Seleziona la fattura da collegare al DDT '+d.number+'.\n'+choices+'\n\nNumero scelta:');if(raw===null)return;const ix=Number(raw)-1;if(!Number.isInteger(ix)||ix<0||ix>=candidates.length){alert('Selezione non valida.');return;}const inv=candidates[ix];if(!confirm(`Collegare DDT ${d.number} (${v22Money(d.grossTotal)}) alla fattura ${inv.number} (${v22Money(inv.grossTotal)})?\n\nIl collegamento non genera nuovi carichi di magazzino e non duplica costi. Verifica che la fattura riepiloghi effettivamente questo DDT.`))return;d.linkedInvoiceId=inv.id;d.linkedInvoiceNumber=inv.number;d.linkedAt=new Date().toISOString();inv.linkedDdtIds=Array.isArray(inv.linkedDdtIds)?inv.linkedDdtIds:[];if(!inv.linkedDdtIds.includes(id))inv.linkedDdtIds.push(id);savePurchaseDdts();savePurchaseInvoices();renderDdtArchive();v22RenderFinance();alert('Collegamento registrato come abbinamento documentale. La quadratura economica resta da verificare: non è stata dichiarata automaticamente la riconciliazione contabile.');}
-    function v22RenderDdtVatSummary(){const el=document.getElementById('ddt-import-status');if(!el)return;const total=(purchaseDdts||[]).reduce((a,d)=>a+(Number(d.vatTotal)||0),0);const pending=(purchaseDdts||[]).filter(d=>!d.linkedInvoiceId).length;el.textContent=`DDT: ${purchaseDdts.length} · IVA stimata gestionale complessiva: ${v22Money(total)} · in attesa fattura: ${pending}. Importi non qualificati come IVA detraibile.`;}
+    function v22RenderDdtVatSummary(){const el=document.getElementById('ddt-import-status');if(!el)return;const valid=(purchaseDdts||[]).filter(d=>d.vatTotal!==null&&d.vatTotal!==''&&Number.isFinite(Number(d.vatTotal)));const total=fix(valid.reduce((a,d)=>a+Number(d.vatTotal||0),0));const open=valid.filter(d=>!d.linkedInvoiceId),linked=valid.filter(d=>!!d.linkedInvoiceId);const openVat=fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0));el.textContent=`DDT: ${purchaseDdts.length} · IVA DDT totale ${v22Money(total)} · credito gestionale DDT non ancora collegato ${v22Money(openVat)} · ${open.length} in attesa fattura · ${linked.length} collegati. I collegati restano nel confronto ma non si sommano due volte alle fatture.`;}
     // Integra gli impegni DDT e le rate non pagate nel motore di previsione esistente.
     // La fattura sostituisce il DDT solo dopo un abbinamento esplicito: mai doppio conteggio automatico.
     const _v22BaseAutoCommitments=masterAutoInvoiceCommitments;
@@ -6561,4 +6591,4 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 </body>
 </html>
 
-<!-- V22.4 Personal Finance: editable installment, extra principal payments, personal-only obligations; DDT kept separate for accountant. -->
+<!-- V22.5 Personal Finance & DDT Management VAT: editable installments, extra principal payments, DDT VAT included in management credit summary and separately reconciled against supplier invoices. -->
