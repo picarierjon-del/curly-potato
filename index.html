@@ -2870,8 +2870,8 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           quantita: ['quantita','qta','qty'],
           unita: ['unita_misura','unita','um','unit'],
           prezzo: ['prezzo_unitario_netto','prezzo_netto','prezzo_unitario','unit_price','price'],
-          iva: ['iva_percento','iva','aliquota_iva','vat'],
-          imponibile: ['imponibile_riga','imponibile','netto_riga','net'],
+          iva: ['iva_percento','iva','aliquota_iva','aliquota_iva_percentuale','vat'],
+          imponibile: ['imponibile_riga','imponibile','netto_riga','importo_riga','net'],
           ivaRiga: ['iva_riga','importo_iva','vat_amount'],
           lordo: ['totale_lordo_riga','totale_lordo','lordo_riga','gross']
         };
@@ -2907,7 +2907,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           if (!Number.isFinite(ivaVal)) ivaVal = fix(net * vat / 100);
           if (!Number.isFinite(gross)) gross = fix(net + ivaVal);
           const supplierRaw = get('fornitore') || 'Fornitore da specificare';
-          const date = get('data') || new Date().toISOString().slice(0, 10);
+          const rawDate = get('data') || new Date().toISOString().slice(0, 10);
+          const dateMatch = rawDate.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+          const date = dateMatch ? `${dateMatch[3]}-${String(dateMatch[2]).padStart(2,'0')}-${String(dateMatch[1]).padStart(2,'0')}` : rawDate;
           if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
             errs.push(`Riga ${i+1}: data non valida`);
             continue;
@@ -3269,11 +3271,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const headers = rows[0].map(x => String(x).trim().toLowerCase().replace(/[àá]/g,'a').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
         const aliases = {
           supplier:['fornitore','supplier'], date:['data','data_documento','data_ddt'], number:['numero_documento','numero_ddt','numero','ddt'],
-          transportDate:['data_trasporto'], code:['codice_articolo','codice','sku','item_code'], description:['descrizione','articolo','prodotto','description','item'],
+          transportDate:['data_trasporto','data_consegna'], code:['codice_articolo','codice','sku','item_code'], description:['descrizione','articolo','prodotto','description','item'],
           qty:['quantita','qta','qty'], unit:['unita_misura','unita','um','unit'], price:['prezzo_unitario_netto','prezzo_netto','prezzo_unitario','unit_price','price'],
-          vat:['iva_percento','iva','aliquota_iva','vat'], net:['imponibile_riga','imponibile','netto_riga','net'], vatAmount:['iva_riga','importo_iva','vat_amount'],
+          vat:['iva_percento','iva','aliquota_iva','aliquota_iva_percentuale','vat'], net:['imponibile_riga','imponibile','netto_riga','importo_riga','net'], vatAmount:['iva_riga','importo_iva','vat_amount'],
           gross:['totale_lordo_riga','totale_lordo','lordo_riga','gross'], type:['tipo_documento','tipo'],
-          docNet:['totale_documento_imponibile','imponibile_documento'], docVat:['totale_documento_iva','iva_documento'], docGross:['totale_documento_lordo','totale_documento','totale_ddt']
+          docNet:['totale_documento_imponibile','imponibile_documento','imponibile_totale_documento'], docVat:['totale_documento_iva','iva_documento','iva_totale_documento'], docGross:['totale_documento_lordo','totale_documento','totale_ddt']
         };
         const idx={}; for(const [k,a] of Object.entries(aliases)) idx[k]=headers.findIndex(h=>a.includes(h));
         for (const k of ['supplier','date','number','description','qty','unit','vat']) if(idx[k]<0) throw new Error('Colonna obbligatoria mancante nel CSV DDT: '+k+'.');
@@ -3286,8 +3288,10 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           const pricePending=(!Number.isFinite(price) || price<0) && (!Number.isFinite(net) || net<0);
           if(!pricePending && !Number.isFinite(net)) net=fix(qty*price);
           if(!(qty>0) || (!pricePending && (!(price>=0) && !(net>=0))) || !Number.isFinite(vat) || ![0,4,5,10,22].includes(vat) || (!pricePending && !(net>=0))) throw new Error('Riga '+(i+1)+': quantità, prezzo/imponibile o IVA non validi.');
-          const date=get('date');
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Riga '+(i+1)+': data documento non valida (formato AAAA-MM-GG).');
+          const rawDate=get('date');
+          const dateMatch=rawDate.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+          const date=dateMatch ? `${dateMatch[3]}-${String(dateMatch[2]).padStart(2,'0')}-${String(dateMatch[1]).padStart(2,'0')}` : rawDate;
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Riga '+(i+1)+': data documento non valida (usa AAAA-MM-GG o GG/MM/AAAA).');
           parsed.push({supplier:get('supplier'),date,number:get('number'),transportDate:get('transportDate'),code:get('code'),description:desc,qty,unit:get('unit')||'pz',unitPriceNet:pricePending?null:fix(net/qty),pricePending,vat,net:pricePending?null:fix(net),vatAmount:pricePending?null:(Number.isFinite(optionalNum('vatAmount'))?optionalNum('vatAmount'):fix(net*vat/100)),gross:pricePending?null:(Number.isFinite(optionalNum('gross'))?optionalNum('gross'):fix(net+fix(net*vat/100)))});
         }
         if(!parsed.length) throw new Error('Nessuna riga DDT valida.');
