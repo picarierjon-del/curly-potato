@@ -457,13 +457,6 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         </div>
         <input type="file" id="purchase-document-csv-file" accept=".csv,text/csv" class="hidden" onchange="handlePurchaseDocumentCsv(this.files && this.files[0])">
         <p class="text-[10px] text-slate-500 mt-2">Dopo aver scelto il file, indica se archiviarlo come DDT provvisorio o fattura. La tipologia selezionata determina il trattamento contabile: un DDT non viene trasformato in fattura.</p>
-        <div class="mt-3 border-t border-slate-200 pt-3">
-          <div class="text-[10px] font-black uppercase text-amber-700 mb-2">Documento di trasporto – IVA gestionale provvisoria</div>
-          <p class="text-[10px] text-slate-500 mb-2">Il DDT genera imponibile, IVA stimata gestionale e totale per controllo costi e impegno economico. L’IVA del DDT NON è credito IVA detraibile: la detrazione si consolida solo con la fattura valida. Il carico magazzino avviene una sola volta; la fattura successiva riconcilia il DDT senza duplicare merce o costi. Prezzi mancanti restano evidenziati e non vengono inventati.</p>
-          <div id="ddt-import-status" class="text-[10px] text-slate-500 mt-2" aria-live="polite">Nessun DDT importato.</div>
-          <div id="ddt-archive-count" class="text-[10px] font-bold text-amber-800 mt-2">DDT provvisori archiviati: 0</div>
-          <div id="ddt-archive-list" class="mt-2 space-y-2"></div>
-        </div>
         <div id="invoice-import-status" class="text-[10px] text-slate-500 mt-3" aria-live="polite">Nessun file importato.</div>
         <div id="invoice-price-alerts" class="mt-3 space-y-2"></div>
         <div class="mt-3 border-t border-slate-200 pt-3 flex justify-between items-center text-[10px]">
@@ -1795,7 +1788,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '24.1-AMMIRAGLIO-KILL-SHOT-FINAL-INTEGRITY';
+    const MASTER_EDITION = '24.1.8-AMMIRAGLIO-INVOICE-DDT-RECONCILIATION';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -1851,11 +1844,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       // Le fatture fiscali hanno priorità. I DDT non ancora collegati entrano
       // nelle statistiche fornitori come costo gestionale provvisorio, senza pagamento inventato.
       for (const inv of (purchaseInvoices || [])) appendDocument(inv, 'FATTURA');
-      const linkedDdtIds = new Set((purchaseDdts || []).filter(d => d && d.linkedInvoiceId).map(d => String(d.id)));
-      for (const ddt of (purchaseDdts || [])) {
-        if (!ddt || linkedDdtIds.has(String(ddt.id))) continue;
-        appendDocument(ddt, 'DDT');
-      }
+      // DDT provvisori non sommati ai totali fornitori/fatture: contano solo le fatture importate.
       return out.sort((a, b) => a.data.localeCompare(b.data));
     }
 
@@ -3695,11 +3684,12 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const nameEl = div.querySelector('.f-name');
         const cashEl = div.querySelector('.f-cash');
         if (nameEl) nameEl.value = prefill.nome || "";
-        if (cashEl) cashEl.checked = (prefill.cashAmount !== undefined) ? Number(prefill.cashAmount) > 0 : !!prefill.cash;
+        const hasExplicitPayment = prefill.cashAmount !== undefined || prefill.posAmount !== undefined;
+        if (cashEl) cashEl.checked = hasExplicitPayment ? Number(prefill.cashAmount || 0) > 0 : !!prefill.cash;
         const posEl = div.querySelector('.f-pos');
-        if (posEl) posEl.checked = (prefill.posAmount !== undefined) ? Number(prefill.posAmount) > 0 : !prefill.cash;
+        if (posEl) posEl.checked = hasExplicitPayment ? Number(prefill.posAmount || 0) > 0 : !!prefill.pos;
         if (div.querySelector('.f-cash-amount')) div.querySelector('.f-cash-amount').value = prefill.cashAmount !== undefined ? prefill.cashAmount : (prefill.cash ? Number(prefill.lordo || 0) : '');
-        if (div.querySelector('.f-pos-amount')) div.querySelector('.f-pos-amount').value = prefill.posAmount !== undefined ? prefill.posAmount : (!prefill.cash ? Number(prefill.lordo || 0) : '');
+        if (div.querySelector('.f-pos-amount')) div.querySelector('.f-pos-amount').value = prefill.posAmount !== undefined ? prefill.posAmount : (prefill.pos ? Number(prefill.lordo || 0) : '');
 
         const firstRow = div.querySelector('.r-item');
         if (firstRow && Array.isArray(prefill.righe) && prefill.righe.length) {
@@ -3956,7 +3946,12 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const data = document.getElementById('data-lavoro').value;
       if (!data) return;
 
-      const rec = db.find(r => r.data === data);
+      let rec = db.find(r => r.data === data);
+      const hasSavedDailyRecord = !!rec;
+      const hasImportedInvoiceForDate = (Array.isArray(purchaseInvoices) ? purchaseInvoices : []).some(inv => inv && inv.date === data);
+      if (!rec && hasImportedInvoiceForDate) {
+        rec = { data, lordoZ: 0, ivaV: 0, impV: 0, totEle: 0, uscCash: 0, totIvaA: 0, payDet: [], detFornitori: [] };
+      }
 
       document.getElementById('fornitori-list').innerHTML = "";
       document.getElementById('pay-list').innerHTML = "";
@@ -3972,7 +3967,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
       if (!rec) { calcola(); return; }
 
-      document.getElementById('badge-loaded').classList.remove('hidden');
+      if (hasSavedDailyRecord) document.getElementById('badge-loaded').classList.remove('hidden');
       document.getElementById('inp-tot').value = rec.lordoZ ?? "";
       document.getElementById('sales-vat-list').innerHTML = "";
       const savedSalesRows = Array.isArray(rec.venditeRighe) && rec.venditeRighe.length
@@ -4000,10 +3995,42 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         cash: !!f.cash,
         cashAmount: f.cashAmount,
         posAmount: f.posAmount,
+        invoiceId: f.invoiceId,
+        invoiceNumber: f.invoiceNumber,
+        source: f.source,
         righe: Array.isArray(f.righe) && f.righe.length ? f.righe : [{
           valore: f.lordo || 0, ivaPerc: 10, tipo: 'L'
         }]
       }));
+      // Recupera nella prima pagina le fatture già archiviate, anche se importate
+      // con una build precedente che non le aveva materializzate nel record giornaliero.
+      (Array.isArray(purchaseInvoices) ? purchaseInvoices : [])
+        .filter(inv => inv && inv.date === data)
+        .forEach(inv => {
+          const duplicate = fl.some(f =>
+            (f.invoiceId && String(f.invoiceId) === String(inv.id)) ||
+            (String(f.invoiceNumber || f.numero || '') === String(inv.number || '') &&
+             String(f.nome || '').trim().toLocaleLowerCase('it-IT') === String(inv.supplier || '').trim().toLocaleLowerCase('it-IT'))
+          );
+          if (duplicate) return;
+          const byVat = {};
+          (Array.isArray(inv.lines) ? inv.lines : []).forEach(line => {
+            const rate = Number(line.vatPerc ?? line.vat ?? 0);
+            byVat[rate] = fix((byVat[rate] || 0) + Number(line.net || 0));
+          });
+          const righe = Object.entries(byVat).map(([rate, net]) => ({
+            valore: fix(net), ivaPerc: Number(rate), tipo: 'N'
+          })).filter(x => x.valore > 0);
+          if (!righe.length && Number(inv.netTotal) > 0) righe.push({
+            valore: fix(Number(inv.netTotal)), ivaPerc: 0, tipo: 'N'
+          });
+          addFornitore({
+            nome: inv.supplier || 'Senza Nome',
+            cashAmount: 0, posAmount: 0,
+            invoiceId: inv.id, invoiceNumber: inv.number,
+            source: 'imported_invoice', righe
+          });
+        });
 
       calcola();
     }
@@ -4844,7 +4871,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const dayBlocks = fil.map(r => {
         const pd = Array.isArray(r.payDet) ? r.payDet : legacyPayDet(r);
         const payTxt = pd.length ? pd.map(p => `• <span class="font-bold">${escapeHtml(p.nome || "Pagamento")}</span> — ${euro(p.valore || 0)}`).join("<br>") : `<span class="text-slate-300">Nessun pagamento elettronico</span>`;
-        const forn = (r.detFornitori || []).filter(x => (x.lordo || 0) > 0).map(x => `• <span class="font-bold">${escapeHtml(x.nome || "Senza Nome")}</span> — ${euro(x.lordo || 0)} <span class="text-[10px] ${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'text-amber-300' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'text-red-300' : 'text-blue-200')}">(${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'MISTO' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'CONTANTI' : 'POS / TRACCIABILE')})</span>`).join("<br>") || `<span class="text-slate-300">Nessuna spesa fornitori</span>`;
+        const forn = (r.detFornitori || []).filter(x => (x.lordo || 0) > 0).map(x => `• <span class="font-bold">${escapeHtml(x.nome || "Senza Nome")}</span> — ${euro(x.lordo || 0)} <span class="text-[10px] ${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'text-amber-300' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'text-red-300' : 'text-blue-200')}">(${(x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 && (x.posAmount ?? (x.cash ? 0 : x.lordo)) > 0 ? 'MISTO' : ((x.cashAmount ?? (x.cash ? x.lordo : 0)) > 0 ? 'CONTANTI' : ((x.posAmount ?? (x.cash ? 0 : 0)) > 0 ? 'POS / TRACCIABILE' : 'PAGAMENTO DA ASSEGNARE'))})</span>`).join("<br>") || `<span class="text-slate-300">Nessuna spesa fornitori</span>`;
         const issues = recordAnomalies(r, avgLordoDay || null);
         const badge = issues.length ? `<div class="mt-2 text-[10px] font-black uppercase text-red-300">⚠ ${escapeHtml(issues.join(" • "))}</div>` : `<div class="mt-2 text-[10px] font-black uppercase text-green-300">OK</div>`;
         return `<div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3"><div class="flex justify-between items-center"><div class="font-black text-blue-200">${escapeHtml(r.data)}</div><div class="text-[10px] font-bold text-slate-300 uppercase">Lordo ${euro(r.lordoZ || 0)} • Elettr. ${euro(r.totEle || 0)} • Usc. Cash ${euro(r.uscCash || 0)}</div></div><div class="text-[11px] leading-5"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Pagamenti elettronici</div>${payTxt}</div><div class="text-[11px] leading-5"><div class="font-black text-[10px] uppercase text-slate-300 mb-1">Fornitori</div>${forn}</div>${badge}</div>`;
@@ -4993,7 +5020,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
             <td class="border p-2 text-center">${escapeHtml(r.data)}</td>
             <td class="border p-2 text-green-600 text-right">€${fix(fx.iva || 0).toFixed(2)}</td>
             <td class="border p-2 text-right">€${fix(fx.lordo || 0).toFixed(2)}</td>
-            <td class="border p-2 text-center text-[9px] font-bold">${fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')}</td>
+            <td class="border p-2 text-center text-[9px] font-bold">${fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : ((Number(fx.cashAmount || 0) > 0 && Number(fx.posAmount || 0) > 0) ? 'MISTO' : (Number(fx.cashAmount || 0) > 0 ? 'CONTANTI' : (Number(fx.posAmount || 0) > 0 ? 'TRACCIABILE' : 'DA ASSEGNARE')))}</td>
           </tr>`;
 
           if (Array.isArray(fx.righe) && fx.righe.length) {
@@ -5302,7 +5329,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
             r.data,
             fmtE(fx.iva || 0),
             fmtE(fx.lordo || 0),
-            fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')
+            fx.source === 'imported_invoice' ? `FATTURA ${escapeHtml(fx.invoiceNumber || '')} · ID ${escapeHtml(fx.invoiceId || '')}` : ((Number(fx.cashAmount || 0) > 0 && Number(fx.posAmount || 0) > 0) ? 'MISTO' : (Number(fx.cashAmount || 0) > 0 ? 'CONTANTI' : (Number(fx.posAmount || 0) > 0 ? 'TRACCIABILE' : 'DA ASSEGNARE')))
           ]);
           if (Array.isArray(fx.righe) && fx.righe.length) {
             const detStr = fx.righe
@@ -5598,7 +5625,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
             csvCell('ACQUISTO'),
             csvCell(r.data),
             csvCell(fx.nome || 'Senza Nome'),
-            csvCell((fx.invoiceNumber || fx.numero) ? `FATTURA ${fx.invoiceNumber || fx.numero}${fx.invoiceId ? ` · ID ${fx.invoiceId}` : ''}` : (fx.cash ? 'CONTANTI' : 'TRACCIABILE')),
+            csvCell((fx.invoiceNumber || fx.numero) ? `FATTURA ${fx.invoiceNumber || fx.numero}${fx.invoiceId ? ` · ID ${fx.invoiceId}` : ''}` : ((Number(fx.cashAmount || 0) > 0 && Number(fx.posAmount || 0) > 0) ? 'MISTO' : (Number(fx.cashAmount || 0) > 0 ? 'CONTANTI' : (Number(fx.posAmount || 0) > 0 ? 'TRACCIABILE' : 'DA ASSEGNARE')))),
             csvCell(numIt(fx.lordo || 0)),
             csvCell(numIt(fx.iva || 0)),
             csvCell(numIt(0)),
@@ -7026,37 +7053,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     }
     function v22LinkDdtInvoice(id){try{id=decodeURIComponent(id);}catch(_){}const d=purchaseDdts.find(x=>x.id===id);if(!d)return;const candidates=(purchaseInvoices||[]).filter(i=>String(i.supplier||'').trim().toLowerCase()===String(d.supplier||'').trim().toLowerCase()&&!i.linkedDdtIds?.includes(id));if(!candidates.length){alert('Non trovo fatture dello stesso fornitore da collegare. Importa prima la fattura riepilogativa.');return;}const choices=candidates.map((x,i)=>`${i+1}) ${x.number} · ${x.date} · ${v22Money(x.grossTotal)}`).join('\n');const raw=prompt('Seleziona la fattura da collegare al DDT '+d.number+'.\n'+choices+'\n\nNumero scelta:');if(raw===null)return;const ix=Number(raw)-1;if(!Number.isInteger(ix)||ix<0||ix>=candidates.length){alert('Selezione non valida.');return;}const inv=candidates[ix];if(!confirm(`Collegare DDT ${d.number} (${v22Money(d.grossTotal)}) alla fattura ${inv.number} (${v22Money(inv.grossTotal)})?\n\nIl collegamento non genera nuovi carichi di magazzino e non duplica costi. Verifica che la fattura riepiloghi effettivamente questo DDT.`))return;d.linkedInvoiceId=inv.id;d.linkedInvoiceNumber=inv.number;d.linkedAt=new Date().toISOString();inv.linkedDdtIds=Array.isArray(inv.linkedDdtIds)?inv.linkedDdtIds:[];if(!inv.linkedDdtIds.includes(id))inv.linkedDdtIds.push(id);savePurchaseDdts();savePurchaseInvoices();renderDdtArchive();v22RenderFinance();alert('Collegamento registrato come abbinamento documentale. La quadratura economica resta da verificare: non è stata dichiarata automaticamente la riconciliazione contabile.');}
     function v22RenderDdtVatSummary(){
-      const el=document.getElementById('ddt-import-status');if(!el)return;
-      const docs=Array.isArray(purchaseDdts)?purchaseDdts:[];
-      const valid=docs.filter(d=>d&&d.vatTotal!==null&&d.vatTotal!==''&&Number.isFinite(Number(d.vatTotal)));
-      const open=valid.filter(d=>!d.linkedInvoiceId),linked=valid.filter(d=>!!d.linkedInvoiceId);
-      const totalVat=fix(valid.reduce((a,d)=>a+Number(d.vatTotal||0),0));
-      const openVat=fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0));
-      const totalNet=fix(valid.reduce((a,d)=>a+Number(d.netTotal||0),0));
-      const totalGross=fix(valid.reduce((a,d)=>a+Number(d.grossTotal||0),0));
-      const rates=[0,4,5,10,22].map(rate=>{
-        const lines=valid.flatMap(d=>(Array.isArray(d.lines)?d.lines:[]).filter(x=>Number(x.vatPerc)===rate && !x.pricePending));
-        const net=fix(lines.reduce((a,x)=>a+Number(x.net||0),0));
-        const vat=fix(lines.reduce((a,x)=>a+Number(x.vatAmount||0),0));
-        return {rate,net,vat};
-      }).filter(x=>x.net!==0||x.vat!==0);
-      const fmt=n=>v22Money(n);
-      el.innerHTML=`<section class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-slate-800">
-        <div class="font-black text-amber-900">RIEPILOGO DDT PROVVISORI · INCLUSO NELLE SPESE GESTIONALI, SEPARATO DALLE FATTURE</div>
-        <div class="grid grid-cols-2 gap-2 mt-2 text-[10px]">
-          <div><span class="text-slate-600">Documenti DDT</span><strong class="block">${docs.length}</strong></div>
-          <div><span class="text-slate-600">In attesa fattura</span><strong class="block">${open.length}</strong></div>
-          <div><span class="text-slate-600">Imponibile gestionale</span><strong class="block">${fmt(totalNet)}</strong></div>
-          <div><span class="text-slate-600">IVA gestionale totale</span><strong class="block">${fmt(totalVat)}</strong></div>
-          <div class="col-span-2"><span class="text-slate-600">Totale documenti DDT</span><strong class="block">${fmt(totalGross)}</strong></div>
-        </div>
-        <div class="font-bold text-[10px] mt-3 mb-1">DETTAGLIO IVA PER ALIQUOTA</div>
-        <div class="overflow-x-auto"><table class="w-full text-[10px]"><thead><tr class="border-b border-amber-200"><th class="py-1 text-left">Aliquota</th><th class="py-1 text-right">Imponibile</th><th class="py-1 text-right">IVA</th></tr></thead><tbody>
-          ${rates.length?rates.map(x=>`<tr class="border-b border-amber-100"><td class="py-1">${x.rate}%</td><td class="py-1 text-right">${fmt(x.net)}</td><td class="py-1 text-right">${fmt(x.vat)}</td></tr>`).join(''):'<tr><td colspan="3" class="py-2 text-slate-500">Nessun dettaglio IVA disponibile.</td></tr>'}
-        </tbody></table></div>
-        <div class="mt-2 text-[9px] text-emerald-800 font-bold">IVA DDT = credito gestionale provvisorio, NON credito IVA fiscalmente detraibile. DDT collegati a fatture: ${linked.length}; non vanno sommati una seconda volta.</div>
-      </section>`;
+      // Riepilogo DDT rimosso dall'interfaccia; archivio conservato per eventuale riconciliazione.
+      const el=document.getElementById('ddt-import-status');
+      if(el) el.remove();
     }
+
     // Integra gli impegni DDT e le rate non pagate nel motore di previsione esistente.
     // La fattura sostituisce il DDT solo dopo un abbinamento esplicito: mai doppio conteggio automatico.
     const _v22BaseAutoCommitments=masterAutoInvoiceCommitments;
