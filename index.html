@@ -1843,7 +1843,14 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
       // Le fatture fiscali hanno priorità. I DDT non ancora collegati entrano
       // nelle statistiche fornitori come costo gestionale provvisorio, senza pagamento inventato.
-      for (const inv of (purchaseInvoices || [])) appendDocument(inv, 'FATTURA');
+      for (const inv of (purchaseInvoices || [])) {
+        if (!inv) continue;
+        const cashDay = inv.cashDate || inv.date;
+        let excluded = [];
+        try { excluded = JSON.parse(localStorage.getItem('CE_SUPPLIER_EXCLUDED_' + cashDay) || '[]'); } catch (_) {}
+        if (excluded.includes(String(inv.id))) continue;
+        appendDocument({ ...inv, date: cashDay }, 'FATTURA');
+      }
       // DDT provvisori non sommati ai totali fornitori/fatture: contano solo le fatture importate.
       return out.sort((a, b) => a.data.localeCompare(b.data));
     }
@@ -3687,6 +3694,23 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       return out;
     }
 
+    function removeSupplierBlock(button) {
+      const block = button?.closest('.forn-block');
+      if (!block) return;
+      const invoiceId = block.dataset.invoiceId || '';
+      const day = document.getElementById('data-lavoro')?.value || '';
+      if (invoiceId && day) {
+        try {
+          const key = 'CE_SUPPLIER_EXCLUDED_' + day;
+          const ids = JSON.parse(localStorage.getItem(key) || '[]');
+          if (!ids.includes(String(invoiceId))) ids.push(String(invoiceId));
+          localStorage.setItem(key, JSON.stringify(ids));
+        } catch (e) { console.warn('Esclusione fornitore non salvata:', e); }
+      }
+      block.remove();
+      calcola();
+    }
+
     function addFornitore(prefill = null) {
       const container = document.getElementById('fornitori-list');
       const div = document.createElement('div');
@@ -3694,7 +3718,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       div.innerHTML = `
         <div class="flex gap-2 mb-3">
           <input type="text" list="dl-fornitori" placeholder="Ragione Sociale Fornitore..." class="flex-1 font-bold text-sm f-name bg-white border-slate-200">
-          <button type="button" onclick="this.parentElement.parentElement.remove(); calcola()" class="w-10 h-10 bg-red-50 text-red-500 rounded-full">✕</button>
+          <button type="button" onclick="removeSupplierBlock(this)" class="w-10 h-10 bg-red-50 text-red-500 rounded-full" aria-label="Rimuovi fornitore">✕</button>
         </div>
 
         <div class="space-y-2 r-cont">
@@ -4063,8 +4087,10 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       }));
       // Recupera nella prima pagina le fatture già archiviate, anche se importate
       // con una build precedente che non le aveva materializzate nel record giornaliero.
+      let excludedInvoiceIds = [];
+      try { excludedInvoiceIds = JSON.parse(localStorage.getItem('CE_SUPPLIER_EXCLUDED_' + data) || '[]'); } catch (_) {}
       (Array.isArray(purchaseInvoices) ? purchaseInvoices : [])
-        .filter(inv => inv && (inv.cashDate || inv.date) === data)
+        .filter(inv => inv && (inv.cashDate || inv.date) === data && !excludedInvoiceIds.includes(String(inv.id)))
         .forEach(inv => {
           const duplicate = fl.some(f =>
             (f.invoiceId && String(f.invoiceId) === String(inv.id)) ||
@@ -5776,12 +5802,15 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
       const haSpese = (dati.detFornitori || []).some(f => (f.lordo || 0) > 0);
       const haIncasso = (dati.lordoZ || 0) > 0;
-      if (!haIncasso && !haSpese && (dati.payDet || []).length === 0) {
-        return alert("⚠️ Non ci sono dati da salvare.");
+      const emptyDay = !haIncasso && !haSpese && (dati.payDet || []).length === 0;
+      if (emptyDay) {
+        const existing = db.find(r => r.data === data);
+        if (!existing && !confirm(`La giornata ${data} è vuota. Vuoi archiviarla comunque con tutti i valori a zero?`)) return;
       }
 
       const rec = {
         data,
+        archivedEmpty: emptyDay,
         ivaVperc: dati.salesRows.length === 1 ? Number(dati.salesRows[0].ivaPerc) : null,
         venditeRighe: (dati.salesRows || []).map(x => ({ ivaPerc: Number(x.ivaPerc), lordo: fix(x.lordo) })),
         lordoZ: fix(dati.lordoZ),
