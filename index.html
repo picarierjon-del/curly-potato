@@ -3116,6 +3116,28 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const righeFattura = Object.entries(byVat).map(([perc, netVal]) => ({
           valore: netVal, ivaPerc: Number(perc), tipo: 'N'
         }));
+        // Prima di importare, acquisisce le righe fornitori eventualmente ancora
+        // presenti nella schermata e non salvate. L'importazione CSV non deve
+        // cancellare inserimenti manuali fatti nella stessa giornata.
+        const liveDate = document.getElementById('data-lavoro')?.value || '';
+        let liveManualSuppliers = [];
+        if (liveDate === inv.date && typeof calcola === 'function') {
+          try {
+            const liveCalc = calcola();
+            liveManualSuppliers = (liveCalc.detFornitori || [])
+              .filter(f => f && f.nome && !f.invoiceId && f.lordo > 0)
+              .map(f => ({
+                nome: f.nome, lordo: fix(f.lordo), iva: fix(f.iva || 0),
+                cash: !!f.cash, cashAmount: fix(f.cashAmount || 0),
+                posAmount: fix(f.posAmount || 0),
+                invoiceId: null, invoiceNumber: f.invoiceNumber || null,
+                source: f.source || 'manual',
+                righe: (f.righe || []).map(r => ({...r}))
+              }));
+          } catch (e) {
+            console.warn('Acquisizione righe manuali prima dell’importazione non riuscita:', e);
+          }
+        }
         let dayRec = db.find(r => r.data === inv.date);
         if (!dayRec) {
           dayRec = {
@@ -3125,6 +3147,20 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           db.push(dayRec);
         }
         if (!Array.isArray(dayRec.detFornitori)) dayRec.detFornitori = [];
+        // Unisce le righe manuali ancora presenti a video al record già salvato.
+        // Evita duplicati confrontando fornitore, importo e righe IVA.
+        const supplierNorm = value => String(value || '').trim().toLocaleLowerCase('it-IT').replace(/\\s+/g, ' ');
+        liveManualSuppliers.forEach(manual => {
+          const signature = JSON.stringify((manual.righe || []).map(r => [fix(r.valore), Number(r.ivaPerc || 0), r.tipo || 'L']));
+          const exists = dayRec.detFornitori.some(existing => {
+            if (existing.invoiceId) return false;
+            const existingSignature = JSON.stringify((existing.righe || []).map(r => [fix(r.valore), Number(r.ivaPerc || 0), r.tipo || 'L']));
+            return supplierNorm(existing.nome) === supplierNorm(manual.nome) &&
+              Math.abs(fix(existing.lordo || 0) - manual.lordo) <= 0.01 &&
+              (!existing.righe?.length || existingSignature === signature);
+          });
+          if (!exists) dayRec.detFornitori.push(manual);
+        });
         // Sostituisce solo la stessa fattura, identificata da ID; non tocca gli altri fornitori della giornata.
         dayRec.detFornitori = dayRec.detFornitori.filter(f => {
           if (f.invoiceId && String(f.invoiceId) === String(inv.id)) return false;
