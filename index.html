@@ -3063,7 +3063,8 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const inv = {
           id: invoiceKey,
           supplier: finalSupplier,
-          date: parsed[0].date,
+          date: parsed[0].date, // data originale del documento
+          cashDate: registrationDate, // giornata operativa Cassa: oggi
           number: parsed[0].invoice,
           netTotal: invoiceNet,
           vatTotal: invoiceVat,
@@ -3149,6 +3150,25 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           db.push(dayRec);
         }
         if (!Array.isArray(dayRec.detFornitori)) dayRec.detFornitori = [];
+        // Migra eventuali righe della stessa fattura rimaste in una vecchia giornata
+        // (versioni precedenti usavano la data documento come data Cassa). Rimuove
+        // soltanto la riga importata corrispondente; conserva vendite e fornitori manuali.
+        for (const oldRec of db) {
+          if (!oldRec || oldRec.data === registrationDate || !Array.isArray(oldRec.detFornitori)) continue;
+          const before = oldRec.detFornitori.length;
+          oldRec.detFornitori = oldRec.detFornitori.filter(f => {
+            const byId = f.invoiceId && String(f.invoiceId) === String(inv.id);
+            const byNumberAndSupplier =
+              String(f.invoiceNumber || f.numero || '') === String(inv.number || '') &&
+              normSup(f.nome) === normSup(finalSupplier) &&
+              String(f.source || '').toLowerCase().includes('import');
+            return !(byId || byNumberAndSupplier);
+          });
+          if (oldRec.detFornitori.length !== before) {
+            oldRec.updatedAt = new Date().toISOString();
+            try { if (_idbAvailable) await idbPutRecord(oldRec); } catch (e) { console.warn('Migrazione vecchia riga fattura IDB:', e); }
+          }
+        }
         // Unisce le righe manuali ancora presenti a video al record già salvato.
         // Evita duplicati confrontando fornitore, importo e righe IVA.
         const supplierNorm = value => String(value || '').trim().toLocaleLowerCase('it-IT').replace(/\\s+/g, ' ');
@@ -3987,7 +4007,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
       let rec = db.find(r => r.data === data);
       const hasSavedDailyRecord = !!rec;
-      const hasImportedInvoiceForDate = (Array.isArray(purchaseInvoices) ? purchaseInvoices : []).some(inv => inv && inv.date === data);
+      const hasImportedInvoiceForDate = (Array.isArray(purchaseInvoices) ? purchaseInvoices : []).some(inv => inv && (inv.cashDate || inv.date) === data);
       if (!rec && hasImportedInvoiceForDate) {
         rec = { data, lordoZ: 0, ivaV: 0, impV: 0, totEle: 0, uscCash: 0, totIvaA: 0, payDet: [], detFornitori: [] };
       }
@@ -4044,7 +4064,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       // Recupera nella prima pagina le fatture già archiviate, anche se importate
       // con una build precedente che non le aveva materializzate nel record giornaliero.
       (Array.isArray(purchaseInvoices) ? purchaseInvoices : [])
-        .filter(inv => inv && inv.date === data)
+        .filter(inv => inv && (inv.cashDate || inv.date) === data)
         .forEach(inv => {
           const duplicate = fl.some(f =>
             (f.invoiceId && String(f.invoiceId) === String(inv.id)) ||
