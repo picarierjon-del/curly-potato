@@ -3193,13 +3193,19 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         }
         if (!dayPersisted && !_idbAvailable) throw new Error('Fattura registrata, ma salvataggio della giornata in archivio locale non confermato.');
 
-        // Mostra subito il fornitore nella prima schermata, anche se la data selezionata era diversa.
+        // Non cambiare automaticamente la data selezionata: farlo ricostruiva
+        // la prima pagina su un altro giorno e dava l'impressione che i fornitori
+        // manuali fossero stati cancellati. La fattura resta registrata nella sua
+        // data documento; se è la stessa giornata, aggiorna la vista senza perdere
+        // le altre righe. Se è un'altra data, lascia intatta la schermata corrente.
         const dateInput = document.getElementById('data-lavoro');
         if (dateInput) {
-          dateInput.value = inv.date;
-          onChangeData();
+          const selectedDate = dateInput.value;
+          if (selectedDate === inv.date) onChangeData();
           const msg = document.getElementById('import-status');
-          if (msg) msg.textContent = `Fattura ${inv.number} caricata in Fornitori e fatture per il ${inv.date}. Seleziona Contanti e/o POS-tracciabile e completa gli importi, poi premi ARCHIVIA E SALVA.`;
+          if (msg) msg.textContent = selectedDate === inv.date
+            ? `Fattura ${inv.number} caricata per il ${inv.date}. Gli altri fornitori della giornata sono stati mantenuti. Seleziona il metodo di pagamento e salva.`
+            : `Fattura ${inv.number} archiviata per il ${inv.date}. La schermata resta sul ${selectedDate || 'giorno selezionato'} e i fornitori manuali non sono stati modificati. Per vedere la fattura seleziona il ${inv.date} nel calendario.`;
         } else {
           const container = document.getElementById('fornitori-list');
           if (container) addFornitore({
@@ -6227,7 +6233,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       set('coach-alerts-badge', `${activeAlerts.length} attiv${activeAlerts.length === 1 ? 'o' : 'i'}`);
       const alEl = document.getElementById('coach-alerts-list');
       if (alEl) alEl.innerHTML = activeAlerts.length
-        ? activeAlerts.slice(0, 10).map(a => `<div class="rounded-xl border ${a.level === 'ALTA' ? 'border-red-400/40 bg-red-500/10' : 'border-amber-400/30 bg-amber-500/10'} p-3 flex justify-between gap-2"><div><div class="font-black text-white">[${a.level}] ${escapeHtml(a.title)}</div><div class="text-slate-200 mt-0.5">${escapeHtml(a.detail)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="${a.onClick}" class="bg-white/15 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">${a.actionLabel}</button><button type="button" onclick="dismissCoachAlert('${escapeHtml(a.id)}')" class="text-slate-300 text-[9px] underline">Ignora</button></div></div>`).join('')
+        ? activeAlerts.slice(0, 10).map(a => `<div class="rounded-xl border ${a.level === 'ALTA' ? 'border-red-400/40 bg-red-500/10' : 'border-amber-400/30 bg-amber-500/10'} p-3 flex justify-between gap-2"><div><div class="font-black text-white">[${a.level}] ${escapeHtml(a.title)}</div><div class="text-slate-200 mt-0.5">${escapeHtml(a.detail)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="${a.onClick}" class="bg-white/15 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">${a.actionLabel}</button><button type="button" onclick="dismissCoachAlert('${escapeHtml(a.id)}')" class="text-emerald-300 text-[10px] font-bold underline">Segna come letto</button></div></div>`).join('')
         : '<div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-emerald-200">Nessun avviso aperto.</div>';
       maybeDispatchCoachBrowserAlerts(activeAlerts);
     }
