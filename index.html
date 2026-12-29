@@ -3116,12 +3116,14 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const righeFattura = Object.entries(byVat).map(([perc, netVal]) => ({
           valore: netVal, ivaPerc: Number(perc), tipo: 'N'
         }));
-        // Prima di importare, acquisisce le righe fornitori eventualmente ancora
-        // presenti nella schermata e non salvate. L'importazione CSV non deve
-        // cancellare inserimenti manuali fatti nella stessa giornata.
-        const liveDate = document.getElementById('data-lavoro')?.value || '';
+        // DATA DI REGISTRAZIONE OPERATIVA: usa il giorno attualmente aperto
+        // corrente del dispositivo (oggi), non la data selezionata né quella stampata sulla fattura.
+        // La data originale resta conservata in inv.date nell'archivio documenti.
+        const dateInput = document.getElementById('data-lavoro');
+        const liveDate = dateInput?.value || '';
+        const registrationDate = typeof toISODate === 'function' ? toISODate(new Date()) : new Date().toISOString().slice(0,10);
         let liveManualSuppliers = [];
-        if (liveDate === inv.date && typeof calcola === 'function') {
+        if (typeof calcola === 'function') {
           try {
             const liveCalc = calcola();
             liveManualSuppliers = (liveCalc.detFornitori || [])
@@ -3138,10 +3140,10 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
             console.warn('Acquisizione righe manuali prima dell’importazione non riuscita:', e);
           }
         }
-        let dayRec = db.find(r => r.data === inv.date);
+        let dayRec = db.find(r => r.data === registrationDate);
         if (!dayRec) {
           dayRec = {
-            data: inv.date, ivaVperc: 10, venditeRighe: [], lordoZ: 0, ivaV: 0,
+            data: registrationDate, ivaVperc: 10, venditeRighe: [], lordoZ: 0, ivaV: 0,
             impV: 0, totEle: 0, uscCash: 0, totIvaA: 0, payDet: [], detFornitori: []
           };
           db.push(dayRec);
@@ -3184,7 +3186,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           righe: righeFattura
         });
         dayRec.updatedAt = new Date().toISOString();
-        db = db.filter(r => r.data !== inv.date);
+        db = db.filter(r => r.data !== registrationDate);
         db.push(dayRec);
         db.sort((a,b) => String(a.data).localeCompare(String(b.data)));
         const dayPersisted = persistDB();
@@ -3193,19 +3195,14 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         }
         if (!dayPersisted && !_idbAvailable) throw new Error('Fattura registrata, ma salvataggio della giornata in archivio locale non confermato.');
 
-        // Non cambiare automaticamente la data selezionata: farlo ricostruiva
-        // la prima pagina su un altro giorno e dava l'impressione che i fornitori
-        // manuali fossero stati cancellati. La fattura resta registrata nella sua
-        // data documento; se è la stessa giornata, aggiorna la vista senza perdere
-        // le altre righe. Se è un'altra data, lascia intatta la schermata corrente.
-        const dateInput = document.getElementById('data-lavoro');
+        // Tutte le fatture importate vengono registrate nella Cassa del giorno
+        // operativo selezionato (oggi), indipendentemente dalla data stampata.
+        // La data originale rimane conservata nell'archivio purchaseInvoices.
         if (dateInput) {
-          const selectedDate = dateInput.value;
-          if (selectedDate === inv.date) onChangeData();
+          dateInput.value = registrationDate;
+          onChangeData();
           const msg = document.getElementById('import-status');
-          if (msg) msg.textContent = selectedDate === inv.date
-            ? `Fattura ${inv.number} caricata per il ${inv.date}. Gli altri fornitori della giornata sono stati mantenuti. Seleziona il metodo di pagamento e salva.`
-            : `Fattura ${inv.number} archiviata per il ${inv.date}. La schermata resta sul ${selectedDate || 'giorno selezionato'} e i fornitori manuali non sono stati modificati. Per vedere la fattura seleziona il ${inv.date} nel calendario.`;
+          if (msg) msg.textContent = `Fattura ${inv.number} importata nella Cassa del ${registrationDate}. Data originale documento: ${inv.date}. I fornitori manuali sono stati mantenuti. Seleziona il pagamento e salva.`;
         } else {
           const container = document.getElementById('fornitori-list');
           if (container) addFornitore({
