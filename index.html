@@ -2297,6 +2297,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         cash: !!f.cash,
         cashAmount: f.cashAmount,
         posAmount: f.posAmount,
+        invoiceId: f.invoiceId,
+        invoiceNumber: f.invoiceNumber,
+        source: f.source,
         righe: Array.isArray(f.righe) && f.righe.length ? f.righe : [{ valore: f.lordo || 0, ivaPerc: 10, tipo: 'L' }]
       }));
       calcola();
@@ -3118,22 +3121,65 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         saveWarehouseState();
         renderWarehouse();
 
-        // 7. AGGIORNA "FORNITORI E FATTURE" IN CASSA (se data operativa coincide)
+        // 7. REGISTRA LA FATTURA NELLA GIORNATA DEL DOCUMENTO E APRI IL BLOCCO PAGAMENTO
         const byVat = {};
         parsed.forEach(x => { byVat[x.vat] = fix((byVat[x.vat] || 0) + x.net); });
         const righeFattura = Object.entries(byVat).map(([perc, netVal]) => ({
           valore: netVal, ivaPerc: Number(perc), tipo: 'N'
         }));
-        const activeDate = document.getElementById('data-lavoro')?.value;
-        if (activeDate === inv.date) {
-          // Se era una sovrascrittura, rimuove eventuali blocchi duplicati con lo stesso nome fornitore nella giornata aperta
-          if (isOverwrite) {
-            document.querySelectorAll('.forn-block').forEach(b => {
-              const nm = String(b.querySelector('.f-name')?.value || '').trim();
-              if (normSup(nm) === normSup(finalSupplier)) b.remove();
-            });
-          }
-          addFornitore({ nome: finalSupplier, cash: false, righe: righeFattura });
+        let dayRec = db.find(r => r.data === inv.date);
+        if (!dayRec) {
+          dayRec = {
+            data: inv.date, ivaVperc: 10, venditeRighe: [], lordoZ: 0, ivaV: 0,
+            impV: 0, totEle: 0, uscCash: 0, totIvaA: 0, payDet: [], detFornitori: []
+          };
+          db.push(dayRec);
+        }
+        if (!Array.isArray(dayRec.detFornitori)) dayRec.detFornitori = [];
+        // Sostituisce solo la stessa fattura, identificata da ID; non tocca gli altri fornitori della giornata.
+        dayRec.detFornitori = dayRec.detFornitori.filter(f => {
+          if (f.invoiceId && String(f.invoiceId) === String(inv.id)) return false;
+          const same = normSup(f.nome) === normSup(finalSupplier) &&
+            String(f.invoiceNumber || f.numero || '') === String(inv.number || '') &&
+            Math.abs(fix(Number(f.lordo) || 0) - invoiceGross) <= 0.01;
+          return !same;
+        });
+        dayRec.detFornitori.push({
+          nome: finalSupplier,
+          lordo: invoiceGross,
+          iva: invoiceVat,
+          imponibile: invoiceNet,
+          cash: false,
+          cashAmount: 0,
+          posAmount: 0,
+          paymentMismatch: true,
+          invoiceId: inv.id,
+          invoiceNumber: inv.number,
+          source: 'imported_invoice',
+          righe: righeFattura
+        });
+        dayRec.updatedAt = new Date().toISOString();
+        db = db.filter(r => r.data !== inv.date);
+        db.push(dayRec);
+        db.sort((a,b) => String(a.data).localeCompare(String(b.data)));
+        const dayPersisted = persistDB();
+        if (_idbAvailable) {
+          try { await idbPutRecord(dayRec); } catch (e) { console.warn('Salvataggio giornata fattura in IndexedDB non riuscito:', e); }
+        }
+        if (!dayPersisted && !_idbAvailable) throw new Error('Fattura registrata, ma salvataggio della giornata in archivio locale non confermato.');
+
+        // Mostra subito il fornitore nella prima schermata, anche se la data selezionata era diversa.
+        const dateInput = document.getElementById('data-lavoro');
+        if (dateInput) {
+          dateInput.value = inv.date;
+          onChangeData();
+          const msg = document.getElementById('import-status');
+          if (msg) msg.textContent = `Fattura ${inv.number} caricata in Fornitori e fatture per il ${inv.date}. Seleziona Contanti e/o POS-tracciabile e completa gli importi, poi premi ARCHIVIA E SALVA.`;
+        } else {
+          const container = document.getElementById('fornitori-list');
+          if (container) addFornitore({
+            nome: finalSupplier, cashAmount: 0, posAmount: 0, righe: righeFattura
+          });
           calcola();
         }
         if (typeof aggiornaStatsDash === 'function') { try { aggiornaStatsDash(); } catch(_) {} }
@@ -3642,8 +3688,10 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         </div>
       `;
       container.appendChild(div);
-
       if (prefill && typeof prefill === 'object') {
+        div.dataset.invoiceId = prefill.invoiceId || '';
+        div.dataset.invoiceNumber = prefill.invoiceNumber || '';
+        div.dataset.source = prefill.source || '';
         const nameEl = div.querySelector('.f-name');
         const cashEl = div.querySelector('.f-cash');
         if (nameEl) nameEl.value = prefill.nome || "";
@@ -3836,6 +3884,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
             cashAmount,
             posAmount,
             paymentMismatch,
+            invoiceId: b.dataset.invoiceId || null,
+            invoiceNumber: b.dataset.invoiceNumber || null,
+            source: b.dataset.source || null,
             righe: righe
               .filter(x => (x.valore || 0) > 0)
               .map(x => ({
@@ -5661,6 +5712,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           cash: !!x.cash,
           cashAmount: fix(x.cashAmount || 0),
           posAmount: fix(x.posAmount || 0),
+          invoiceId: x.invoiceId || null,
+          invoiceNumber: x.invoiceNumber || null,
+          source: x.source || null,
           righe: Array.isArray(x.righe) ? x.righe.map(rr => ({
             valore: fix(rr.valore || 0),
             ivaPerc: Number(rr.ivaPerc || 0),
