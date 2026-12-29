@@ -6953,7 +6953,38 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       return {docs,valid,total,open,linked,openVat:fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0)),linkedVat:fix(linked.reduce((a,d)=>a+Number(d.vatTotal||0),0)),missing:docs.length-valid.length};
     }
     function v22LinkDdtInvoice(id){try{id=decodeURIComponent(id);}catch(_){}const d=purchaseDdts.find(x=>x.id===id);if(!d)return;const candidates=(purchaseInvoices||[]).filter(i=>String(i.supplier||'').trim().toLowerCase()===String(d.supplier||'').trim().toLowerCase()&&!i.linkedDdtIds?.includes(id));if(!candidates.length){alert('Non trovo fatture dello stesso fornitore da collegare. Importa prima la fattura riepilogativa.');return;}const choices=candidates.map((x,i)=>`${i+1}) ${x.number} · ${x.date} · ${v22Money(x.grossTotal)}`).join('\n');const raw=prompt('Seleziona la fattura da collegare al DDT '+d.number+'.\n'+choices+'\n\nNumero scelta:');if(raw===null)return;const ix=Number(raw)-1;if(!Number.isInteger(ix)||ix<0||ix>=candidates.length){alert('Selezione non valida.');return;}const inv=candidates[ix];if(!confirm(`Collegare DDT ${d.number} (${v22Money(d.grossTotal)}) alla fattura ${inv.number} (${v22Money(inv.grossTotal)})?\n\nIl collegamento non genera nuovi carichi di magazzino e non duplica costi. Verifica che la fattura riepiloghi effettivamente questo DDT.`))return;d.linkedInvoiceId=inv.id;d.linkedInvoiceNumber=inv.number;d.linkedAt=new Date().toISOString();inv.linkedDdtIds=Array.isArray(inv.linkedDdtIds)?inv.linkedDdtIds:[];if(!inv.linkedDdtIds.includes(id))inv.linkedDdtIds.push(id);savePurchaseDdts();savePurchaseInvoices();renderDdtArchive();v22RenderFinance();alert('Collegamento registrato come abbinamento documentale. La quadratura economica resta da verificare: non è stata dichiarata automaticamente la riconciliazione contabile.');}
-    function v22RenderDdtVatSummary(){const el=document.getElementById('ddt-import-status');if(!el)return;const valid=(purchaseDdts||[]).filter(d=>d.vatTotal!==null&&d.vatTotal!==''&&Number.isFinite(Number(d.vatTotal)));const total=fix(valid.reduce((a,d)=>a+Number(d.vatTotal||0),0));const open=valid.filter(d=>!d.linkedInvoiceId),linked=valid.filter(d=>!!d.linkedInvoiceId);const openVat=fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0));el.textContent=`DDT: ${purchaseDdts.length} · IVA DDT totale ${v22Money(total)} · credito gestionale DDT non ancora collegato ${v22Money(openVat)} · ${open.length} in attesa fattura · ${linked.length} collegati. I collegati restano nel confronto ma non si sommano due volte alle fatture.`;}
+    function v22RenderDdtVatSummary(){
+      const el=document.getElementById('ddt-import-status');if(!el)return;
+      const docs=Array.isArray(purchaseDdts)?purchaseDdts:[];
+      const valid=docs.filter(d=>d&&d.vatTotal!==null&&d.vatTotal!==''&&Number.isFinite(Number(d.vatTotal)));
+      const open=valid.filter(d=>!d.linkedInvoiceId),linked=valid.filter(d=>!!d.linkedInvoiceId);
+      const totalVat=fix(valid.reduce((a,d)=>a+Number(d.vatTotal||0),0));
+      const openVat=fix(open.reduce((a,d)=>a+Number(d.vatTotal||0),0));
+      const totalNet=fix(valid.reduce((a,d)=>a+Number(d.netTotal||0),0));
+      const totalGross=fix(valid.reduce((a,d)=>a+Number(d.grossTotal||0),0));
+      const rates=[0,4,5,10,22].map(rate=>{
+        const lines=valid.flatMap(d=>(Array.isArray(d.lines)?d.lines:[]).filter(x=>Number(x.vatPerc)===rate && !x.pricePending));
+        const net=fix(lines.reduce((a,x)=>a+Number(x.net||0),0));
+        const vat=fix(lines.reduce((a,x)=>a+Number(x.vatAmount||0),0));
+        return {rate,net,vat};
+      }).filter(x=>x.net!==0||x.vat!==0);
+      const fmt=n=>v22Money(n);
+      el.innerHTML=`<section class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-slate-800">
+        <div class="font-black text-amber-900">RIEPILOGO DDT PROVVISORI · SEPARATO DALLE FATTURE FISCALI</div>
+        <div class="grid grid-cols-2 gap-2 mt-2 text-[10px]">
+          <div><span class="text-slate-600">Documenti DDT</span><strong class="block">${docs.length}</strong></div>
+          <div><span class="text-slate-600">In attesa fattura</span><strong class="block">${open.length}</strong></div>
+          <div><span class="text-slate-600">Imponibile gestionale</span><strong class="block">${fmt(totalNet)}</strong></div>
+          <div><span class="text-slate-600">IVA gestionale totale</span><strong class="block">${fmt(totalVat)}</strong></div>
+          <div class="col-span-2"><span class="text-slate-600">Totale documenti DDT</span><strong class="block">${fmt(totalGross)}</strong></div>
+        </div>
+        <div class="font-bold text-[10px] mt-3 mb-1">DETTAGLIO IVA PER ALIQUOTA</div>
+        <div class="overflow-x-auto"><table class="w-full text-[10px]"><thead><tr class="border-b border-amber-200"><th class="py-1 text-left">Aliquota</th><th class="py-1 text-right">Imponibile</th><th class="py-1 text-right">IVA</th></tr></thead><tbody>
+          ${rates.length?rates.map(x=>`<tr class="border-b border-amber-100"><td class="py-1">${x.rate}%</td><td class="py-1 text-right">${fmt(x.net)}</td><td class="py-1 text-right">${fmt(x.vat)}</td></tr>`).join(''):'<tr><td colspan="3" class="py-2 text-slate-500">Nessun dettaglio IVA disponibile.</td></tr>'}
+        </tbody></table></div>
+        <div class="mt-2 text-[9px] text-emerald-800 font-bold">IVA DDT = credito gestionale provvisorio, NON credito IVA fiscalmente detraibile. DDT collegati a fatture: ${linked.length}; non vanno sommati una seconda volta.</div>
+      </section>`;
+    }
     // Integra gli impegni DDT e le rate non pagate nel motore di previsione esistente.
     // La fattura sostituisce il DDT solo dopo un abbinamento esplicito: mai doppio conteggio automatico.
     const _v22BaseAutoCommitments=masterAutoInvoiceCommitments;
