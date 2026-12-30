@@ -1595,6 +1595,18 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           <div id="warehouse-history" class="space-y-2"></div>
         </div>
       </div>
+
+      <!-- RICETTE OPERATIVE: ACCESSO DAL MAGAZZINO -->
+      <div class="card border-l-4 border-amber-500 mt-4" id="warehouse-recipes-panel">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="font-black uppercase text-xs text-amber-700">Ricette &amp; consumo ingredienti</h3>
+            <p class="text-[11px] text-slate-500">Le ricette sono consultabili dal Magazzino e confrontabili con il catalogo ingredienti. Le quantità non vengono scaricate automaticamente dalle giacenze senza una distinta e vendite validate.</p>
+          </div>
+          <button type="button" onclick="openWarehouseRecipes()" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-[10px] font-black">APRI / MODIFICA RICETTE</button>
+        </div>
+        <div id="warehouse-recipes-summary" class="text-xs text-slate-600">Caricamento ricette…</div>
+      </div>
     </section>
 
     <!-- PAGINA COACH -->
@@ -4885,7 +4897,34 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       if(!saveWarehouseState())return;
       document.getElementById('warehouse-qty').value=''; document.getElementById('warehouse-adjust-form').classList.add('hidden'); renderWarehouse();
     }
+    function openWarehouseRecipes() {
+      if (typeof showPage === 'function') showPage('coach');
+      if (typeof GA !== 'undefined' && GA && typeof GA.tab === 'function') GA.tab('recipes');
+      const panel = document.getElementById('ga-pane-recipes');
+      if (panel) panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function renderWarehouseRecipes() {
+      const box = document.getElementById('warehouse-recipes-summary');
+      if (!box) return;
+      if (typeof computeRecipeImpacts !== 'function') {
+        box.textContent = 'Modulo ricette non disponibile: verifica il caricamento del modulo Commander.';
+        return;
+      }
+      let rows = [];
+      try { rows = computeRecipeImpacts() || []; }
+      catch (e) { console.error('Errore lettura ricette da Magazzino:', e); box.textContent = 'Impossibile leggere le ricette: controlla il modulo ricette.'; return; }
+      if (!rows.length) {
+        box.innerHTML = '<div class="rounded-xl bg-amber-50 p-3 text-amber-900">Nessuna ricetta registrata. Usa «Apri / Modifica ricette» per inserire le distinte ingredienti.</div>';
+        return;
+      }
+      box.innerHTML = `<div class="grid grid-cols-2 gap-2 mb-2">
+        <div class="rounded-xl bg-slate-50 p-2"><div class="text-[9px] uppercase font-bold text-slate-500">Ricette / righe ingrediente</div><b class="text-lg">${rows.length}</b></div>
+        <div class="rounded-xl bg-slate-50 p-2"><div class="text-[9px] uppercase font-bold text-slate-500">Impatto rincari mensile stimato</div><b class="text-lg text-amber-700">${typeof euro==='function'?euro(rows.reduce((a,r)=>a+(Number(r.monthlyImpact)||0),0)):'N/D'}</b></div>
+      </div><div class="overflow-x-auto"><table class="w-full text-[10px]"><thead><tr class="text-left text-slate-500"><th class="p-1">Pizza / ingrediente</th><th class="p-1">g/pz</th><th class="p-1">Pizze/mese</th><th class="p-1">Costo/rincaro</th></tr></thead><tbody>${rows.slice(0,20).map(r=>`<tr class="border-t"><td class="p-1"><b>${escapeHtml(r.pizza||'Pizza')}</b><div class="text-slate-500">${escapeHtml(r.ingredient||'Ingrediente')}</div></td><td class="p-1">${Number(r.grams)||0}</td><td class="p-1">${Number(r.sales)||0}</td><td class="p-1">${typeof euro==='function'?euro(Number(r.monthlyImpact)||0):'N/D'}</td></tr>`).join('')}</tbody></table></div>${rows.length>20?`<div class="mt-1 text-[9px] text-slate-500">Mostrate 20 di ${rows.length} righe. Apri le ricette per l'elenco completo.</div>`:''}`;
+    }
+
     function renderWarehouse(){
+      renderWarehouseRecipes();
       const list=document.getElementById('warehouse-list'); if(!list)return;
       const q=(document.getElementById('warehouse-search')?.value||'').toLocaleLowerCase('it-IT');
       const filter=document.getElementById('warehouse-filter')?.value||'all';
