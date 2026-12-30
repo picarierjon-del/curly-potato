@@ -1662,7 +1662,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       </div>
       <div class="flex flex-wrap gap-1.5">
         <button type="button" onclick="GA.tab('debts')" class="ga-btn ga-btn-gold">Apri Quadro Debiti</button>
-        <button type="button" onclick="V32.jumpToLoanManager()" class="ga-btn">Gestisci Prestiti</button>
+        <button type="button" onclick="V32.openUnifiedCommitments()" class="ga-btn">Gestisci Mutui, Prestiti e Impegni</button>
       </div>
     </div>
     <div id="ga-debt-strip-kpis" class="ga-debt-kpis"></div>
@@ -2396,6 +2396,19 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 </section>
 <!-- ==================== FINE V23.2 AMMIRAGLIO KILL SHOT ==================== -->
 
+<section id="admiral-unified-commitments" class="card border-2 border-indigo-300 bg-slate-50 mb-4">
+  <div class="mb-3">
+    <p class="text-[10px] font-black uppercase tracking-widest text-indigo-700">AMMIRAGLIO · CENTRO UNICO IMPEGNI</p>
+    <h3 class="text-lg font-black text-slate-900">Mutui, prestiti e pagamenti programmati</h3>
+    <p class="text-[11px] text-slate-600">Gestisci qui le anagrafiche dei finanziamenti, le rate e gli impegni personali/aziendali. I moduli originali vengono raccolti in questa sezione senza duplicare gli archivi.</p>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 text-[10px]">
+      <div class="rounded-xl bg-white border p-2"><b>1 · Quadro debiti</b><div class="text-slate-500">Residui e impegni progetto</div></div>
+      <div class="rounded-xl bg-white border p-2"><b>2 · Mutui e prestiti</b><div class="text-slate-500">Rate e piani finanziari</div></div>
+      <div class="rounded-xl bg-white border p-2"><b>3 · Altri impegni</b><div class="text-slate-500">Personal &amp; Business</div></div>
+    </div>
+  </div>
+  <div id="admiral-unified-commitments-content" class="space-y-4"></div>
+</section>
 <section id="admiral-personal-balance" class="card border-l-4 border-indigo-500" style="margin-bottom:16px">
   <div class="flex items-center justify-between gap-2 mb-2">
     <div><p class="text-[10px] font-black uppercase tracking-widest text-indigo-700">AMMIRAGLIO · QUADRO PATRIMONIALE PERSONALE</p><h3 class="text-lg font-black text-slate-900">Debiti, mutui e impegni</h3></div>
@@ -12195,16 +12208,31 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     }
   }
 
-  function jumpToLoanManager() {
-    const el = document.getElementById('v22-loan-manager');
-    if (el) {
-      el.classList.remove('uc-hidden-module');
-      el.style.display = '';
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  function ensureUnifiedCommitments() {
+    const host = document.getElementById('admiral-unified-commitments-content');
+    if (!host) return false;
+    const ids = ['admiral-personal-balance', 'v22-loan-manager', 'coach-household-finance'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.parentElement !== host) host.appendChild(el);
+      if (el) {
+        el.classList.remove('uc-hidden-module');
+        el.style.display = '';
+        el.hidden = false;
+      }
+    });
+    return ids.every(id => !!document.getElementById(id));
   }
 
-  window.V32 = { gatherDebts, renderDebts, jumpToLoanManager };
+  function jumpToLoanManager() {
+    if (typeof showPage === 'function') showPage('coach');
+    ensureUnifiedCommitments();
+    const el = document.getElementById('admiral-unified-commitments');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return !!el;
+  }
+
+  window.V32 = { gatherDebts, renderDebts, jumpToLoanManager, openUnifiedCommitments: jumpToLoanManager };
 
   if (window.GA && typeof window.GA.refresh === 'function') {
     const orig = window.GA.refresh;
@@ -12216,6 +12244,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    ensureUnifiedCommitments();
     setTimeout(renderDebts, 1300);
   });
 })();
