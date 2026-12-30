@@ -12217,7 +12217,25 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     }
   }
 
+  function isolateCoachModules() {
+    const main = document.querySelector('main');
+    const coach = document.getElementById('page-coach');
+    if (!main || !coach) return false;
+    // In questa build alcuni moduli Coach erano fratelli diretti delle pagine principali:
+    // per questo restavano visibili anche in Cassa, Magazzino, Agenda, Analisi e Fisco.
+    // Riportiamo dentro page-coach tutti e soli i nodi principali non appartenenti alle sei pagine.
+    const topPages = new Set(['page-oggi','page-magazzino','page-agenda','page-coach','page-riepilogo','page-stampa']);
+    Array.from(main.children).forEach(node => {
+      if (node === coach) return;
+      if (node.id && topPages.has(node.id)) return;
+      if (node.matches && node.matches('script,style,template')) return;
+      coach.appendChild(node);
+    });
+    return true;
+  }
+
   function ensureUnifiedCommitments() {
+    isolateCoachModules();
     const host = document.getElementById('admiral-unified-commitments-content');
     if (!host) return false;
     const ids = ['admiral-personal-balance', 'v22-loan-manager', 'coach-household-finance'];
@@ -12257,6 +12275,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    isolateCoachModules();
     ensureUnifiedCommitments();
     setTimeout(renderDebts, 1300);
   });
