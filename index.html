@@ -12041,7 +12041,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
 
   function gatherDebts() {
     // Quadro Ammiraglio: residui dal consolidato; rate e scadenze dalle fonti operative.
-    const empty = { positions:[], totalResidual:null, monthlyRates:null, monthlyCommitments:null, due30:null, dueRows:[], missingDueDates:0, revMonth:null, weightPct:null, commitmentPct:null, dataStatus:'Dati consolidati non disponibili' };
+    const empty = { positions:[], totalResidual:null, monthlyRates:null, monthlyCommitments:null, recurringIncome:null, netCommitments:null, due30:null, dueRows:[], missingDueDates:0, revMonth:null, weightPct:null, commitmentPct:null, netCommitmentPct:null, dataStatus:'Dati consolidati non disponibili' };
     const api = window.KS24;
     if (!api || typeof api.state !== 'function') return empty;
     let st;
@@ -12085,6 +12085,12 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       if(k && amount>0) monthlyCommitmentByName.set(k,Math.max(monthlyCommitmentByName.get(k)||0,amount));
     });
     const monthlyCommitments = monthlyCommitmentByName.size?round([...monthlyCommitmentByName.values()].reduce((a,n)=>a+n,0)):null;
+    // Entrate ricorrenti certe: usa il canone attivo configurato, una sola volta.
+    // Le occorrenze mensili generate in incomes sono storico/previsione e non vanno risommate.
+    const rentSchedule = pf.cfg && pf.cfg.rentSchedule && typeof pf.cfg.rentSchedule === 'object' ? pf.cfg.rentSchedule : null;
+    const recurringIncome = rentSchedule && rentSchedule.active !== false && Number(rentSchedule.amount) > 0
+      ? round(rentSchedule.amount) : 0;
+    const netCommitments = monthlyCommitments == null ? null : round(Math.max(0, monthlyCommitments - recurringIncome));
 
     const today=new Date(); today.setHours(0,0,0,0);
     const limit=new Date(today); limit.setDate(limit.getDate()+30);
@@ -12124,7 +12130,8 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     const revMonth=Number.isFinite(Number(st.revM))&&Number(st.revM)>0?Number(st.revM):null;
     const weightPct=revMonth>0&&monthlyRates!=null?(monthlyRates/revMonth)*100:null;
     const commitmentPct=revMonth>0&&monthlyCommitments!=null?(monthlyCommitments/revMonth)*100:null;
-    return {positions,totalResidual,monthlyRates,monthlyCommitments,due30,dueRows,missingDueDates,revMonth,weightPct,commitmentPct,
+    const netCommitmentPct=revMonth>0&&netCommitments!=null?(netCommitments/revMonth)*100:null;
+    return {positions,totalResidual,monthlyRates,monthlyCommitments,recurringIncome,netCommitments,due30,dueRows,missingDueDates,revMonth,weightPct,commitmentPct,netCommitmentPct,
       dataStatus:totalResidual==null?'Residui non verificati':'Residui dal consolidato; rate e pagamenti dalle rispettive anagrafiche'};
   }
   function renderDebts() {
@@ -12168,16 +12175,18 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       const monthlyDebt = d.monthlyRates;
       const weeklyDebt = monthlyDebt == null ? null : monthlyDebt / 4.333333;
       const scheduled30 = d.due30;
-      const totalReserve = d.monthlyCommitments != null && ivaRecorded != null ? d.monthlyCommitments + ivaRecorded : null;
+      const totalReserve = d.netCommitments != null && ivaRecorded != null ? d.netCommitments + ivaRecorded : null;
       if (reserveLines) reserveLines.innerHTML = `
         <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Rate mutui e prestiti / mese</span><b class="text-rose-300">${monthlyDebt==null?'N/D':fmtE(monthlyDebt)}</b><span class="block text-[9px] text-slate-400">${weeklyDebt==null?'Piano rate non completo':`Accantonamento settimanale indicativo: ${fmtE(weeklyDebt)}`}</span></div>
         <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Rate con scadenza entro 30 giorni</span><b class="text-sky-300">${fmtE(scheduled30||0)}</b><span class="block text-[9px] text-slate-400">Solo rate con data effettivamente registrata</span></div>
         <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Impegni ricorrenti complessivi / mese</span><b class="text-violet-300">${d.monthlyCommitments==null?'N/D':fmtE(d.monthlyCommitments)}</b><span class="block text-[9px] text-slate-400">Voci attive Personal &amp; Business + rate Loan Manager, deduplicate per nome</span></div>
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Entrate fisse ricorrenti / mese</span><b class="text-emerald-300">${fmtE(d.recurringIncome||0)}</b><span class="block text-[9px] text-slate-400">Canone attivo registrato in Personal &amp; Business</span></div>
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Impegni netti dopo entrate fisse</span><b class="text-sky-300">${d.netCommitments==null?'N/D':fmtE(d.netCommitments)}</b><span class="block text-[9px] text-slate-400">Impegni ricorrenti meno canoni attivi; prima di IVA e altre uscite</span></div>
         <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">IVA netta registrata nel mese · stima</span><b class="text-amber-300">${ivaRecorded==null?'N/D':fmtE(ivaRecorded)}</b><span class="block text-[9px] text-slate-400">IVA a debito meno IVA acquisti registrata</span></div>
         <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Rate senza prossima data registrata</span><b class="text-white">${d.missingDueDates}</b><span class="block text-[9px] text-slate-400">Non inventate nel calendario a 30 giorni</span></div>`;
       if (reserveTotal) reserveTotal.textContent = totalReserve==null
         ? 'Totale accantonamento: N/D · completa impegni ricorrenti e IVA'
-        : `Accantonamento minimo mensile indicativo: ${fmtE(totalReserve)} · circa ${fmtE(totalReserve/4.333333)} a settimana`;
+        : `Accantonamento netto mensile indicativo: ${fmtE(totalReserve)} · circa ${fmtE(totalReserve/4.333333)} a settimana`;
       const dueDetail = document.getElementById('ga-cash-due-detail');
       if (dueDetail) dueDetail.innerHTML = d.dueRows.length
         ? `<b>Pagamenti effettivi nei prossimi 30 giorni:</b>${d.dueRows.map(x=>`<div class="flex justify-between gap-2 border-b border-white/5 py-1"><span>${esc(x.date)} · ${esc(x.label)} <span class="text-slate-500">(${esc(x.source)})</span></span><b class="shrink-0">${fmtE(x.amount)}</b></div>`).join('')}`
@@ -12225,7 +12234,11 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   function jumpToLoanManager() {
-    if (typeof showPage === 'function') showPage('coach');
+    // Questa è una sottosezione interna del Coach: non sostituisce né modifica
+    // le sei schede principali Cassa, Magazzino, Agenda, Commander, Analisi e Fisco.
+    const coach = document.getElementById('page-coach');
+    const coachIsActive = !!coach && coach.classList.contains('active-page') && !coach.hidden;
+    if (!coachIsActive && typeof showPage === 'function') showPage('coach');
     ensureUnifiedCommitments();
     const el = document.getElementById('admiral-unified-commitments');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
