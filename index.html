@@ -4383,6 +4383,14 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         }
         savePurchaseCatalog();
 
+        // DATA DI REGISTRAZIONE OPERATIVA: inizializzata prima di qualsiasi uso.
+        // La data originale del documento resta separata in inv.date.
+        const dateInput = document.getElementById('data-lavoro');
+        const liveDate = dateInput?.value || '';
+        const registrationDate = typeof toISODate === 'function'
+          ? toISODate(new Date())
+          : new Date().toISOString().slice(0, 10);
+
         // 4. SALVA FATTURA NEL REGISTRO CONTABILE
         const inv = {
           id: invoiceKey,
@@ -4444,9 +4452,6 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         // DATA DI REGISTRAZIONE OPERATIVA: usa il giorno attualmente aperto
         // corrente del dispositivo (oggi), non la data selezionata né quella stampata sulla fattura.
         // La data originale resta conservata in inv.date nell'archivio documenti.
-        const dateInput = document.getElementById('data-lavoro');
-        const liveDate = dateInput?.value || '';
-        const registrationDate = typeof toISODate === 'function' ? toISODate(new Date()) : new Date().toISOString().slice(0,10);
         let liveManualSuppliers = [];
         if (typeof calcola === 'function') {
           try {
