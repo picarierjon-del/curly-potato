@@ -1654,6 +1654,12 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       </div>
     </div>
     <div id="ga-debt-strip-kpis" class="ga-debt-kpis"></div>
+    <div id="ga-cash-reserve-panel" class="mt-3 rounded-xl border border-sky-400/30 bg-slate-950/65 p-3">
+      <div class="text-[10px] font-black uppercase tracking-widest text-sky-300">Piano accantonamenti · dati registrati</div>
+      <div id="ga-cash-reserve-lines" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-200">Calcolo accantonamenti…</div>
+      <div id="ga-cash-reserve-total" class="mt-2 border-t border-white/10 pt-2 text-sm font-black text-white">Totale da accantonare: N/D</div>
+      <div class="mt-1 text-[9px] leading-relaxed text-slate-400">L’IVA è una stima gestionale sul saldo registrato nel mese, non una liquidazione fiscale. Le scadenze rate sono conteggiate solo quando hanno una data registrata; le rate mensili senza calendario sono mostrate separatamente.</div>
+    </div>
   </div>
 
 
@@ -1667,6 +1673,17 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   </div>
 
   <div id="ga-pane-brief" class="ga-pane active space-y-2.5">
+    <section class="rounded-2xl border border-rose-400/35 bg-slate-950/70 p-3" aria-live="polite">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-widest text-rose-300">Notifiche Ammiraglio</div>
+          <div id="ga-brief-alert-count" class="text-xs text-slate-300">Controllo notifiche…</div>
+        </div>
+        <button type="button" onclick="markAllCoachAlertsRead()" class="rounded-xl bg-emerald-600 px-3 py-2 text-[10px] font-black uppercase text-white">Segna tutte lette</button>
+      </div>
+      <div id="ga-brief-alerts" class="space-y-2 text-xs">Caricamento notifiche…</div>
+      <button type="button" onclick="openCoachNotifications()" class="mt-2 text-[10px] font-bold text-sky-300 underline">Apri archivio notifiche completo</button>
+    </section>
     <div id="ga-missions" class="space-y-2"></div>
   </div>
 
@@ -7493,6 +7510,18 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const activeAlerts = buildCoachNotifications(now);
       const unreadAlerts = activeAlerts.filter(a => !readAlerts.has(a.id));
       const highUnreadAlerts = unreadAlerts.filter(a => a.level === 'ALTA');
+      const briefCount = document.getElementById('ga-brief-alert-count');
+      if (briefCount) briefCount.textContent = unreadAlerts.length ? `${unreadAlerts.length} notifiche da leggere · ${activeAlerts.length} totali` : `Nessuna notifica da leggere · ${activeAlerts.length} totali`;
+      const briefList = document.getElementById('ga-brief-alerts');
+      if (briefList) briefList.innerHTML = activeAlerts.length
+        ? activeAlerts.slice(0, 6).map(a => {
+            const read = readAlerts.has(a.id);
+            return `<div class="rounded-xl border ${read ? 'border-slate-500/30 bg-slate-800/60' : (a.level === 'ALTA' ? 'border-rose-400/40 bg-rose-500/10' : 'border-amber-400/30 bg-amber-500/10')} p-2.5">
+              <div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="text-white">[${escapeHtml(a.level)}] ${escapeHtml(a.title)}</b><div class="mt-1 text-slate-300">${escapeHtml(a.detail)}</div></div>
+              ${read ? '<span class="shrink-0 text-[9px] font-black text-emerald-300">LETTA</span>' : `<button type="button" onclick="dismissCoachAlert('${escapeHtml(a.id)}')" class="shrink-0 rounded-lg bg-emerald-600 px-2 py-1 text-[9px] font-black text-white">Segna letta</button>`}</div>
+            </div>`;
+          }).join('')
+        : '<div class="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-emerald-200">Nessuna notifica attiva dai dati attualmente registrati.</div>';
       const badge = document.getElementById('nav-coach-badge');
       if (badge) { badge.textContent = unreadAlerts.length > 9 ? '9+' : String(unreadAlerts.length); badge.classList.toggle('hidden', unreadAlerts.length === 0); }
 
@@ -11979,7 +12008,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     };
     loans.forEach(l => addMonthly(l.name, l.monthlyPayment ?? l.payment));
     (Array.isArray(pf.items)?pf.items:[]).forEach(it => {
-      if (it && it.active!==false) addMonthly(it.name, it.monthlyPayment ?? it.installment ?? (it.type==='debt'?it.amount:0));
+      if (it && it.active!==false) addMonthly(it.name, it.monthlyPayment ?? it.installment ?? 0);
     });
     const positions = st.unified.filter(d => Number(d.principal)>0.009).map(d => ({
       source: String(d.source || 'Ammiraglio'), name: String(d.name || 'Debito'),
@@ -11988,15 +12017,19 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       monthly: monthlyByName.get(norm(d.name)) || 0, nextDate: ''
     }));
     const totalResidual = st.consolidatedDebt == null ? null : Math.round(Number(st.consolidatedDebt)*100)/100;
-    const monthlyRates = positions.some(p=>p.monthly>0)
-      ? Math.round(positions.reduce((a,p)=>a+p.monthly,0)*100)/100 : null;
+    const monthlyRates = monthlyByName.size
+      ? Math.round([...monthlyByName.values()].reduce((a,n)=>a+n,0)*100)/100 : null;
     const today = new Date(); today.setHours(0,0,0,0);
     const limit = new Date(today); limit.setDate(limit.getDate()+30);
     const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const a=iso(today), b=iso(limit);
-    const due30 = Array.isArray(st.dueItems)
-      ? Math.round(st.dueItems.filter(x=>String(x.date||'').slice(0,10)>=a && String(x.date||'').slice(0,10)<=b)
-          .reduce((sum,x)=>sum+(Number(x.amt)||0),0)*100)/100 : null;
+    const dueRows = Array.isArray(st.dueItems) ? st.dueItems : [];
+    const due30 = dueRows.length
+      ? Math.round(dueRows.filter(x => {
+          const date = String(x.date || x.dueDate || '').slice(0,10);
+          return date >= a && date <= b;
+        }).reduce((sum,x) => sum + (Number(x.amt ?? x.amount ?? x.remaining)||0),0)*100)/100
+      : 0;
     const revMonth = Number.isFinite(Number(st.revM)) ? Number(st.revM) : null;
     const weightPct = revMonth>0 && monthlyRates!=null ? (monthlyRates/revMonth)*100 : null;
     return { positions, totalResidual, monthlyRates, due30, revMonth, weightPct,
@@ -12033,6 +12066,26 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
 
     const strip = document.getElementById('ga-debt-strip-kpis');
     if (strip) strip.innerHTML = kpiHtml;
+
+    const reserveLines = document.getElementById('ga-cash-reserve-lines');
+    const reserveTotal = document.getElementById('ga-cash-reserve-total');
+    if (reserveLines || reserveTotal) {
+      const now = new Date();
+      const agg = typeof getRangeAgg === 'function' ? getRangeAgg(toISODate(startOfMonth(now)), toISODate(now)) : null;
+      const ivaRecorded = agg ? Math.max(0, Number(agg.ivaD || 0) - Number(agg.ivaA || 0)) : null;
+      const monthlyDebt = d.monthlyRates;
+      const weeklyDebt = monthlyDebt == null ? null : monthlyDebt / 4.333333;
+      const scheduled30 = d.due30;
+      const totalReserve = monthlyDebt != null && ivaRecorded != null ? monthlyDebt + ivaRecorded : null;
+      if (reserveLines) reserveLines.innerHTML = `
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Rate mutui e prestiti / mese</span><b class="text-rose-300">${monthlyDebt==null?'N/D':fmtE(monthlyDebt)}</b><span class="block text-[9px] text-slate-400">${weeklyDebt==null?'Piano rate non completo':`Accantonamento settimanale indicativo: ${fmtE(weeklyDebt)}`}</span></div>
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Rate con scadenza entro 30 giorni</span><b class="text-sky-300">${fmtE(scheduled30||0)}</b><span class="block text-[9px] text-slate-400">Solo rate con data effettivamente registrata</span></div>
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">IVA netta registrata nel mese · stima</span><b class="text-amber-300">${ivaRecorded==null?'N/D':fmtE(ivaRecorded)}</b><span class="block text-[9px] text-slate-400">IVA a debito meno IVA acquisti registrata</span></div>
+        <div class="rounded-lg bg-white/5 p-2"><span class="block text-slate-400">Scadenze documentali / altre uscite</span><b class="text-white">${fmtE(Math.max(0,(scheduled30||0)-(monthlyDebt||0)))}</b><span class="block text-[9px] text-slate-400">Quota residua del calendario a 30 giorni, non duplicata</span></div>`;
+      if (reserveTotal) reserveTotal.textContent = totalReserve==null
+        ? 'Totale accantonamento: N/D · completa i dati rate e IVA'
+        : `Accantonamento minimo mensile indicativo: ${fmtE(totalReserve)} · circa ${fmtE(totalReserve/4.333333)} a settimana`;
+    }
 
     const detailKpis = document.getElementById('ga-debts-detail-kpis');
     if (detailKpis) detailKpis.innerHTML = kpiHtml;
