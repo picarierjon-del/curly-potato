@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V32.1 Grand Admiral Final Integrity</title>
+  <title>Commander Elite PRO V32.3 TAB &amp; COACH INTEGRITY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -17,6 +17,10 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     .page { display: none; padding-bottom: 120px; }
     .active-page { display: block; animation: fadeIn 0.15s ease-out; }
+    /* V32.3: isolamento rigoroso delle schermate principali. */
+    .page:not(.active-page), .page[hidden] { display: none !important; visibility: hidden !important; }
+    .page.active-page { display: block !important; visibility: visible !important; }
+    .page[aria-hidden="true"] { display: none !important; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; }
     input, select, textarea { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; width: 100%; font-size: 16px; transition: border-color 0.2s; }
@@ -1060,7 +1064,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   <main class="max-w-2xl mx-auto p-4">
 
     <!-- PAGINA OGGI -->
-    <section id="page-oggi" class="page active-page">
+    <section id="page-oggi" class="page active-page" aria-hidden="false">
 
       <div class="card bg-gradient-to-r from-blue-600 to-blue-800 border-none">
         <label class="text-[10px] font-black text-blue-100 uppercase mb-1 block">Data Operativa</label>
@@ -3869,11 +3873,20 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     function showPage(p) {
       const target = document.getElementById('page-' + p);
       if (!target) { console.warn('Schermata non trovata:', p); return false; }
-      document.querySelectorAll('.page').forEach(el => el.classList.remove('active-page'));
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      target.classList.add('active-page');
-      const nav = document.getElementById('btn-' + p);
-      if (nav) nav.classList.add('active');
+      // Una sola pagina principale visibile alla volta: non affidarsi soltanto alle classi CSS.
+      document.querySelectorAll('main .page').forEach(el => {
+        const active = el === target;
+        el.classList.toggle('active-page', active);
+        el.hidden = !active;
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+        if (!active) el.style.setProperty('display', 'none', 'important');
+        else el.style.setProperty('display', 'block', 'important');
+      });
+      document.querySelectorAll('.nav-item').forEach(el => {
+        const active = el === document.getElementById('btn-' + p);
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-current', active ? 'page' : 'false');
+      });
       if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
       if (p === 'stampa') loadSetupUI();
       if (p === 'magazzino') renderWarehouse();
@@ -7394,10 +7407,19 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
     function getDismissedCoachAlerts() { return new Set(safeReadJson(LS_COACH_ALERTS_SEEN, [])); }
     function dismissCoachAlert(id) {
+      const alertId = String(id || '').trim();
+      if (!alertId) return false;
       const s = getDismissedCoachAlerts();
-      s.add(String(id));
-      localStorage.setItem(LS_COACH_ALERTS_SEEN, JSON.stringify([...s].slice(-500)));
+      s.add(alertId);
+      try {
+        localStorage.setItem(LS_COACH_ALERTS_SEEN, JSON.stringify([...s].slice(-500)));
+      } catch (e) {
+        console.error('Impossibile salvare lo stato di lettura Coach:', e);
+        alert('Non è stato possibile salvare la notifica come letta. Verifica lo spazio disponibile e riprova.');
+        return false;
+      }
       if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
+      return true;
     }
     async function enableCoachBrowserNotifications() {
       if (!('Notification' in window)) return alert('Questo browser non supporta le notifiche locali.');
