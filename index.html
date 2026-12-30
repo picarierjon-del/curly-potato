@@ -1528,6 +1528,31 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       <h2 class="font-black text-2xl text-slate-800 mb-4 flex items-center gap-2">
         <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Magazzino &amp; Listini
       </h2>
+      <!-- RICETTE OPERATIVE: ACCESSO DAL MAGAZZINO -->
+      <div class="card border-2 border-amber-200 bg-gradient-to-br from-amber-50 to-white shadow-sm rounded-2xl mb-4 p-4" id="warehouse-recipes-panel">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="font-black text-base text-amber-900">Ricette &amp; food cost</h3>
+            <p class="text-[11px] text-slate-500">Le ricette sono consultabili dal Magazzino e confrontabili con il catalogo ingredienti. Le quantità non vengono scaricate automaticamente dalle giacenze senza una distinta e vendite validate.</p>
+          </div>
+          <button type="button" onclick="openWarehouseRecipes()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-3 rounded-xl text-xs font-black shadow-sm">APRI / MODIFICA RICETTE</button>
+        </div>
+        <div id="warehouse-recipes-summary" class="text-xs text-slate-600">Riepilogo ricette e ingredienti…</div>
+      </div>
+      <section id="warehouse-supplier-intelligence" class="card border border-sky-200 bg-gradient-to-br from-sky-50 to-white rounded-2xl p-4 mb-4 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <div class="text-[10px] font-black tracking-widest uppercase text-sky-700">Ammiraglio · Acquisti intelligenti</div>
+            <h3 class="text-base font-black text-slate-900">Confronto prezzi fornitori</h3>
+            <p class="text-xs text-slate-600 mt-1">Confronta lo stesso articolo, nella stessa unità di misura, usando gli ultimi prezzi netti registrati per ciascun fornitore.</p>
+          </div>
+          <span id="supplier-price-count" class="rounded-full bg-sky-100 text-sky-800 px-3 py-1 text-[10px] font-black">0 confronti</span>
+        </div>
+        <div id="supplier-price-intelligence-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-500">Analisi prezzi in caricamento…</div>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-3">Il confronto non cambia automaticamente il fornitore. Prezzi con unità, confezioni o qualità diverse non vengono confrontati come equivalenti.</p>
+      </section>
       <!-- MAGAZZINO OPERATIVO -->
       <div class="card border-l-4 border-emerald-500 mt-4" id="warehouse-area">
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -1596,17 +1621,6 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         </div>
       </div>
 
-      <!-- RICETTE OPERATIVE: ACCESSO DAL MAGAZZINO -->
-      <div class="card border-l-4 border-amber-500 mt-4" id="warehouse-recipes-panel">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div>
-            <h3 class="font-black uppercase text-xs text-amber-700">Ricette &amp; consumo ingredienti</h3>
-            <p class="text-[11px] text-slate-500">Le ricette sono consultabili dal Magazzino e confrontabili con il catalogo ingredienti. Le quantità non vengono scaricate automaticamente dalle giacenze senza una distinta e vendite validate.</p>
-          </div>
-          <button type="button" onclick="openWarehouseRecipes()" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-[10px] font-black">APRI / MODIFICA RICETTE</button>
-        </div>
-        <div id="warehouse-recipes-summary" class="text-xs text-slate-600">Caricamento ricette…</div>
-      </div>
     </section>
 
     <!-- PAGINA COACH -->
@@ -1615,6 +1629,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         <i class="fa-solid fa-user-tie text-indigo-600"></i> Coach &amp; Fiscale 2026
       </h2>
       
+<section id="coach-supplier-price-intelligence" class="card border border-sky-200 bg-sky-50 rounded-2xl p-4 mb-4">
+  <div class="text-[10px] font-black uppercase tracking-widest text-sky-700">Intelligence acquisti</div>
+  <h3 class="text-sm font-black text-slate-900 mt-1">Il Coach segnala dove conviene acquistare</h3>
+  <div id="coach-supplier-price-summary" class="text-xs text-slate-600 mt-2">In attesa dello storico prezzi acquisti.</div>
+</section>
 <!-- ==================== V23.2 AMMIRAGLIO KILL SHOT SUITE ==================== -->
 
 <!-- ==================== V24.1 AMMIRAGLIO KILL SHOT FINAL INTEGRITY ==================== -->
@@ -3050,6 +3069,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     const LS_BACKUP_LATEST = 'ce_v3_backup_latest';
     const LS_BACKUP_LATEST_TS = 'ce_v3_backup_latest_ts';
     const LS_PURCHASE_CATALOG = 'ce_purchase_catalog_v1';
+    const MIN_PURCHASE_PRICE_CHANGE_EUR = 0.01; // segnala ogni variazione reale di almeno un centesimo per unità netta
     let purchaseCatalog = loadPurchaseCatalog();
     const LS_PURCHASE_INVOICES = 'ce_purchase_invoices_v1';
     let purchaseInvoices = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_INVOICES)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -4364,7 +4384,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           const prevHist = (product.history || []).filter(h => h.unitPriceNet > 0).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
           if (prevHist) {
             const change = (item.unitPriceNet - prevHist.unitPriceNet) / prevHist.unitPriceNet * 100;
-            if (Math.abs(change) >= 2) {
+            if (Math.abs(item.unitPriceNet - prevHist.unitPriceNet) >= MIN_PURCHASE_PRICE_CHANGE_EUR) {
               alerts.push({
                 description: item.description,
                 supplier: item.supplier,
@@ -4757,7 +4777,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
           let product=purchaseCatalog.find(x=>x.key===key);
           if(!product){product={key,supplier:item.supplier,code:item.code,description:item.description,unit:item.unit,qtyPurchased:0,history:[]};purchaseCatalog.push(product);}
           const prev=(product.history||[]).filter(h=>Number(h.unitPriceNet)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
-          if(!item.pricePending && prev){const change=(item.unitPriceNet-prev.unitPriceNet)/prev.unitPriceNet*100;if(Math.abs(change)>=2)alerts.push({description:item.description,supplier:item.supplier,old:prev.unitPriceNet,new:item.unitPriceNet,change,date:item.date});}
+          if(!item.pricePending && prev){const change=(item.unitPriceNet-prev.unitPriceNet)/prev.unitPriceNet*100;if(Math.abs(item.unitPriceNet-prev.unitPriceNet)>=MIN_PURCHASE_PRICE_CHANGE_EUR)alerts.push({description:item.description,supplier:item.supplier,old:prev.unitPriceNet,new:item.unitPriceNet,change,date:item.date});}
           product.qtyPurchased=fix((product.qtyPurchased||0)+item.qty);product.lastPurchaseDate=item.date;
           if(!item.pricePending){product.lastUnitPriceNet=item.unitPriceNet;product.history.push({...item,documentType:'DDT',documentNumber:number,documentId:id,importedAt:new Date().toISOString()});}
           else product.history.push({...item,documentType:'DDT',documentNumber:number,documentId:id,importedAt:new Date().toISOString(),pricePending:true});
@@ -4811,7 +4831,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const count = document.getElementById('invoice-product-count');
       if (count) count.textContent = String(purchaseCatalog.length);
       if (!alerts.length) {
-        box.innerHTML = '<p class="text-[10px] text-slate-500">Le variazioni di prezzo (aumenti o ribassi ≥ 2%) rispetto allo storico verranno segnalate automaticamente.</p>';
+        box.innerHTML = '<p class="text-[10px] text-slate-500">Ogni aumento o ribasso di almeno € 0,01 per unità netta rispetto allo storico viene segnalato automaticamente.</p>';
         return;
       }
       box.innerHTML = alerts.map(a => {
@@ -4819,7 +4839,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const cls = isRise ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900';
         const icon = isRise ? '📈 Rincaro' : '📉 Ribasso';
         const sign = isRise ? '+' : '';
-        return `<div class="rounded-xl border ${cls} p-3 text-[11px]"><strong>${icon} rilevato: ${escapeHtml(a.description)}</strong><div>${escapeHtml(a.supplier)} · ${sign}${a.change.toFixed(1).replace('.',',')}% · ${euro(a.old)} → ${euro(a.new)} / unità netta</div></div>`;
+        return `<div class="rounded-xl border ${cls} p-3 text-[11px]"><strong>${icon} rilevato: ${escapeHtml(a.description)}</strong><div>${escapeHtml(a.supplier)} · ${sign}${a.change.toFixed(2).replace('.',',')}% · ${euro(a.old)} → ${euro(a.new)} / unità netta · differenza ${euro(Math.abs(a.new-a.old))}</div></div>`;
       }).join('');
     }
     function renderPurchaseCatalogStatus(){renderPurchasePriceAlerts([]); renderDdtArchive();}
@@ -4957,6 +4977,62 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const panel = document.getElementById('ga-pane-recipes');
       if (panel) panel.scrollIntoView({behavior:'smooth',block:'start'});
     }
+    function normalizeSupplierProductText(value) {
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it-IT')
+        .replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+    }
+    function supplierPriceComparisons(sourceCatalog) {
+      const groups = new Map();
+      (Array.isArray(sourceCatalog)?sourceCatalog:[]).forEach(product => {
+        const unit=normalizeSupplierProductText(product.unit), description=normalizeSupplierProductText(product.description), code=normalizeSupplierProductText(product.code);
+        if(!unit||(!description&&!code))return;
+        const identity=code?'code:'+code+'|unit:'+unit:'desc:'+description+'|unit:'+unit;
+        (Array.isArray(product.history)?product.history:[]).forEach(h=>{
+          const supplier=String(h.supplier||product.supplier||'').trim(), price=Number(h.unitPriceNet);
+          const hUnit=normalizeSupplierProductText(h.unit||product.unit), hDesc=normalizeSupplierProductText(h.description||product.description), hCode=normalizeSupplierProductText(h.code||product.code);
+          if(!supplier||!Number.isFinite(price)||price<=0||h.pricePending||hUnit!==unit)return;
+          if(code&&hCode&&hCode!==code)return;
+          if(!code&&hDesc!==description)return;
+          if(!groups.has(identity))groups.set(identity,{description:product.description||product.code||'Articolo',unit:product.unit,suppliers:new Map()});
+          const g=groups.get(identity), sk=normalizeSupplierProductText(supplier), old=g.suppliers.get(sk);
+          const date=String(h.date||h.importedAt||'').slice(0,10);
+          if(!old||date>old.date||(date===old.date&&String(h.importedAt||'')>String(old.importedAt||'')))
+            g.suppliers.set(sk,{supplier,price,date,documentType:h.documentType||'Acquisto'});
+        });
+      });
+      const result=[];
+      groups.forEach(g=>{
+        const offers=[...g.suppliers.values()].sort((a,b)=>a.price-b.price);
+        if(offers.length<2)return;
+        const best=offers[0],highest=offers[offers.length-1];
+        result.push({description:g.description,unit:g.unit,offers,best,highest,
+          savingPerUnit:Number((highest.price-best.price).toFixed(4)),
+          savingPct:highest.price>0?(highest.price-best.price)/highest.price*100:0});
+      });
+      return result.sort((a,b)=>b.savingPct-a.savingPct);
+    }
+    function renderSupplierPriceIntelligence() {
+      const rows=supplierPriceComparisons(purchaseCatalog), warehouse=document.getElementById('supplier-price-intelligence-list');
+      const count=document.getElementById('supplier-price-count'), coach=document.getElementById('coach-supplier-price-summary');
+      if(count)count.textContent=rows.length+' confronti';
+      if(!rows.length){
+        const msg='Nessun confronto affidabile: registra lo stesso articolo da almeno due fornitori con la stessa unità di misura.';
+        if(warehouse)warehouse.innerHTML=`<div class="rounded-xl border border-dashed border-sky-200 bg-white p-4 text-xs text-slate-600">${msg}</div>`;
+        if(coach)coach.textContent=msg; return;
+      }
+      const top=rows.slice(0,8);
+      if(warehouse)warehouse.innerHTML=top.map(r=>`<article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div class="flex justify-between gap-2"><b class="text-sm text-slate-900">${escapeHtml(r.description)}</b><span class="text-[10px] text-slate-500">${escapeHtml(r.unit)}</span></div>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <div class="rounded-lg bg-emerald-50 p-2"><div class="text-[9px] font-bold text-emerald-700">MIGLIORE · ${escapeHtml(r.best.supplier)}</div><b class="text-emerald-800">${euro(r.best.price)}</b><div class="text-[9px] text-slate-500">${escapeHtml(r.best.date||'Data n/d')}</div></div>
+          <div class="rounded-lg bg-slate-50 p-2"><div class="text-[9px] font-bold text-slate-500">PIÙ ALTO · ${escapeHtml(r.highest.supplier)}</div><b>${euro(r.highest.price)}</b><div class="text-[9px] text-slate-500">${escapeHtml(r.highest.date||'Data n/d')}</div></div>
+        </div><div class="mt-2 text-[10px] font-bold text-sky-800">Differenza ${euro(r.savingPerUnit)}/${escapeHtml(r.unit)} · ${r.savingPct.toFixed(1)}%</div>
+        <div class="text-[9px] text-slate-500 mt-1">Ultimo prezzo registrato per fornitore; non è un preventivo in tempo reale.</div></article>`).join('');
+      if(coach)coach.innerHTML='<b class="text-slate-800">Migliori opportunità nello storico:</b>'+
+        top.slice(0,4).map(r=>`<div class="mt-2 rounded-lg bg-white border border-sky-100 p-2"><b>${escapeHtml(r.description)}</b>: ${escapeHtml(r.best.supplier)} è il più conveniente a ${euro(r.best.price)}/${escapeHtml(r.unit)}. Differenza ${euro(r.savingPerUnit)}/${escapeHtml(r.unit)} rispetto al prezzo più alto.</div>`).join('')+
+        '<div class="mt-2 text-[9px] text-slate-500">Verificare qualità, confezione, trasporto e condizioni prima di cambiare fornitore.</div>';
+    }
+
     function renderWarehouseRecipes() {
       const box = document.getElementById('warehouse-recipes-summary');
       if (!box) return;
@@ -4979,6 +5055,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
     function renderWarehouse(){
       renderWarehouseRecipes();
+      renderSupplierPriceIntelligence();
       const list=document.getElementById('warehouse-list'); if(!list)return;
       const q=(document.getElementById('warehouse-search')?.value||'').toLocaleLowerCase('it-IT');
       const filter=document.getElementById('warehouse-filter')?.value||'all';
@@ -7513,7 +7590,18 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         const hist = (p.history || []).filter(h => Number(h.unitPriceNet) > 0).sort((a, b) => String(b.date).localeCompare(String(a.date)));
         if (hist.length >= 2) {
           const pct = ((hist[0].unitPriceNet - hist[1].unitPriceNet) / hist[1].unitPriceNet) * 100;
-          if (pct >= 2) alerts.push({ id: `price_rise|${p.key}|${hist[0].date}`, level: 'MEDIA', title: `Rincaro +${pct.toFixed(1)}%: ${p.description}`, detail: `${euro(hist[1].unitPriceNet)} → ${euro(hist[0].unitPriceNet)} / ${p.unit}.`, actionLabel: 'Storico', onClick: `showPage('magazzino')` });
+          const delta = Number(hist[0].unitPriceNet) - Number(hist[1].unitPriceNet);
+          if (Math.abs(delta) >= MIN_PURCHASE_PRICE_CHANGE_EUR) {
+            const rise = delta > 0;
+            alerts.push({
+              id: `price_change|${p.key}|${hist[0].date}|${hist[0].unitPriceNet}`,
+              level: rise ? 'MEDIA' : 'INFO',
+              title: `${rise ? 'Rincaro' : 'Ribasso'} ${rise ? '+' : ''}${pct.toFixed(2)}%: ${p.description}`,
+              detail: `${euro(hist[1].unitPriceNet)} → ${euro(hist[0].unitPriceNet)} / ${p.unit} · differenza ${rise ? '+' : ''}${euro(delta)} per unità.`,
+              actionLabel: 'Storico',
+              onClick: `showPage('magazzino')`
+            });
+          }
         }
       });
       const pendingDdts = (purchaseDdts || []).filter(d => (d.lines || []).some(x => x.pricePending || !Number.isFinite(Number(x.unitPriceNet))));
@@ -9443,6 +9531,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   function renderDebts() {
+    try { if (typeof renderSupplierPriceIntelligence === 'function') renderSupplierPriceIntelligence(); } catch (e) { console.warn('Aggiornamento intelligence acquisti:',e); }
     const st = getConsolidatedState();
     const el = document.getElementById('ks24-debts-body');
     if (!el) return;
