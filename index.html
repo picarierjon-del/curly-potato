@@ -25,6 +25,8 @@
     .card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; }
     input, select, textarea { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; width: 100%; font-size: 16px; transition: border-color 0.2s; }
     input:focus, select:focus, textarea:focus { border-color: #2563eb; outline: none; background-color: #f8fafc; }
+    main > .page[hidden], main > .page[aria-hidden="true"] { display:none !important; visibility:hidden !important; }
+    main > .page.active-page:not([hidden]) { display:block !important; visibility:visible !important; }
     .nav-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 15px 0; z-index: 1000; }
     .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .nav-item.active { color: #2563eb; }
@@ -3871,21 +3873,25 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     }
 
     function showPage(p) {
+      const allowedPages = ['oggi','magazzino','agenda','coach','riepilogo','stampa'];
+      if (!allowedPages.includes(p)) { console.warn('Scheda non valida:', p); return false; }
       const target = document.getElementById('page-' + p);
       if (!target) { console.warn('Schermata non trovata:', p); return false; }
-      // Una sola pagina principale visibile alla volta: non affidarsi soltanto alle classi CSS.
-      document.querySelectorAll('main .page').forEach(el => {
+      // Isolamento delle sei pagine di primo livello.
+      document.querySelectorAll('main > .page').forEach(el => {
         const active = el === target;
         el.classList.toggle('active-page', active);
         el.hidden = !active;
         el.setAttribute('aria-hidden', active ? 'false' : 'true');
-        if (!active) el.style.setProperty('display', 'none', 'important');
-        else el.style.setProperty('display', 'block', 'important');
+        el.style.setProperty('display', active ? 'block' : 'none', 'important');
+        el.style.setProperty('visibility', active ? 'visible' : 'hidden', 'important');
+        if ('inert' in el) el.inert = !active;
       });
-      document.querySelectorAll('.nav-item').forEach(el => {
+      document.querySelectorAll('.nav-bottom .nav-item').forEach(el => {
         const active = el === document.getElementById('btn-' + p);
         el.classList.toggle('active', active);
-        el.setAttribute('aria-current', active ? 'page' : 'false');
+        if (active) el.setAttribute('aria-current','page');
+        else el.removeAttribute('aria-current');
       });
       if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
       if (p === 'stampa') loadSetupUI();
@@ -11468,7 +11474,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       if (s.negCash > 0) m.push(['crit', `Cassa contanti negativa in ${s.negCash} giornate`, 'Verifica i pagamenti fornitori in contanti rispetto agli incassi contanti del giorno.']);
       if (s.recon.open > 0 || s.recon.discrepancies > 0) m.push(['warn', `Riconciliazione DDT (${s.recon.open} aperti, ${s.recon.discrepancies} scostamenti)`, 'Abbina i DDT alle fatture nella scheda «DDT, IVA & Sicurezza» prima della chiusura mensile.']);
       if (s.ratio > 35) m.push(['warn', `Incidenza acquisti elevata (${s.ratio.toFixed(1)}%)`, 'Usa il «Simulatore Margini» per calcolare quanto recuperi con uno sconto fornitore del 2–5%.']);
-      if (!m.length) m.push(['ok', 'Assetto ottimale confermato', 'Tutte le verifiche principali sono in ordine. Puoi pianificare i prelievi con la regola bucket.']);
+      if (!m.length) m.push(['warn', 'Dati insufficienti per una conferma', 'Non risultano criticità calcolabili dai dati disponibili, ma questo non certifica un assetto ottimale. Completa e riconcilia cassa, debiti, scadenze e liquidità prima di decidere prelievi o impegni.']);
       missions.innerHTML = m.map(([sev, title, body]) => `<div class="ga-mission ga-mission-${sev}"><b>${esc(title)}</b><div class="text-slate-300 text-[11px] mt-0.5">${esc(body)}</div></div>`).join('');
     }
 
@@ -11659,7 +11665,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
             }
           });
         }
-        rows.push(`<div class="ga-rigor-note"><b>Nota su Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> stima calcolata sottraendo IVA stimata (${fmtE(d.vatReserve)}), fatture non pagate (${fmtE(d.unpaidInvoices)}), DDT non fatturati (${fmtE(d.openDdtGross)}) e scadenze a 30gg (${fmtE(d.due30)}). <i>Non sostituisce il saldo bancario né garantisce la prelevabilità in assenza di costi non registrati (personale, utenze, affitti, tasse).</i></div>`);
+        rows.push(`<div class="ga-rigor-note"><b>Nota su Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> stima calcolata sottraendo IVA stimata (${fmtE(d.vatReserve)}), fatture non pagate (${fmtE(d.unpaidInvoices)}), DDT non fatturati (${fmtE(d.openDdtGross)}) e scadenze a 30gg (${d.due30==null?'N/D':fmtE(d.due30)}). <i>Non sostituisce il saldo bancario né garantisce la prelevabilità in assenza di costi non registrati (personale, utenze, affitti, tasse).</i></div>`);
         rows.push(`<div class="ga-rigor-note"><b>Nota su Indice Controlli (0–100) e Rincari:</b> il punteggio è un indicatore sintetico di completezza dei controlli interni, <i>non</i> una certificazione di salute aziendale. L'impatto dei rincari si basa sugli <b>acquisti del periodo</b> e non sul consumo effettivo per singola pizza.</div>`);
         rs.innerHTML = rows.join('');
       }
@@ -11791,7 +11797,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       blocks.push(`<div class="ga-mission ga-mission-ok">✓ Tutti i DDT archiviati risultano collegati 1:1 a una fattura.</div>`);
     }
 
-    blocks.push(`<div class="ga-rigor-note"><b>Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> cassa stimata ${fmtE(d.cashEst)} − IVA ${fmtE(d.vatReserve)} − fatture aperte ${fmtE(d.unpaidInvoices)} − DDT aperti ${fmtE(d.openDdtGross)} − scadenze 30gg ${fmtE(d.due30)}.</div>`);
+    blocks.push(`<div class="ga-rigor-note"><b>Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> cassa stimata ${fmtE(d.cashEst)} − IVA ${fmtE(d.vatReserve)} − fatture aperte ${fmtE(d.unpaidInvoices)} − DDT aperti ${fmtE(d.openDdtGross)} − scadenze 30gg ${d.due30==null?'N/D':fmtE(d.due30)}.</div>`);
     rs.innerHTML = blocks.join('');
   }
 
@@ -11906,41 +11912,50 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   const esc = (s) => String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
   function gatherDebts() {
-    const positions=[]; let totalResidual=0, monthlyRates=0, due30=0;
-    const today=new Date(); today.setHours(0,0,0,0);
-    const limit=new Date(today); limit.setDate(limit.getDate()+30);
-    const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const nowIso=isoLocal(today), in30Iso=isoLocal(limit);
-    const seenIds=new Set();
-    const add=(p,identity)=>{
-      const key=identity==null?'':String(identity).trim();
-      if(key && seenIds.has(key)) return;
-      if(key) seenIds.add(key);
-      totalResidual=fx(totalResidual+p.residual); monthlyRates=fx(monthlyRates+p.monthly);
-      const due=String(p.nextDate||'').slice(0,10);
-      if(/^\d{4}-\d{2}-\d{2}$/.test(due) && due>=nowIso && due<=in30Iso) due30=fx(due30+p.monthly);
-      positions.push(p);
+    // Unica fonte di verità: motore consolidato Ammiraglio.
+    const empty = { positions:[], totalResidual:null, monthlyRates:null, due30:null, revMonth:null, weightPct:null, dataStatus:'Dati consolidati non disponibili' };
+    const api = window.KS24;
+    if (!api || typeof api.state !== 'function') return empty;
+    let st;
+    try { st = api.state(); } catch (e) { console.error('Ammiraglio state error', e); return empty; }
+    if (!st || !Array.isArray(st.unified)) return empty;
+    const norm = v => String(v || '').trim().toLocaleLowerCase('it-IT')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    const loans = Array.isArray(window.commanderLoans) ? window.commanderLoans : (() => {
+      try { const x=JSON.parse(localStorage.getItem('ce_commander_loans_v22')||'[]'); return Array.isArray(x)?x:[]; } catch (_) { return []; }
+    })();
+    const pf = (() => { try { return JSON.parse(localStorage.getItem('ce_personal_finance_v18')||'{}'); } catch (_) { return {}; } })();
+    const monthlyByName = new Map();
+    const addMonthly = (name, amount) => {
+      const k=norm(name), n=Math.max(0,Number(amount)||0);
+      if (!k || n<=0) return;
+      monthlyByName.set(k, Math.max(monthlyByName.get(k)||0,n));
     };
-    const loans=Array.isArray(window.commanderLoans)?window.commanderLoans:(()=>{try{return JSON.parse(localStorage.getItem('ce_commander_loans_v22')||'[]')}catch(_){return []}})();
-    (Array.isArray(loans)?loans:[]).forEach(l=>{
-      const rem=Math.max(0,Number(l.remaining??l.principal??0)||0), pmt=Math.max(0,Number(l.monthlyPayment??l.payment??0)||0);
-      if(rem<=0&&pmt<=0)return;
-      const nextDate=l.nextDueDate||l.nextInstallmentDate||l.firstDue||l.nextDate||'';
-      add({source:'Loan Manager',name:l.name||'Prestito',type:l.type||'personale',residual:rem,monthly:pmt,nextDate},l.canonicalDebtId??null);
+    loans.forEach(l => addMonthly(l.name, l.monthlyPayment ?? l.payment));
+    (Array.isArray(pf.items)?pf.items:[]).forEach(it => {
+      if (it && it.active!==false) addMonthly(it.name, it.monthlyPayment ?? it.installment ?? (it.type==='debt'?it.amount:0));
     });
-    try{
-      const pf=JSON.parse(localStorage.getItem('ce_personal_finance_v1')||'{}');
-      (Array.isArray(pf.items)?pf.items:[]).filter(x=>x&&x.active!==false&&x.type==='debt').forEach(d=>{
-        const rem=Math.max(0,Number(d.balance)||0),amt=Math.max(0,Number(d.amount)||0);
-        add({source:'Personal & Business',name:d.name||'Mutuo / Finanziamento',type:d.scope||'personal',residual:rem,monthly:amt,nextDate:d.nextDate||''},d.canonicalDebtId??null);
-      });
-    }catch(_){}
-    const ym=isoLocal(today).slice(0,7),recs=(window.db||[]).filter(r=>String(r.data||'').startsWith(ym));
-    const revMonth=fx(recs.reduce((a,r)=>a+(Number(r.lordoZ)||0),0));
-    const weightPct=revMonth>0?(monthlyRates/revMonth)*100:0;
-    return {positions,totalResidual,monthlyRates,due30,revMonth,weightPct};
+    const positions = st.unified.filter(d => Number(d.principal)>0.009).map(d => ({
+      source: String(d.source || 'Ammiraglio'), name: String(d.name || 'Debito'),
+      type: String(d.category || 'altro'),
+      residual: Math.round(Number(d.principal)*100)/100,
+      monthly: monthlyByName.get(norm(d.name)) || 0, nextDate: ''
+    }));
+    const totalResidual = st.consolidatedDebt == null ? null : Math.round(Number(st.consolidatedDebt)*100)/100;
+    const monthlyRates = positions.some(p=>p.monthly>0)
+      ? Math.round(positions.reduce((a,p)=>a+p.monthly,0)*100)/100 : null;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const limit = new Date(today); limit.setDate(limit.getDate()+30);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const a=iso(today), b=iso(limit);
+    const due30 = Array.isArray(st.dueItems)
+      ? Math.round(st.dueItems.filter(x=>String(x.date||'').slice(0,10)>=a && String(x.date||'').slice(0,10)<=b)
+          .reduce((sum,x)=>sum+(Number(x.amt)||0),0)*100)/100 : null;
+    const revMonth = Number.isFinite(Number(st.revM)) ? Number(st.revM) : null;
+    const weightPct = revMonth>0 && monthlyRates!=null ? (monthlyRates/revMonth)*100 : null;
+    return { positions, totalResidual, monthlyRates, due30, revMonth, weightPct,
+      dataStatus: totalResidual==null ? 'Residui non verificati' : 'Dati dal consolidato Ammiraglio' };
   }
-
   function renderDebts() {
     const d = gatherDebts();
 
@@ -11950,23 +11965,23 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     const kpiHtml = `
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Debito Residuo Totale</div>
-        <div class="ga-debt-kpi-val text-amber-300">${fmtE(d.totalResidual)}</div>
+        <div class="ga-debt-kpi-val text-amber-300">${d.totalResidual==null?'N/D':fmtE(d.totalResidual)}</div>
         <div class="ga-debt-kpi-sub">${d.positions.length} posizioni aperte</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Rate Mensili Totali</div>
-        <div class="ga-debt-kpi-val text-rose-300">${fmtE(d.monthlyRates)}</div>
+        <div class="ga-debt-kpi-val text-rose-300">${d.monthlyRates==null?'N/D':fmtE(d.monthlyRates)}</div>
         <div class="ga-debt-kpi-sub">Impegno fisso / mese</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Scadenze Rate 30gg</div>
-        <div class="ga-debt-kpi-val text-sky-300">${fmtE(d.due30)}</div>
+        <div class="ga-debt-kpi-val text-sky-300">${d.due30==null?'N/D':fmtE(d.due30)}</div>
         <div class="ga-debt-kpi-sub">Prossimi 30 giorni</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Peso su Incasso Mese</div>
-        <div class="ga-debt-kpi-val ${d.weightPct > 25 ? 'text-rose-300' : 'text-emerald-300'}">${d.revMonth > 0 ? d.weightPct.toFixed(1) + '%' : 'N/D'}</div>
-        <div class="ga-debt-kpi-sub">${d.revMonth > 0 ? 'Incasso: ' + fmtE(d.revMonth) : 'In attesa chiusure Z'}</div>
+        <div class="ga-debt-kpi-val ${d.weightPct > 25 ? 'text-rose-300' : 'text-emerald-300'}">${d.revMonth > 0 && d.weightPct!=null ? d.weightPct.toFixed(1) + '%' : 'N/D'}</div>
+        <div class="ga-debt-kpi-sub">${d.revMonth > 0 ? 'Incasso: ' + fmtE(d.revMonth) : 'Dato non disponibile: attendere chiusure Z'}</div>
       </div>
     `;
 
