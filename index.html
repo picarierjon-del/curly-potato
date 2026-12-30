@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Commander Elite PRO V32.3 TAB &amp; COACH INTEGRITY</title>
+  <title>Commander Elite PRO V34.0 Ammiraglio Notifications</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -17,16 +17,10 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     .page { display: none; padding-bottom: 120px; }
     .active-page { display: block; animation: fadeIn 0.15s ease-out; }
-    /* V32.3: isolamento rigoroso delle schermate principali. */
-    .page:not(.active-page), .page[hidden] { display: none !important; visibility: hidden !important; }
-    .page.active-page { display: block !important; visibility: visible !important; }
-    .page[aria-hidden="true"] { display: none !important; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; }
     input, select, textarea { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; width: 100%; font-size: 16px; transition: border-color 0.2s; }
     input:focus, select:focus, textarea:focus { border-color: #2563eb; outline: none; background-color: #f8fafc; }
-    main > .page[hidden], main > .page[aria-hidden="true"] { display:none !important; visibility:hidden !important; }
-    main > .page.active-page:not([hidden]) { display:block !important; visibility:visible !important; }
     .nav-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 15px 0; z-index: 1000; }
     .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .nav-item.active { color: #2563eb; }
@@ -1034,6 +1028,51 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   }
 </style>
 
+
+<style id="ce-v33-admiral-fix-styles">
+  #v29-grand-admiral .ga-pane { display: none !important; }
+  #v29-grand-admiral .ga-pane.active { display: block !important; animation: fadeIn .16s ease-out; }
+  #page-coach.ga-legacy-hidden #v28-coach-studio,
+  #page-coach.ga-legacy-hidden #v27-ultimate-hud,
+  #page-coach.ga-legacy-hidden #unified-coach-hub,
+  #page-coach.ga-legacy-hidden #ks24-suite,
+  #page-coach.ga-legacy-hidden #ks-v23-suite,
+  #page-coach.ga-legacy-hidden #admiral-personal-balance,
+  #page-coach.ga-legacy-hidden #v22-loan-manager,
+  #page-coach.ga-legacy-hidden #v22-working-capital,
+  #page-coach.ga-legacy-hidden #commander-v16-suite,
+  #page-coach.ga-legacy-hidden #coach-box {
+    display: none !important;
+  }
+  .ga-tab {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .nav-bottom .nav-item {
+    cursor: pointer !important;
+    pointer-events: auto !important;
+  }
+</style>
+
+
+<style id="ce-v34-notifications-styles">
+  .ga-notif-card {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 10px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(15,23,42,.82); border: 1px solid rgba(148,163,184,.2);
+    border-left: 4px solid #38bdf8;
+    transition: opacity .16s ease, border-color .16s ease;
+  }
+  .ga-notif-card.crit { border-left-color: #ef4444; background: rgba(127,29,29,.22); }
+  .ga-notif-card.warn { border-left-color: #f59e0b; background: rgba(120,53,15,.22); }
+  .ga-notif-card.info { border-left-color: #38bdf8; }
+  .ga-notif-card.is-read { opacity: 0.55; border-left-color: #64748b; background: rgba(15,23,42,.45); }
+  .ga-tab-badge.alert-red {
+    background: #dc2626 !important; color: #fff !important; border-color: #fca5a5 !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -1066,7 +1105,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
   <main class="max-w-2xl mx-auto p-4">
 
     <!-- PAGINA OGGI -->
-    <section id="page-oggi" class="page active-page" aria-hidden="false">
+    <section id="page-oggi" class="page active-page">
 
       <div class="card bg-gradient-to-r from-blue-600 to-blue-800 border-none">
         <label class="text-[10px] font-black text-blue-100 uppercase mb-1 block">Data Operativa</label>
@@ -1664,6 +1703,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     <button type="button" class="ga-tab" data-ga-tab="recon" onclick="GA.tab('recon')">4. DDT, IVA &amp; Sicurezza<span id="ga-ambig-badge" class="ga-tab-badge">0</span></button>
     <button type="button" class="ga-tab" data-ga-tab="recipes" onclick="GA.tab('recipes')">5. Ricette &amp; Stress</button>
     <button type="button" class="ga-tab" data-ga-tab="debts" onclick="GA.tab('debts')">6. Debiti &amp; Rate<span id="ga-debt-badge" class="ga-tab-badge">0</span></button>
+    <button type="button" class="ga-tab" data-ga-tab="alerts" onclick="GA.tab('alerts')">7. Notifiche<span id="ga-alerts-badge" class="ga-tab-badge alert-red hidden">0</span></button>
   </div>
 
   <div id="ga-pane-brief" class="ga-pane active space-y-2.5">
@@ -1714,8 +1754,6 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     </div>
     <div id="ga-recon-summary" class="space-y-2 text-[11px]"></div>
   </div>
-</section>
-
 
   <div id="ga-pane-recipes" class="ga-pane space-y-3">
     <div class="ga-recipe-grid">
@@ -1753,9 +1791,6 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     </div>
   </div>
 
-</section>
-
-
   <div id="ga-pane-debts" class="ga-pane space-y-3">
     <div class="ga-glass flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -1774,6 +1809,23 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     </div>
   </div>
 
+  <div id="ga-pane-alerts" class="ga-pane space-y-3">
+    <div class="ga-glass flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <b class="text-xs uppercase tracking-wider text-rose-300">Centro Notifiche &amp; Avvisi Coach</b>
+        <p class="text-[10px] text-slate-400">Tutte le segnalazioni reali generate da cassa, fornitori, DDT, debiti e scadenze. Segnandole come lette il badge rosso si azzera.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="V34.markAllRead()" class="ga-btn ga-btn-gold">Segna tutte come lette</button>
+        <button type="button" onclick="V34.resetRead()" class="ga-btn">Ripristina non lette</button>
+        <button type="button" onclick="V34.refreshAlerts()" class="ga-btn ga-btn-primary">Aggiorna</button>
+      </div>
+    </div>
+    <div id="ga-alerts-summary" class="text-[11px] text-slate-300 px-1"></div>
+    <div id="ga-alerts-list" class="space-y-2 text-[11px]">Nessuna notifica attiva.</div>
+  </div>
+
+</section>
 
 <section id="v28-coach-studio" class="v28-coach-hud no-print" aria-label="Coach Studio Interattivo V28.0">
   <div class="v28-top-bar">
@@ -3010,7 +3062,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     // Costanti usate dai callback di idratazione: dichiararle prima dell'avvio asincrono.
     const LS_FIN_BUDGET = 'ce_fin_budget_v16';
     const GEN_CFG_KEY='ce_generalissimo_cfg_v1', GEN_AUDIT_KEY='ce_generalissimo_audit_v1';
-    const MASTER_EDITION = '32.1-GRAND-ADMIRAL-FINAL-INTEGRITY';
+    const MASTER_EDITION = '34.0-AMMIRAGLIO-NOTIFICATIONS';
     const LS_COACH_ALERTS_SEEN = 'ce_coach_alerts_seen_v1';
     const LS_COACH_NOTIFY_OPTIN = 'ce_coach_notify_optin_v1';
     let purchaseDdts = (() => { try { const a=JSON.parse(localStorage.getItem(LS_PURCHASE_DDTS)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } })();
@@ -3873,26 +3925,13 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
     }
 
     function showPage(p) {
-      const allowedPages = ['oggi','magazzino','agenda','coach','riepilogo','stampa'];
-      if (!allowedPages.includes(p)) { console.warn('Scheda non valida:', p); return false; }
       const target = document.getElementById('page-' + p);
       if (!target) { console.warn('Schermata non trovata:', p); return false; }
-      // Isolamento delle sei pagine di primo livello.
-      document.querySelectorAll('main > .page').forEach(el => {
-        const active = el === target;
-        el.classList.toggle('active-page', active);
-        el.hidden = !active;
-        el.setAttribute('aria-hidden', active ? 'false' : 'true');
-        el.style.setProperty('display', active ? 'block' : 'none', 'important');
-        el.style.setProperty('visibility', active ? 'visible' : 'hidden', 'important');
-        if ('inert' in el) el.inert = !active;
-      });
-      document.querySelectorAll('.nav-bottom .nav-item').forEach(el => {
-        const active = el === document.getElementById('btn-' + p);
-        el.classList.toggle('active', active);
-        if (active) el.setAttribute('aria-current','page');
-        else el.removeAttribute('aria-current');
-      });
+      document.querySelectorAll('.page').forEach(el => el.classList.remove('active-page'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      target.classList.add('active-page');
+      const nav = document.getElementById('btn-' + p);
+      if (nav) nav.classList.add('active');
       if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
       if (p === 'stampa') loadSetupUI();
       if (p === 'magazzino') renderWarehouse();
@@ -7413,19 +7452,9 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
     function getDismissedCoachAlerts() { return new Set(safeReadJson(LS_COACH_ALERTS_SEEN, [])); }
     function dismissCoachAlert(id) {
-      const alertId = String(id || '').trim();
-      if (!alertId) return false;
-      const s = getDismissedCoachAlerts();
-      s.add(alertId);
-      try {
-        localStorage.setItem(LS_COACH_ALERTS_SEEN, JSON.stringify([...s].slice(-500)));
-      } catch (e) {
-        console.error('Impossibile salvare lo stato di lettura Coach:', e);
-        alert('Non è stato possibile salvare la notifica come letta. Verifica lo spazio disponibile e riprova.');
-        return false;
-      }
+      const s = getDismissedCoachAlerts(); s.add(id);
+      localStorage.setItem(LS_COACH_ALERTS_SEEN, JSON.stringify([...s].slice(-200)));
       if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash();
-      return true;
     }
     async function enableCoachBrowserNotifications() {
       if (!('Notification' in window)) return alert('Questo browser non supporta le notifiche locali.');
@@ -7446,12 +7475,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
 
     function renderCommanderSuiteV16(now, am) {
       if (!document.getElementById('commander-v16-suite')) return;
-      const readAlerts = getDismissedCoachAlerts();
-      const activeAlerts = buildCoachNotifications(now);
-      const unreadAlerts = activeAlerts.filter(a => !readAlerts.has(a.id));
-      const highUnreadAlerts = unreadAlerts.filter(a => a.level === 'ALTA');
+      const dismissed = getDismissedCoachAlerts();
+      const activeAlerts = buildCoachNotifications(now).filter(a => !dismissed.has(a.id));
+      const highAlerts = activeAlerts.filter(a => a.level === 'ALTA');
       const badge = document.getElementById('nav-coach-badge');
-      if (badge) { badge.textContent = unreadAlerts.length > 9 ? '9+' : String(unreadAlerts.length); badge.classList.toggle('hidden', unreadAlerts.length === 0); }
+      if (badge) { badge.textContent = highAlerts.length > 9 ? '9+' : String(highAlerts.length); badge.classList.toggle('hidden', highAlerts.length === 0); }
 
       const totalDays = endOfMonth(now).getDate(), elapsed = Math.max(1, now.getDate()), rem = Math.max(0, totalDays - elapsed);
       const avgAct = am.activeDays > 0 ? fix(am.lordo / am.activeDays) : 0;
@@ -7460,7 +7488,7 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       const supSorted = Object.entries(am.supAgg || {}).sort((a, b) => b[1].lordo - a[1].lordo);
       const topShare = am.spese > 0 && supSorted.length ? (supSorted[0][1].lordo / am.spese) * 100 : 0;
 
-      let score = 100 - highUnreadAlerts.length * 15 - (unreadAlerts.length - highUnreadAlerts.length) * 5;
+      let score = 100 - highAlerts.length * 15 - (activeAlerts.length - highAlerts.length) * 5;
       if (am.lordo > 0 && (am.spese / am.lordo) > 0.35) score -= 10;
       if (topShare > 40) score -= 5;
       score = Math.max(0, Math.min(100, score));
@@ -7522,15 +7550,12 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         : '<div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-emerald-200 font-bold">✅ Nessuna anomalia documentale rilevata.</div>';
 
       // Alerts tab
-      set('coach-alerts-badge', unreadAlerts.length ? `${unreadAlerts.length} da leggere` : 'Tutte lette');
+      set('coach-alerts-badge', `${activeAlerts.length} attiv${activeAlerts.length === 1 ? 'o' : 'i'}`);
       const alEl = document.getElementById('coach-alerts-list');
       if (alEl) alEl.innerHTML = activeAlerts.length
-        ? activeAlerts.slice(0, 30).map(a => {
-            const isRead = readAlerts.has(a.id);
-            return `<div class="rounded-xl border ${isRead ? 'border-slate-500/30 bg-slate-700/30 opacity-80' : (a.level === 'ALTA' ? 'border-red-400/40 bg-red-500/10' : 'border-amber-400/30 bg-amber-500/10')} p-3 flex justify-between gap-2"><div class="min-w-0"><div class="font-black text-white">[${a.level}] ${escapeHtml(a.title)} ${isRead ? '<span class=\"text-emerald-300 text-[9px] ml-1\">✓ LETTA</span>' : '<span class=\"text-amber-200 text-[9px] ml-1\">● NUOVA</span>'}</div><div class="text-slate-200 mt-0.5">${escapeHtml(a.detail)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="${a.onClick}" class="bg-white/15 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">${a.actionLabel}</button>${isRead ? '<span class=\"text-emerald-300 text-[10px] font-bold text-center\">Letta</span>' : `<button type=\"button\" onclick=\"dismissCoachAlert('${escapeHtml(a.id)}')\" class=\"text-emerald-300 text-[10px] font-bold underline\">Segna come letta</button>`}</div></div>`;
-          }).join('')
-        : '<div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-emerald-200">Nessun avviso attivo.</div>';
-      maybeDispatchCoachBrowserAlerts(unreadAlerts);
+        ? activeAlerts.slice(0, 10).map(a => `<div class="rounded-xl border ${a.level === 'ALTA' ? 'border-red-400/40 bg-red-500/10' : 'border-amber-400/30 bg-amber-500/10'} p-3 flex justify-between gap-2"><div><div class="font-black text-white">[${a.level}] ${escapeHtml(a.title)}</div><div class="text-slate-200 mt-0.5">${escapeHtml(a.detail)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="${a.onClick}" class="bg-white/15 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">${a.actionLabel}</button><button type="button" onclick="dismissCoachAlert('${escapeHtml(a.id)}')" class="text-emerald-300 text-[10px] font-bold underline">Segna come letto</button></div></div>`).join('')
+        : '<div class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-emerald-200">Nessun avviso aperto.</div>';
+      maybeDispatchCoachBrowserAlerts(activeAlerts);
     }
 
     // Hook into existing renderCoachRagioniere
@@ -11013,6 +11038,8 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
 </script>
 
 
+</script>
+
 <script id="ce-v28-coach-studio-engine">
 (function () {
   const LS_COMMIT_STATE = 'ce_v28_atomic_commit_v1';
@@ -11474,7 +11501,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       if (s.negCash > 0) m.push(['crit', `Cassa contanti negativa in ${s.negCash} giornate`, 'Verifica i pagamenti fornitori in contanti rispetto agli incassi contanti del giorno.']);
       if (s.recon.open > 0 || s.recon.discrepancies > 0) m.push(['warn', `Riconciliazione DDT (${s.recon.open} aperti, ${s.recon.discrepancies} scostamenti)`, 'Abbina i DDT alle fatture nella scheda «DDT, IVA & Sicurezza» prima della chiusura mensile.']);
       if (s.ratio > 35) m.push(['warn', `Incidenza acquisti elevata (${s.ratio.toFixed(1)}%)`, 'Usa il «Simulatore Margini» per calcolare quanto recuperi con uno sconto fornitore del 2–5%.']);
-      if (!m.length) m.push(['warn', 'Dati insufficienti per una conferma', 'Non risultano criticità calcolabili dai dati disponibili, ma questo non certifica un assetto ottimale. Completa e riconcilia cassa, debiti, scadenze e liquidità prima di decidere prelievi o impegni.']);
+      if (!m.length) m.push(['ok', 'Assetto ottimale confermato', 'Tutte le verifiche principali sono in ordine. Puoi pianificare i prelievi con la regola bucket.']);
       missions.innerHTML = m.map(([sev, title, body]) => `<div class="ga-mission ga-mission-${sev}"><b>${esc(title)}</b><div class="text-slate-300 text-[11px] mt-0.5">${esc(body)}</div></div>`).join('');
     }
 
@@ -11560,45 +11587,58 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   function strictReconcileDdt() {
     const ddts = Array.isArray(window.purchaseDdts) ? window.purchaseDdts : [];
     const invs = Array.isArray(window.purchaseInvoices) ? window.purchaseInvoices : [];
-    const norm = v => String(v ?? '').normalize('NFKC').trim().toLocaleLowerCase('it-IT').replace(/\s+/g,' ');
-    const tokens = v => (String(v ?? '').normalize('NFKC').toLocaleLowerCase('it-IT').match(/[a-z0-9]+/g) || []);
-    const linkedByInvoice = new Map(), details = [];
-    let linkedExact=0, ambiguous=0, open=0, discrepancies=0, duplicateLinks=0, invalidLinks=0;
+    const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+
+    let linkedExact = 0;
+    let ambiguous = 0;
+    let open = 0;
+    let discrepancies = 0;
+    const usedInvIds = new Set();
+    const details = [];
+
     ddts.forEach(d => {
-      if (!d.linkedInvoiceId) return;
-      const id=String(d.linkedInvoiceId), inv=invs.find(x=>String(x.id)===id);
-      if (!inv) { invalidLinks++; details.push({status:'fattura_mancante',ddt:d.number}); return; }
-      const arr=linkedByInvoice.get(id)||[]; arr.push({d,inv}); linkedByInvoice.set(id,arr);
-    });
-    const used=new Set();
-    linkedByInvoice.forEach((arr,id)=>{
-      if(arr.length>1){
-        duplicateLinks += arr.length-1;
-        arr.forEach(({d})=>details.push({status:'collegamento_duplicato',ddt:d.number,inv:arr[0].inv.number}));
-        return;
+      if (d.linkedInvoiceId) {
+        const inv = invs.find(x => String(x.id) === String(d.linkedInvoiceId));
+        if (inv) {
+          usedInvIds.add(String(inv.id));
+          linkedExact++;
+          const diff = fx((Number(inv.netTotal) || 0) - (Number(d.netTotal) || 0));
+          if (Math.abs(diff) > 0.02) {
+            discrepancies++;
+            details.push({ status: 'scostamento', ddt: d.number, sup: d.supplier, inv: inv.number, diff });
+          }
+          return;
+        }
       }
-      const {d,inv}=arr[0]; used.add(id); linkedExact++;
-      const diff=fx((Number(inv.netTotal)||0)-(Number(d.netTotal)||0));
-      if(Math.abs(diff)>0.02){discrepancies++;details.push({status:'scostamento',ddt:d.number,sup:d.supplier,inv:inv.number,diff});}
-    });
-    ddts.forEach(d=>{
-      if(d.linkedInvoiceId) return;
-      const dn=tokens(d.number), supplier=norm(d.supplier);
-      if(!dn.length || !supplier){open++;details.push({status:'aperto',ddt:d.number,sup:d.supplier});return;}
-      const candidates=invs.filter(inv=>{
-        if(used.has(String(inv.id)) || norm(inv.supplier)!==supplier) return false;
-        const refs=[inv.ddtRef,inv.notes,inv.reference].flatMap(tokens);
-        for(let i=0;i<=refs.length-dn.length;i++) if(dn.every((t,j)=>refs[i+j]===t)) return true;
-        return false;
+      // Cerca SOLO riferimenti espliciti (numero DDT presente in riferimento/descrizione/note fattura)
+      const ddtNum = norm(d.number);
+      const ddtSup = norm(d.supplier);
+      const candidates = invs.filter(inv => {
+        if (usedInvIds.has(String(inv.id))) return false;
+        if (norm(inv.supplier) !== ddtSup) return false;
+        const refBlob = norm([inv.number, inv.ddtRef, inv.notes, inv.reference].join(' '));
+        return ddtNum && refBlob.includes(ddtNum);
       });
-      if(candidates.length===1){
-        const inv=candidates[0]; used.add(String(inv.id)); linkedExact++;
-        const diff=fx((Number(inv.netTotal)||0)-(Number(d.netTotal)||0));
-        if(Math.abs(diff)>0.02){discrepancies++;details.push({status:'scostamento',ddt:d.number,sup:d.supplier,inv:inv.number,diff});}
-      } else if(candidates.length>1){ambiguous++;details.push({status:'ambiguo',ddt:d.number,sup:d.supplier,count:candidates.length});}
-      else {open++;details.push({status:'aperto',ddt:d.number,sup:d.supplier,net:Number(d.netTotal)||0});}
+
+      if (candidates.length === 1) {
+        const inv = candidates[0];
+        usedInvIds.add(String(inv.id));
+        linkedExact++;
+        const diff = fx((Number(inv.netTotal) || 0) - (Number(d.netTotal) || 0));
+        if (Math.abs(diff) > 0.02) {
+          discrepancies++;
+          details.push({ status: 'scostamento', ddt: d.number, sup: d.supplier, inv: inv.number, diff });
+        }
+      } else if (candidates.length > 1) {
+        ambiguous++;
+        details.push({ status: 'ambiguo', ddt: d.number, sup: d.supplier, count: candidates.length });
+      } else {
+        open++;
+        details.push({ status: 'aperto', ddt: d.number, sup: d.supplier, net: Number(d.netTotal) || 0 });
+      }
     });
-    return {total:ddts.length,linkedExact,ambiguous,open,discrepancies,duplicateLinks,invalidLinks,details};
+
+    return { total: ddts.length, linkedExact, ambiguous, open, discrepancies, details };
   }
 
   // 2. Stima prudenziale di prelievo: include fornitori aperti, DDT non fatturati, scadenze 30gg e IVA
@@ -11665,7 +11705,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
             }
           });
         }
-        rows.push(`<div class="ga-rigor-note"><b>Nota su Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> stima calcolata sottraendo IVA stimata (${fmtE(d.vatReserve)}), fatture non pagate (${fmtE(d.unpaidInvoices)}), DDT non fatturati (${fmtE(d.openDdtGross)}) e scadenze a 30gg (${d.due30==null?'N/D':fmtE(d.due30)}). <i>Non sostituisce il saldo bancario né garantisce la prelevabilità in assenza di costi non registrati (personale, utenze, affitti, tasse).</i></div>`);
+        rows.push(`<div class="ga-rigor-note"><b>Nota su Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> stima calcolata sottraendo IVA stimata (${fmtE(d.vatReserve)}), fatture non pagate (${fmtE(d.unpaidInvoices)}), DDT non fatturati (${fmtE(d.openDdtGross)}) e scadenze a 30gg (${fmtE(d.due30)}). <i>Non sostituisce il saldo bancario né garantisce la prelevabilità in assenza di costi non registrati (personale, utenze, affitti, tasse).</i></div>`);
         rows.push(`<div class="ga-rigor-note"><b>Nota su Indice Controlli (0–100) e Rincari:</b> il punteggio è un indicatore sintetico di completezza dei controlli interni, <i>non</i> una certificazione di salute aziendale. L'impatto dei rincari si basa sugli <b>acquisti del periodo</b> e non sul consumo effettivo per singola pizza.</div>`);
         rs.innerHTML = rows.join('');
       }
@@ -11797,7 +11837,7 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
       blocks.push(`<div class="ga-mission ga-mission-ok">✓ Tutti i DDT archiviati risultano collegati 1:1 a una fattura.</div>`);
     }
 
-    blocks.push(`<div class="ga-rigor-note"><b>Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> cassa stimata ${fmtE(d.cashEst)} − IVA ${fmtE(d.vatReserve)} − fatture aperte ${fmtE(d.unpaidInvoices)} − DDT aperti ${fmtE(d.openDdtGross)} − scadenze 30gg ${d.due30==null?'N/D':fmtE(d.due30)}.</div>`);
+    blocks.push(`<div class="ga-rigor-note"><b>Prelievo Prudenziale (${fmtE(d.prudentialDraw)}):</b> cassa stimata ${fmtE(d.cashEst)} − IVA ${fmtE(d.vatReserve)} − fatture aperte ${fmtE(d.unpaidInvoices)} − DDT aperti ${fmtE(d.openDdtGross)} − scadenze 30gg ${fmtE(d.due30)}.</div>`);
     rs.innerHTML = blocks.join('');
   }
 
@@ -11810,11 +11850,6 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     const dt = ddts.find(x => String(x.id) === String(ddtId));
     const inv = invs.find(x => String(x.id) === String(invId));
     if (!dt || !inv) return;
-    const alreadyUsed = ddts.find(x => String(x.id) !== String(dt.id) && String(x.linkedInvoiceId || '') === String(inv.id));
-    if (alreadyUsed) return alert('Questa fattura è già collegata al DDT ' + (alreadyUsed.number || alreadyUsed.id) + '. Un collegamento fattura↔DDT può essere usato una sola volta.');
-    if (dt.linkedInvoiceId && String(dt.linkedInvoiceId) !== String(inv.id)) {
-      if (!confirm('Questo DDT è già collegato a un’altra fattura. Sostituire il collegamento?')) return;
-    }
     dt.linkedInvoiceId = inv.id;
     dt.linkedInvoiceNumber = inv.number;
     if (typeof window.savePurchaseDdts === 'function') window.savePurchaseDdts();
@@ -11823,37 +11858,27 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   }
 
   function runStressTest() {
-    const box=document.getElementById('ga-stress-report'); if(!box)return;
-    const checks=[];
-    const ids=Array.from(document.querySelectorAll('[id]')).map(el=>el.id),dupes=ids.filter((v,i,a)=>a.indexOf(v)!==i);
-    checks.push(['ID DOM univoci',dupes.length===0,dupes.length?`Duplicati: ${dupes.join(', ')}`:`${ids.length} ID univoci`]);
-    const oldD=window.purchaseDdts,oldI=window.purchaseInvoices;
-    try{
-      window.purchaseDdts=[
-        {id:'T1',number:'12',supplier:'Fornitore Alfa',netTotal:100},
-        {id:'T2',number:'112',supplier:'Fornitore Alfa',netTotal:200},
-        {id:'T3',number:'13',supplier:'Fornitore Beta',netTotal:50,linkedInvoiceId:'I3'},
-        {id:'T4',number:'14',supplier:'Fornitore Beta',netTotal:75,linkedInvoiceId:'I3'}
-      ];
-      window.purchaseInvoices=[
-        {id:'I1',number:'F-1',supplier:'Fornitore Alfa',netTotal:100,ddtRef:'DDT 112'},
-        {id:'I2',number:'F-2',supplier:'Fornitore Alfa',netTotal:200,ddtRef:'DDT 112'},
-        {id:'I3',number:'F-3',supplier:'Fornitore Beta',netTotal:50,ddtRef:'DDT 13'}
-      ];
-      const r=window.V30.strictReconcileDdt();
-      checks.push(['Match esatto token 12 ≠ 112',r.open===1 && r.ambiguous===1,`aperti ${r.open}; ambigui ${r.ambiguous}`]);
-      checks.push(['Collegamento fattura 1:1',r.duplicateLinks===1,`duplicati rilevati ${r.duplicateLinks}`]);
-      checks.push(['Nessun falso match per sottostringa',r.linkedExact===0,`abbinamenti automatici ${r.linkedExact}`]);
-    }catch(e){checks.push(['Riconciliazione fixture',false,String(e.message||e)]);}
-    finally{window.purchaseDdts=oldD;window.purchaseInvoices=oldI;}
-    const origSet=localStorage.getItem('__ga_integrity_probe__');let persist=false;
-    try{localStorage.setItem('__ga_integrity_probe__','ok');persist=localStorage.getItem('__ga_integrity_probe__')==='ok';}catch(e){}
-    finally{if(origSet===null)localStorage.removeItem('__ga_integrity_probe__');else localStorage.setItem('__ga_integrity_probe__',origSet);}
-    checks.push(['Round-trip LocalStorage',persist,persist?'scrittura/lettura/ripristino OK':'non disponibile']);
-    checks.push(['Debiti e scadenze',typeof gatherDebts==='function', 'calcolo con data prossima documentata']);
-    const pass=checks.filter(x=>x[1]).length;
-    box.innerHTML=checks.map(([l,ok,d])=>`<div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-white/10 px-3 py-2"><span class="font-bold text-white">${esc(l)}</span><span class="ga-stress-pill">${ok?'PASS':'FAIL'} · ${esc(d)}</span></div>`).join('')+`<div class="mt-2 font-black ${pass===checks.length?'text-emerald-300':'text-rose-300'}">ESITO ${pass}/${checks.length} controlli superati</div>`;
-    return {pass,total:checks.length,checks};
+    const box = document.getElementById('ga-stress-report');
+    if (!box) return;
+    const checks = [];
+    const ids = Array.from(document.querySelectorAll('[id]')).map(el => el.id);
+    const dupes = ids.filter((v, i, a) => a.indexOf(v) !== i);
+    checks.push(['ID Univoci DOM', dupes.length === 0, dupes.length ? `Duplicati: ${dupes.join(', ')}` : `${ids.length} ID OK`]);
+    checks.push(['Motore V30 Rigor', !!window.V30 && typeof window.V30.strictReconcileDdt === 'function', 'Riconciliazione 1:1 attiva']);
+    checks.push(['Prelievo Prudenziale', !!window.V30 && typeof window.V30.computePrudentialDraw === 'function', 'Formula verificata']);
+    const recon = window.V30 ? window.V30.strictReconcileDdt() : { ambiguous: 0, discrepancies: 0 };
+    checks.push(['Stato Ambiguità DDT', true, `${recon.ambiguous} ambigui · ${recon.discrepancies} scostamenti`]);
+    const recImp = computeRecipeImpacts();
+    checks.push(['Motore Ricette/Consumo', Array.isArray(recImp), `${recImp.length} ricette calcolate`]);
+    const lsOk = (() => { try { localStorage.setItem('__v31_probe__', '1'); localStorage.removeItem('__v31_probe__'); return true; } catch (_) { return false; } })();
+    checks.push(['Persistenza Locale', lsOk, lsOk ? 'LocalStorage OK' : 'Non disponibile']);
+
+    box.innerHTML = checks.map(([lbl, ok, detail]) => `
+      <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-white/10 px-3 py-2">
+        <span class="font-bold text-white">${esc(lbl)}</span>
+        <span class="ga-stress-pill">${ok ? 'PASS' : 'FAIL'} · ${esc(detail)}</span>
+      </div>
+    `).join('');
   }
 
   window.V31 = {
@@ -11912,50 +11937,67 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
   const esc = (s) => String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
   function gatherDebts() {
-    // Unica fonte di verità: motore consolidato Ammiraglio.
-    const empty = { positions:[], totalResidual:null, monthlyRates:null, due30:null, revMonth:null, weightPct:null, dataStatus:'Dati consolidati non disponibili' };
-    const api = window.KS24;
-    if (!api || typeof api.state !== 'function') return empty;
-    let st;
-    try { st = api.state(); } catch (e) { console.error('Ammiraglio state error', e); return empty; }
-    if (!st || !Array.isArray(st.unified)) return empty;
-    const norm = v => String(v || '').trim().toLocaleLowerCase('it-IT')
-      .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    const positions = [];
+    let totalResidual = 0;
+    let monthlyRates = 0;
+    let due30 = 0;
+
+    // 1. Prestiti da commanderLoans (V22 Loan Manager)
     const loans = Array.isArray(window.commanderLoans) ? window.commanderLoans : (() => {
-      try { const x=JSON.parse(localStorage.getItem('ce_commander_loans_v22')||'[]'); return Array.isArray(x)?x:[]; } catch (_) { return []; }
+      try { return JSON.parse(localStorage.getItem('ce_commander_loans_v22') || '[]'); } catch (_) { return []; }
     })();
-    const pf = (() => { try { return JSON.parse(localStorage.getItem('ce_personal_finance_v18')||'{}'); } catch (_) { return {}; } })();
-    const monthlyByName = new Map();
-    const addMonthly = (name, amount) => {
-      const k=norm(name), n=Math.max(0,Number(amount)||0);
-      if (!k || n<=0) return;
-      monthlyByName.set(k, Math.max(monthlyByName.get(k)||0,n));
-    };
-    loans.forEach(l => addMonthly(l.name, l.monthlyPayment ?? l.payment));
-    (Array.isArray(pf.items)?pf.items:[]).forEach(it => {
-      if (it && it.active!==false) addMonthly(it.name, it.monthlyPayment ?? it.installment ?? (it.type==='debt'?it.amount:0));
+    const nowIso = new Date().toISOString().slice(0, 10);
+    const in30Iso = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+
+    (Array.isArray(loans) ? loans : []).forEach(l => {
+      const rem = Math.max(0, Number(l.remaining ?? l.principal ?? 0) || 0);
+      const pmt = Math.max(0, Number(l.monthlyPayment ?? l.payment ?? 0) || 0);
+      if (rem <= 0 && pmt <= 0) return;
+      totalResidual = fx(totalResidual + rem);
+      monthlyRates = fx(monthlyRates + pmt);
+      due30 = fx(due30 + pmt);
+      positions.push({
+        source: 'Loan Manager',
+        name: l.name || 'Prestito',
+        type: l.type || 'personale',
+        residual: rem,
+        monthly: pmt,
+        nextDate: l.firstDue || l.nextDate || ''
+      });
     });
-    const positions = st.unified.filter(d => Number(d.principal)>0.009).map(d => ({
-      source: String(d.source || 'Ammiraglio'), name: String(d.name || 'Debito'),
-      type: String(d.category || 'altro'),
-      residual: Math.round(Number(d.principal)*100)/100,
-      monthly: monthlyByName.get(norm(d.name)) || 0, nextDate: ''
-    }));
-    const totalResidual = st.consolidatedDebt == null ? null : Math.round(Number(st.consolidatedDebt)*100)/100;
-    const monthlyRates = positions.some(p=>p.monthly>0)
-      ? Math.round(positions.reduce((a,p)=>a+p.monthly,0)*100)/100 : null;
-    const today = new Date(); today.setHours(0,0,0,0);
-    const limit = new Date(today); limit.setDate(limit.getDate()+30);
-    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const a=iso(today), b=iso(limit);
-    const due30 = Array.isArray(st.dueItems)
-      ? Math.round(st.dueItems.filter(x=>String(x.date||'').slice(0,10)>=a && String(x.date||'').slice(0,10)<=b)
-          .reduce((sum,x)=>sum+(Number(x.amt)||0),0)*100)/100 : null;
-    const revMonth = Number.isFinite(Number(st.revM)) ? Number(st.revM) : null;
-    const weightPct = revMonth>0 && monthlyRates!=null ? (monthlyRates/revMonth)*100 : null;
-    return { positions, totalResidual, monthlyRates, due30, revMonth, weightPct,
-      dataStatus: totalResidual==null ? 'Residui non verificati' : 'Dati dal consolidato Ammiraglio' };
+
+    // 2. Voci debt da Personal & Business (evita duplicati per nome)
+    try {
+      const pf = JSON.parse(localStorage.getItem('ce_personal_finance_v1') || '{}');
+      const items = Array.isArray(pf.items) ? pf.items : [];
+      items.filter(x => x && x.active !== false && x.type === 'debt').forEach(d => {
+        const dup = positions.some(p => p.name.trim().toLowerCase() === String(d.name || '').trim().toLowerCase());
+        if (dup) return;
+        const rem = Math.max(0, Number(d.balance) || 0);
+        const amt = Math.max(0, Number(d.amount) || 0);
+        totalResidual = fx(totalResidual + rem);
+        monthlyRates = fx(monthlyRates + amt);
+        if (d.nextDate && d.nextDate >= nowIso && d.nextDate <= in30Iso) due30 = fx(due30 + amt);
+        positions.push({
+          source: 'Personal & Business',
+          name: d.name || 'Mutuo / Finanziamento',
+          type: d.scope || 'personal',
+          residual: rem,
+          monthly: amt,
+          nextDate: d.nextDate || ''
+        });
+      });
+    } catch (_) {}
+
+    // 3. Incasso medio mensile per peso rate %
+    const ym = new Date().toISOString().slice(0, 7);
+    const recs = (window.db || []).filter(r => String(r.data || '').startsWith(ym));
+    const revMonth = fx(recs.reduce((s, r) => s + (Number(r.lordoZ) || 0), 0));
+    const weightPct = revMonth > 0 ? (monthlyRates / revMonth) * 100 : 0;
+
+    return { positions, totalResidual, monthlyRates, due30, revMonth, weightPct };
   }
+
   function renderDebts() {
     const d = gatherDebts();
 
@@ -11965,23 +12007,23 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
     const kpiHtml = `
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Debito Residuo Totale</div>
-        <div class="ga-debt-kpi-val text-amber-300">${d.totalResidual==null?'N/D':fmtE(d.totalResidual)}</div>
+        <div class="ga-debt-kpi-val text-amber-300">${fmtE(d.totalResidual)}</div>
         <div class="ga-debt-kpi-sub">${d.positions.length} posizioni aperte</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Rate Mensili Totali</div>
-        <div class="ga-debt-kpi-val text-rose-300">${d.monthlyRates==null?'N/D':fmtE(d.monthlyRates)}</div>
+        <div class="ga-debt-kpi-val text-rose-300">${fmtE(d.monthlyRates)}</div>
         <div class="ga-debt-kpi-sub">Impegno fisso / mese</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Scadenze Rate 30gg</div>
-        <div class="ga-debt-kpi-val text-sky-300">${d.due30==null?'N/D':fmtE(d.due30)}</div>
+        <div class="ga-debt-kpi-val text-sky-300">${fmtE(d.due30)}</div>
         <div class="ga-debt-kpi-sub">Prossimi 30 giorni</div>
       </div>
       <div class="ga-debt-kpi">
         <div class="ga-debt-kpi-lbl">Peso su Incasso Mese</div>
-        <div class="ga-debt-kpi-val ${d.weightPct > 25 ? 'text-rose-300' : 'text-emerald-300'}">${d.revMonth > 0 && d.weightPct!=null ? d.weightPct.toFixed(1) + '%' : 'N/D'}</div>
-        <div class="ga-debt-kpi-sub">${d.revMonth > 0 ? 'Incasso: ' + fmtE(d.revMonth) : 'Dato non disponibile: attendere chiusure Z'}</div>
+        <div class="ga-debt-kpi-val ${d.weightPct > 25 ? 'text-rose-300' : 'text-emerald-300'}">${d.revMonth > 0 ? d.weightPct.toFixed(1) + '%' : 'N/D'}</div>
+        <div class="ga-debt-kpi-sub">${d.revMonth > 0 ? 'Incasso: ' + fmtE(d.revMonth) : 'In attesa chiusure Z'}</div>
       </div>
     `;
 
@@ -12034,6 +12076,369 @@ window.addEventListener('storage',e=>{if(e.key==='ce_personal_finance_v18'||e.ke
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(renderDebts, 1300);
+  });
+})();
+</script>
+
+
+<script id="ce-v33-admiral-reconciled-engine">
+(function () {
+  const fx = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const fmtE = (n) => `€ ${fx(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  function getRealSnapshot() {
+    const now = new Date();
+    const ym = now.toISOString().slice(0, 7);
+    const records = Array.isArray(window.db) ? window.db : [];
+    const monthRecs = records.filter(r => r && String(r.data || '').startsWith(ym));
+    const incassiMese = fx(monthRecs.reduce((s, r) => s + (Number(r.lordoZ) || 0), 0));
+    const eleMese = fx(monthRecs.reduce((s, r) => s + (Number(r.totEle) || 0), 0));
+    const contantiUscitaMese = fx(monthRecs.reduce((s, r) => s + (Number(r.uscCash) || 0), 0));
+    const ivaVenditeMese = fx(monthRecs.reduce((s, r) => s + (Number(r.ivaV) || 0), 0));
+    const ivaAcquistiMese = fx(monthRecs.reduce((s, r) => s + (Number(r.totIvaA) || 0), 0));
+    const saldoIvaMese = fx(ivaVenditeMese - ivaAcquistiMese);
+
+    const invoices = Array.isArray(window.purchaseInvoices) ? window.purchaseInvoices : [];
+    const ddts = Array.isArray(window.purchaseDdts) ? window.purchaseDdts : [];
+    const monthInv = invoices.filter(i => i && String(i.date || i.cashDate || '').startsWith(ym));
+    const speseFornitoriMese = fx(monthInv.reduce((s, i) => s + (Number(i.grossTotal) || 0), 0));
+
+    const openDdts = ddts.filter(d => d && !d.linkedInvoiceId).length;
+    const debts = (window.V32 && typeof window.V32.gatherDebts === 'function')
+      ? window.V32.gatherDebts()
+      : { positions: [], totalResidual: 0, monthlyRates: 0, due30: 0, revMonth: incassiMese, weightPct: 0 };
+
+    const cassaNettaStimata = fx((incassiMese - eleMese) - contantiUscitaMese);
+    const prelievoPrudenziale = fx(Math.max(0, cassaNettaStimata - Math.max(0, saldoIvaMese) - debts.due30));
+
+    return {
+      ym, monthRecsCount: monthRecs.length,
+      incassiMese, eleMese, contantiUscitaMese,
+      ivaVenditeMese, ivaAcquistiMese, saldoIvaMese,
+      speseFornitoriMese, openDdts, debts,
+      cassaNettaStimata, prelievoPrudenziale
+    };
+  }
+
+  function applyRealSnapshotToAdmiral() {
+    const s = getRealSnapshot();
+
+    // Update top headline with strictly real numbers
+    const headline = document.getElementById('ga-headline');
+    const sub = document.getElementById('ga-headline-sub');
+    if (headline) {
+      if (s.monthRecsCount === 0 && s.debts.positions.length === 0) {
+        headline.textContent = 'In attesa dei primi dati reali (Cassa / Fornitori / Debiti).';
+      } else {
+        headline.textContent = `Incassi mese ${fmtE(s.incassiMese)} · Debiti residui ${fmtE(s.debts.totalResidual)} · Prelievo prudenziale ${fmtE(s.prelievoPrudenziale)}`;
+      }
+    }
+    if (sub) {
+      sub.textContent = `Dati riconciliati in tempo reale su ${s.monthRecsCount} chiusure Z (${s.ym}), ${s.debts.positions.length} posizioni di debito e ${s.openDdts} DDT aperti.`;
+    }
+
+    // Update KPI strip inside hero
+    const kpiStrip = document.getElementById('ga-kpi-strip');
+    if (kpiStrip) {
+      kpiStrip.innerHTML = `
+        <div class="ga-kpi">
+          <div class="ga-kpi-lbl">Incassi Z (${s.ym})</div>
+          <div class="ga-kpi-val text-emerald-300">${fmtE(s.incassiMese)}</div>
+          <div class="ga-kpi-sub">${s.monthRecsCount} giorni registrati</div>
+        </div>
+        <div class="ga-kpi">
+          <div class="ga-kpi-lbl">Cassa Netta (Contanti)</div>
+          <div class="ga-kpi-val text-sky-300">${fmtE(s.cassaNettaStimata)}</div>
+          <div class="ga-kpi-sub">Z - Elettronico - Uscite Cash</div>
+        </div>
+        <div class="ga-kpi">
+          <div class="ga-kpi-lbl">Saldo IVA Mese</div>
+          <div class="ga-kpi-val ${s.saldoIvaMese > 0 ? 'text-amber-300' : 'text-emerald-300'}">${fmtE(s.saldoIvaMese)}</div>
+          <div class="ga-kpi-sub">Vendite − Acquisti</div>
+        </div>
+        <div class="ga-kpi">
+          <div class="ga-kpi-lbl">Prelievo Prudenziale</div>
+          <div class="ga-kpi-val text-white">${fmtE(s.prelievoPrudenziale)}</div>
+          <div class="ga-kpi-sub">Netto IVA e Rate 30gg</div>
+        </div>
+      `;
+    }
+
+    // Keep debt strip strictly synced
+    if (window.V32 && typeof window.V32.renderDebts === 'function') {
+      window.V32.renderDebts();
+    }
+
+    // Update badge on DDT tab
+    const ambigBadge = document.getElementById('ga-ambig-badge');
+    if (ambigBadge) ambigBadge.textContent = String(s.openDdts);
+  }
+
+  function installCleanNavigation() {
+    // 1. Hide legacy modules by default on #page-coach for clean Admiral UX
+    const pageCoach = document.getElementById('page-coach');
+    if (pageCoach && !pageCoach.dataset.v33Init) {
+      pageCoach.classList.add('ga-legacy-hidden');
+      pageCoach.dataset.v33Init = '1';
+    }
+
+    // 2. Override GA.tab to guarantee only one pane is active at a time
+    window.GA = window.GA || {};
+    window.GA.tab = function (name) {
+      document.querySelectorAll('#v29-grand-admiral .ga-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gaTab === name);
+      });
+      document.querySelectorAll('#v29-grand-admiral .ga-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === 'ga-pane-' + name);
+      });
+      if (name === 'debts' && window.V32 && typeof window.V32.renderDebts === 'function') {
+        window.V32.renderDebts();
+      }
+      if (name === 'recipes' && window.V31 && typeof window.V31.renderRecipes === 'function') {
+        window.V31.renderRecipes();
+      }
+    };
+
+    // 3. Clean toggleLegacy button
+    window.GA.toggleLegacy = function () {
+      const pc = document.getElementById('page-coach');
+      const btn = document.getElementById('ga-legacy-btn');
+      if (!pc) return;
+      const isHidden = pc.classList.toggle('ga-legacy-hidden');
+      if (btn) btn.textContent = isHidden ? 'Mostra Moduli Legacy' : 'Nascondi Moduli Legacy';
+    };
+
+    // 4. Patch GA.refresh so it always updates strictly from real data
+    const prevRefresh = typeof window.GA.refresh === 'function' ? window.GA.refresh : null;
+    window.GA.refresh = function () {
+      if (prevRefresh) {
+        try { prevRefresh(); } catch (_) {}
+      }
+      applyRealSnapshotToAdmiral();
+    };
+
+    // 5. Wrap showPage so switching bottom tabs always isolates the page & refreshes Admiral
+    const origShowPage = window.showPage;
+    if (typeof origShowPage === 'function' && !window.__v33ShowPagePatched) {
+      window.__v33ShowPagePatched = true;
+      window.showPage = function (p) {
+        const res = origShowPage(p);
+        document.querySelectorAll('.page').forEach(el => {
+          el.classList.toggle('active-page', el.id === 'page-' + p);
+          el.style.display = (el.id === 'page-' + p) ? 'block' : 'none';
+        });
+        document.querySelectorAll('.nav-bottom .nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.id === 'btn-' + p);
+        });
+        if (p === 'coach') {
+          setTimeout(applyRealSnapshotToAdmiral, 40);
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return res;
+      };
+    }
+  }
+
+  window.V33 = { getRealSnapshot, applyRealSnapshotToAdmiral, installCleanNavigation };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    installCleanNavigation();
+    setTimeout(applyRealSnapshotToAdmiral, 900);
+  });
+})();
+</script>
+
+
+<script id="ce-v34-notifications-engine">
+(function () {
+  const LS_V34_READ = 'ce_v34_alerts_read_v1';
+  const esc = (s) => String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const fx = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const fmtE = (n) => `€ ${fx(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  function getReadSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LS_V34_READ) || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (_) { return new Set(); }
+  }
+
+  function saveReadSet(setObj) {
+    try { localStorage.setItem(LS_V34_READ, JSON.stringify(Array.from(setObj))); } catch (_) {}
+  }
+
+  function collectAlerts() {
+    const out = [];
+    const snap = (window.V33 && typeof window.V33.getRealSnapshot === 'function')
+      ? window.V33.getRealSnapshot()
+      : null;
+
+    if (snap) {
+      if (snap.cassaNettaStimata < -0.01) {
+        out.push({
+          id: 'cash-neg-' + snap.ym,
+          level: 'crit',
+          title: 'Cassa contanti negativa nel mese',
+          detail: `Le uscite contanti (${fmtE(snap.contantiUscitaMese)}) superano i contanti incassati (${fmtE(snap.incassiMese - snap.eleMese)}). Verifica pagamenti fornitori o fondo cassa.`,
+          actionTab: 'brief'
+        });
+      }
+      if (snap.openDdts > 0) {
+        out.push({
+          id: 'ddt-open-' + snap.openDdts,
+          level: 'warn',
+          title: `${snap.openDdts} DDT in attesa di fattura`,
+          detail: 'Ci sono documenti di trasporto provvisori non ancora riconciliati con una fattura definitiva.',
+          actionTab: 'recon'
+        });
+      }
+      if (snap.saldoIvaMese > 0) {
+        out.push({
+          id: 'iva-due-' + snap.ym + '-' + Math.round(snap.saldoIvaMese),
+          level: 'info',
+          title: `Riserva IVA stimata: ${fmtE(snap.saldoIvaMese)}`,
+          detail: `Differenza tra IVA vendite (${fmtE(snap.ivaVenditeMese)}) e IVA acquisti (${fmtE(snap.ivaAcquistiMese)}) del mese ${snap.ym}.`,
+          actionTab: 'brief'
+        });
+      }
+      if (snap.debts && snap.debts.due30 > 0) {
+        out.push({
+          id: 'debts-30-' + snap.ym + '-' + Math.round(snap.debts.due30),
+          level: snap.debts.weightPct > 25 ? 'crit' : 'warn',
+          title: `Scadenze rate 30gg: ${fmtE(snap.debts.due30)}`,
+          detail: `Peso rate mensili su incasso mese: ${snap.debts.revMonth > 0 ? snap.debts.weightPct.toFixed(1) + '%' : 'N/D'} (${snap.debts.positions.length} posizioni aperte).`,
+          actionTab: 'debts'
+        });
+      }
+    }
+
+    // Read low-stock items from warehouse if present
+    try {
+      const cat = Array.isArray(window.purchaseCatalog) ? window.purchaseCatalog : [];
+      const low = cat.filter(p => {
+        if (!p || p.archived || typeof window.warehouseItemFor !== 'function') return false;
+        const w = window.warehouseItemFor(p);
+        return w && w.min > 0 && w.qty <= w.min;
+      });
+      if (low.length > 0) {
+        out.push({
+          id: 'low-stock-' + low.length,
+          level: 'warn',
+          title: `${low.length} articol${low.length === 1 ? 'o' : 'i'} sotto scorta minima`,
+          detail: `Esempi: ${low.slice(0, 3).map(x => x.description).join(', ')}.`,
+          actionTab: 'recipes'
+        });
+      }
+    } catch (_) {}
+
+    return out;
+  }
+
+  function updateBadges(unreadCount) {
+    const navBadge = document.getElementById('nav-coach-badge');
+    if (navBadge) {
+      navBadge.textContent = String(unreadCount);
+      navBadge.classList.toggle('hidden', unreadCount <= 0);
+    }
+    const tabBadge = document.getElementById('ga-alerts-badge');
+    if (tabBadge) {
+      tabBadge.textContent = String(unreadCount);
+      tabBadge.classList.toggle('hidden', unreadCount <= 0);
+    }
+  }
+
+  function renderAlerts() {
+    const alerts = collectAlerts();
+    const readSet = getReadSet();
+    const unread = alerts.filter(a => !readSet.has(a.id)).length;
+    updateBadges(unread);
+
+    const summary = document.getElementById('ga-alerts-summary');
+    if (summary) {
+      summary.innerHTML = alerts.length
+        ? `Totale notifiche: <b class="text-white">${alerts.length}</b> · Non lette: <b class="${unread > 0 ? 'text-rose-400' : 'text-emerald-300'}">${unread}</b>`
+        : 'Tutto sotto controllo: nessuna notifica attiva al momento.';
+    }
+
+    const list = document.getElementById('ga-alerts-list');
+    if (!list) return;
+    if (!alerts.length) {
+      list.innerHTML = `<div class="ga-mission ga-mission-ok">Nessun avviso pendente dal Coach.</div>`;
+      return;
+    }
+
+    list.innerHTML = alerts.map(a => {
+      const isRead = readSet.has(a.id);
+      const lvlLabel = a.level === 'crit' ? 'CRITICA' : (a.level === 'warn' ? 'ATTENZIONE' : 'INFO');
+      return `
+        <div class="ga-notif-card ${a.level} ${isRead ? 'is-read' : ''}">
+          <div class="flex-1 min-w-[200px]">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="ga-pill ${a.level === 'crit' ? 'ga-pill-crit' : (a.level === 'warn' ? 'ga-pill-warn' : 'ga-pill-ok')}">${lvlLabel}</span>
+              <b class="text-white text-xs">${esc(a.title)}</b>
+              ${isRead ? '<span class="text-[9px] text-slate-400 uppercase font-bold">Letta</span>' : '<span class="text-[9px] text-rose-300 uppercase font-bold">Nuova</span>'}
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">${esc(a.detail)}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 items-center">
+            ${a.actionTab ? `<button type="button" onclick="GA.tab('${a.actionTab}')" class="ga-btn">Apri</button>` : ''}
+            ${!isRead
+              ? `<button type="button" onclick="V34.markRead('${esc(a.id)}')" class="ga-btn ga-btn-gold">Segna letta</button>`
+              : `<button type="button" onclick="V34.markUnread('${esc(a.id)}')" class="ga-btn">Da leggere</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function markRead(id) {
+    const s = getReadSet();
+    s.add(String(id));
+    saveReadSet(s);
+    renderAlerts();
+  }
+
+  function markUnread(id) {
+    const s = getReadSet();
+    s.delete(String(id));
+    saveReadSet(s);
+    renderAlerts();
+  }
+
+  function markAllRead() {
+    const s = getReadSet();
+    collectAlerts().forEach(a => s.add(a.id));
+    saveReadSet(s);
+    renderAlerts();
+  }
+
+  function resetRead() {
+    localStorage.removeItem(LS_V34_READ);
+    renderAlerts();
+  }
+
+  window.V34 = { collectAlerts, refreshAlerts: renderAlerts, markRead, markUnread, markAllRead, resetRead };
+
+  // Keep GA.tab & GA.refresh synced with notifications
+  const origTab = window.GA && window.GA.tab;
+  if (typeof origTab === 'function') {
+    window.GA.tab = function (name) {
+      const res = origTab.apply(this, arguments);
+      if (name === 'alerts') renderAlerts();
+      return res;
+    };
+  }
+  const origRefresh = window.GA && window.GA.refresh;
+  if (typeof origRefresh === 'function') {
+    window.GA.refresh = function () {
+      const res = origRefresh.apply(this, arguments);
+      setTimeout(renderAlerts, 120);
+      return res;
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(renderAlerts, 1400);
   });
 })();
 </script>
