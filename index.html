@@ -3919,11 +3919,45 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
       });
     }
 
+    function saveCommanderStateBeforeNavigation() {
+      // I moduli salvano già le modifiche al momento dell'azione; qui forziamo
+      // uno snapshot coerente degli archivi principali prima di cambiare scheda.
+      const results = [];
+      const safe = (name, fn) => {
+        try { if (typeof fn === 'function') results.push({name, ok: fn() !== false}); }
+        catch (e) { console.warn('Salvataggio prima della navigazione fallito:', name, e); results.push({name, ok:false}); }
+      };
+      safe('registro cassa', () => typeof persistDB === 'function' ? persistDB() : true);
+      safe('magazzino', () => typeof saveWarehouseState === 'function' ? saveWarehouseState() : true);
+      safe('catalogo acquisti', () => typeof savePurchaseCatalog === 'function' ? savePurchaseCatalog() : true);
+      safe('fatture acquisto', () => typeof savePurchaseInvoices === 'function' ? savePurchaseInvoices() : true);
+      safe('DDT', () => typeof savePurchaseDdts === 'function' ? savePurchaseDdts() : true);
+      try { if (typeof saveLocalLatestBackup === 'function') saveLocalLatestBackup(); } catch (e) { console.warn('Backup automatico non riuscito:', e); }
+      return results.every(x => x.ok);
+    }
+
+    function refreshCommanderDataForPage(p) {
+      // Aggiorna i riepiloghi dalle sorgenti condivise; non cambia pagina né scheda interna.
+      try { if (typeof aggiornaStatsDash === 'function') aggiornaStatsDash(); } catch (e) { console.warn('Aggiornamento dashboard:', e); }
+      if (p === 'magazzino') {
+        try { if (typeof renderWarehouse === 'function') renderWarehouse(); } catch (e) { console.warn('Aggiornamento magazzino:', e); }
+      }
+      if (p === 'agenda') {
+        try { if (typeof agRender === 'function') agRender(); } catch (e) { console.warn('Aggiornamento agenda:', e); }
+      }
+      if (p === 'coach') {
+        try { if (typeof renderDebts === 'function') renderDebts(); } catch (e) { console.warn('Aggiornamento debiti:', e); }
+        try { if (typeof renderTaxEngine === 'function') renderTaxEngine(); } catch (e) { console.warn('Aggiornamento IVA/tributi:', e); }
+        try { if (typeof V32 !== 'undefined' && V32 && typeof V32.renderDebts === 'function') V32.renderDebts(); } catch (e) { console.warn('Aggiornamento quadro Ammiraglio:', e); }
+      }
+    }
+
     function showPage(p) {
       const allowedPages = ['oggi','magazzino','agenda','coach','riepilogo','stampa'];
       if (!allowedPages.includes(p)) { console.warn('Scheda non valida:', p); return false; }
       const target = document.getElementById('page-' + p);
       if (!target) { console.warn('Schermata non trovata:', p); return false; }
+      saveCommanderStateBeforeNavigation();
       // Isolamento delle sei pagine di primo livello.
       document.querySelectorAll('main > .page').forEach(el => {
         const active = el === target;
@@ -3940,10 +3974,11 @@ button:focus-visible{outline:3px solid rgba(37,87,214,.35)!important;outline-off
         if (active) el.setAttribute('aria-current','page');
         else el.removeAttribute('aria-current');
       });
-      if (p === 'riepilogo' || p === 'coach') aggiornaStatsDash();
-      if (p === 'stampa') loadSetupUI();
-      if (p === 'magazzino') renderWarehouse();
-      if (p === 'agenda' && typeof agRender === 'function') agRender();
+      refreshCommanderDataForPage(p);
+      if (p === 'stampa') {
+        try { if (typeof loadSetupUI === 'function') loadSetupUI(); } catch (e) { console.warn('Aggiornamento impostazioni fiscali:', e); }
+        try { if (typeof renderTaxEngine === 'function') renderTaxEngine(); } catch (e) { console.warn('Aggiornamento dati fiscali:', e); }
+      }
       return true;
     }
 
